@@ -282,6 +282,29 @@ test('document shell: one h1, German default, required meta', () => {
   );
 });
 
+test('a patrol of walking fiends separates every two sections', () => {
+  const sectionCloses = (html.match(/^    <\/section>$/gm) || []).length;
+  const bands = [...html.matchAll(/<div class="patrol" aria-hidden="true">([\s\S]*?)<\/div>/g)];
+  assert.equal(bands.length, sectionCloses - 1, 'one patrol band between every two sections');
+  for (const [, body] of bands) {
+    const fiends = [...body.matchAll(/class="patrol-fiend patrol-fiend--([a-e])"/g)];
+    assert.ok(fiends.length >= 5, 'a patrol needs a visible row of fiends');
+  }
+
+  // Each fiend plays the game's eight-frame walk strip, mirrored to face right.
+  assert.match(css, /\.patrol-fiend::before \{[^}]*background-size: 800% auto;/s);
+  assert.match(css, /\.patrol-fiend::before \{[^}]*transform: scaleX\(-1\)/s);
+  assert.match(css, /animation: patrol-walk 0\.88s linear infinite;/);
+  assert.match(css, /@keyframes patrol-walk \{[\s\S]*?87\.5%,\s*100% \{\s*background-position-x: 100%;/);
+  for (const sprite of ['set1-01', 'set1-08', 'set2-05', 'set3-04', 'set3-11']) {
+    assert.match(css, new RegExp(`background-image: url\\('/game/fiend-walk/${sprite}\\.webp'\\)`));
+  }
+
+  // Reduced motion parks the patrol on frame one instead of emptying the band.
+  assert.match(css,
+    /@media \(prefers-reduced-motion: reduce\)[\s\S]*?\.patrol-fiend::before \{[^}]*animation: none !important/s);
+});
+
 test('body carries id="promo-root" for the production smoke test', () => {
   // deploy.yml greps the served "/" document for this marker.
   assert.match(html, /<body id="promo-root">/);
