@@ -1440,6 +1440,118 @@ ul {
   font-size: 0.95rem;
 }
 
+/* Training section: the seven practice modes, then the Basics Math block with
+ * its three sets. Same panel/hairline tokens as the rest of the page, so the
+ * section reads as one more room of the same house. */
+.training-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: clamp(12px, 1.8vw, 22px);
+  margin: 0 0 clamp(28px, 4vw, 44px);
+  padding: 0;
+  list-style: none;
+}
+
+.training-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px 18px;
+  border: 1px solid var(--hairline-soft);
+  border-radius: var(--radius-sm);
+  background-image: var(--panel);
+}
+
+.training-name {
+  font-family: var(--mono);
+  font-size: 0.82rem;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--brass-light);
+}
+
+.training-text {
+  color: var(--ivory-muted);
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+
+.training-highlight {
+  padding: clamp(18px, 2.6vw, 30px);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius);
+  background-image: var(--panel-raised);
+}
+
+.training-highlight-head {
+  max-width: 66ch;
+  margin-bottom: clamp(16px, 2.4vw, 26px);
+}
+
+.training-highlight-head h3 {
+  margin: 0.1em 0 0.35em;
+  font-family: var(--serif);
+  font-size: clamp(1.25rem, 1.1vw + 1rem, 1.7rem);
+  color: var(--ivory);
+}
+
+.training-highlight-lead {
+  margin: 0;
+  color: var(--ivory-muted);
+}
+
+.training-sets {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: clamp(10px, 1.6vw, 18px);
+  margin: 0 0 clamp(22px, 3vw, 32px);
+  padding: 0;
+  list-style: none;
+}
+
+.training-set {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px;
+  border: 1px solid var(--hairline-soft);
+  border-radius: var(--radius-sm);
+  background: rgba(9, 20, 17, 0.55);
+}
+
+.training-set-tag {
+  font-family: var(--serif);
+  font-size: 1.05rem;
+  color: var(--ivory);
+}
+
+.training-set-range {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--brass-light);
+}
+
+.training-set-ex {
+  font-family: var(--mono);
+  font-size: 0.95rem;
+  color: var(--brass);
+}
+
+.training-set-note {
+  font-size: 0.85rem;
+  color: var(--ivory-muted);
+}
+
+.training-facts {
+  margin-bottom: clamp(10px, 2vw, 18px);
+}
+
+.training-cta {
+  margin: 0;
+}
+
 /* hold-to-heal illustration: left quarter highlighted, 9s charge bar */
 .heal-demo {
   max-width: 560px;

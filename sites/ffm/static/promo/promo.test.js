@@ -243,10 +243,10 @@ test('every <img> declares intrinsic size to avoid layout shift', () => {
 // --- structure ----------------------------------------------------------
 
 test('required section anchors and navigation exist', () => {
-  for (const id of ['hero', 'generationen', 'kunst', 'spiel', 'preise', 'familie', 'faq']) {
+  for (const id of ['hero', 'generationen', 'kunst', 'spiel', 'training', 'preise', 'familie', 'faq']) {
     assert.match(html, new RegExp(`id="${id}"`), `missing section #${id}`);
   }
-  for (const anchor of ['#spiel', '#kunst', '#preise', '#familie', '#faq']) {
+  for (const anchor of ['#spiel', '#training', '#kunst', '#preise', '#familie', '#faq']) {
     assert.match(html, new RegExp(`href="${anchor}"`), `missing nav/anchor link to ${anchor}`);
   }
   assert.match(html, /href="\/play"/, 'a link to /play must exist');

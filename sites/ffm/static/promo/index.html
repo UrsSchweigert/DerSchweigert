@@ -45,6 +45,7 @@
       <nav class="site-nav" aria-label="Hauptnavigation" data-i18n-aria-label="a11y.mainNav">
         <ul>
           <li><a href="#spiel" data-i18n="nav.game">Spiel</a></li>
+          <li><a href="#training" data-i18n="nav.training">Training</a></li>
           <li><a href="#kunst" data-i18n="nav.art">Kunst</a></li>
           <li><a href="#preise" data-i18n="nav.prices">Preise</a></li>
           <li><a href="#familie" data-i18n="nav.family">Familie</a></li>
@@ -428,6 +429,96 @@
           <div class="heal-bar" aria-hidden="true"><span class="heal-fill"></span></div>
           <figcaption data-i18n="play.healDemo">Links unten 9 Sekunden halten: Die Leiste füllt sich, ein Herz kehrt zurück.</figcaption>
         </figure>
+      </div>
+    </section>
+
+    <!-- =========================== TRAINING ========================= -->
+    <section class="section" id="training" aria-labelledby="training-title">
+      <div class="wrap">
+        <header class="section-head reveal">
+          <p class="kicker" data-i18n="train.kicker">Training</p>
+          <h2 id="training-title" data-i18n="train.title">Üben, bis es sitzt</h2>
+          <p class="lead" data-i18n="train.lead">Sieben Übungsarten liegen neben dem Abenteuer, ohne Punkte und ohne Level-Fortschritt. Eine davon – Grundrechnen – trainiert genau das, was in der Schule zählt: das kleine und das große Einmaleins sowie Quadratzahlen und Wurzeln.</p>
+        </header>
+
+        <ul class="training-grid" aria-label="Die sieben Übungsarten" data-i18n-aria-label="train.aria">
+          <li class="training-card reveal">
+            <span class="training-name" data-i18n="train.targeted.name">Gezieltes Üben</span>
+            <span class="training-text" data-i18n="train.targeted.text">Bis zu fünf zuletzt falsch gelöste Aufgaben aus einem Level, ohne Zeitlimit.</span>
+          </li>
+          <li class="training-card reveal">
+            <span class="training-name" data-i18n="train.short.name">Kurzes Training</span>
+            <span class="training-text" data-i18n="train.short.text">Zehn Gegner aus dem gewählten Level, mit Zeitlimit.</span>
+          </li>
+          <li class="training-card reveal">
+            <span class="training-name" data-i18n="train.assisted.name">Unterstütztes Training</span>
+            <span class="training-text" data-i18n="train.assisted.text">Zehn Gegner, ohne Zeitlimit – so viel Zeit, wie du brauchst.</span>
+          </li>
+          <li class="training-card reveal">
+            <span class="training-name" data-i18n="train.elite.name">Elite-Training</span>
+            <span class="training-text" data-i18n="train.elite.text">Zehn Gegner mit mindestens drei Herzen; jede neue Frage startet den Timer neu.</span>
+          </li>
+          <li class="training-card reveal">
+            <span class="training-name" data-i18n="train.recovery.name">Aufholtraining</span>
+            <span class="training-text" data-i18n="train.recovery.text">Zehn Gegner; fünf verschiedene richtige Antworten geben ein fehlendes Herz zurück, höchstens zweimal.</span>
+          </li>
+          <li class="training-card reveal">
+            <span class="training-name" data-i18n="train.shapes.name">Formen zählen</span>
+            <span class="training-text" data-i18n="train.shapes.text">Zählen statt rechnen: zehn Formen-Fragen mit vier Antworten.</span>
+          </li>
+          <li class="training-card reveal">
+            <span class="training-name" data-i18n="train.basics.name">Grundrechnen</span>
+            <span class="training-text" data-i18n="train.basics.text">Einmaleins und Wurzeln auf Zeit: kleines 1×1, großes 1×1 oder Quadratzahlen und Wurzeln – mit frei wählbarer Rundenlänge.</span>
+          </li>
+        </ul>
+
+        <div class="training-highlight reveal">
+          <header class="training-highlight-head">
+            <p class="kicker" data-i18n="train.basicsBlock.kicker">Grundrechnen</p>
+            <h3 data-i18n="train.basicsBlock.title">Kleines 1×1, großes 1×1, Quadratzahlen</h3>
+            <p class="training-highlight-lead" data-i18n="train.basicsBlock.lead">Drei Übungssätze, ein Ablauf: Die Aufgaben kommen, bis die Rundenzeit um ist. Die Rundenlänge wählst du zwischen 5 und 30 Minuten, und die Reihen lassen sich mischen – nur die 3er und die 7er, wenn es das ist, was heute sitzen soll. Jede beendete Runde steht mit Datum und Uhrzeit in deiner Liste.</p>
+          </header>
+
+          <ul class="training-sets" aria-label="Die drei Übungssätze von Grundrechnen" data-i18n-aria-label="train.basicsBlock.aria">
+          <li class="training-set reveal">
+            <span class="training-set-tag" data-i18n="train.small.tag">Kleines 1×1</span>
+            <span class="training-set-range" data-i18n="train.small.range">Faktoren <span class="nb">1–10</span></span>
+            <span class="training-set-ex" data-i18n="train.small.ex">7 × 8 = 56</span>
+            <span class="training-set-note" data-i18n="train.small.note">Mit der Vollversion (Abenteuer I) freigeschaltet.</span>
+          </li>
+          <li class="training-set reveal">
+            <span class="training-set-tag" data-i18n="train.big.tag">Großes 1×1</span>
+            <span class="training-set-range" data-i18n="train.big.range">Faktoren <span class="nb">1–15</span></span>
+            <span class="training-set-ex" data-i18n="train.big.ex">13 × 12 = 156</span>
+            <span class="training-set-note" data-i18n="train.big.note">Mit Abenteuer II freigeschaltet.</span>
+          </li>
+          <li class="training-set reveal">
+            <span class="training-set-tag" data-i18n="train.roots.tag">Quadratzahlen und Wurzeln</span>
+            <span class="training-set-range" data-i18n="train.roots.range">Zahlen <span class="nb">2–15</span></span>
+            <span class="training-set-ex" data-i18n="train.roots.ex">12² = 144 · √144 = 12</span>
+            <span class="training-set-note" data-i18n="train.roots.note">Mit Abenteuer II freigeschaltet.</span>
+          </li>
+          </ul>
+
+          <ul class="feature-grid training-facts">
+            <li class="feature reveal">
+              <h3 data-i18n="train.factLength.title">Rundenlänge</h3>
+              <p data-i18n="train.factLength.text">5 bis 30 Minuten pro Runde, frei wählbar.</p>
+            </li>
+            <li class="feature reveal">
+              <h3 data-i18n="train.factMix.title">Reihen mischen</h3>
+              <p data-i18n="train.factMix.text">Nur die Reihen üben, die heute dran sind – der Rest bleibt aus.</p>
+            </li>
+            <li class="feature reveal">
+              <h3 data-i18n="train.factLog.title">Ergebnis-Liste</h3>
+              <p data-i18n="train.factLog.text">Jede beendete Runde steht mit Datum, Uhrzeit und gelösten Aufgaben im Training.</p>
+            </li>
+          </ul>
+
+          <p class="training-cta">
+            <a class="btn btn-ghost btn-sm" href="/play" data-i18n="train.cta">Im Browser trainieren</a>
+          </p>
+        </div>
       </div>
     </section>
 
