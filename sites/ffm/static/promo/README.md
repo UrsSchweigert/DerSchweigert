@@ -50,6 +50,11 @@ would resolve to `/promo.css` at `/` and to `/promo/promo.css` at `/promo`.
 | Follow | `#folgen` | Card with the inline Facebook logo and a "Follow on Facebook" button to the public Page; the footer carries the same link. A plain link: no plugin, pixel or hosted asset, so no third-party request before the click. |
 | FAQ / footer | `#faq` | Legal links, support address. |
 
+Between every two sections a decorative patrol band lets seven fiends march
+left to right. Each is the game's eight-frame walk strip from `game/fiend-walk/`,
+played by stepping the background one frame at a time and mirrored because the
+game art faces left; `prefers-reduced-motion` parks them as a still row.
+
 Every `<img>` carries `width`/`height`; only the hero backdrop uses
 `fetchpriority="high"`, everything below the fold is `loading="lazy"` +
 `decoding="async"`.
