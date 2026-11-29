@@ -15,11 +15,11 @@ python3 sites/lesen/marketing-pack/tools/build.py
 
 The script serves the **app bundle** (`sites/lesen/www`, built by
 `npm run copy-assets`), drives the app through its own UI in Chromium and
-screenshots five moments per language and screen shape:
+screenshots eight moments per language and screen shape:
 
 | Output | Size | Upload to |
 | --- | --- | --- |
-| `build/<lang>/app-store-6.1-portrait/*.png` | 1179 × 2556 | App Store Connect → iPhone 6.1"/6.3" display. Five files per language. |
+| `build/<lang>/app-store-6.1-portrait/*.png` | 1179 × 2556 | App Store Connect → iPhone 6.1"/6.3" display. Eight files per language. |
 | `build/<lang>/google-play-9x16/*.png` | 1080 × 1920 | Play Console → Phone screenshots. Play only accepts 16:9 … 9:16, so this is a separate capture. |
 | `build/<lang>/web/*.webp` | 1179 px and 600 px wide | Landing pages, press kit, Open Graph cards. |
 | `build/<lang>/manifest.json` | — | Per-file dimensions, byte size, caption and alt text. |
@@ -41,15 +41,24 @@ The script clicks through the app exactly like an adult would:
 | --- | --- | --- |
 | `01-setup.png` | Selection screen | App start |
 | `02-card-syllable.png` | Reading card, syllable | Patterns deck, two cards marked, a lower-case syllable selected |
-| `03-card-word.png` | Reading card, word | Words deck, three cards marked, a word of four or more letters selected |
-| `04-complete.png` | Completion screen | The rest of the deck marked correct |
-| `05-report.png` | Parent report | `Bericht` / `Report` in the footer |
+| `03-card-word.png` | Reading card, word | Words deck with the syllable-colour toggle on, three cards marked, a word with several syllables selected |
+| `04-card-sentence.png` | Reading card, sentence | Sentences deck, same toggle, a sentence with several coloured syllables selected |
+| `05-story-picker.png` | Story chooser | Stories mode: one story read to the end, the next one stopped after four sentences |
+| `06-story.png` | Story screen | Same bookmark, started again: enlarged sentence, whole story, grading for that sentence |
+| `07-complete.png` | Completion screen | The rest of the deck marked correct |
+| `08-report.png` | Parent report | `Bericht` / `Report` in the footer |
 
 The language is the app's own: the German set is read from the German UI, the
 English set after tapping the Union Jack. Cards are drawn at random, so the
 script cycles the deck until the wanted card shape appears instead of retouching
 a screenshot. Cards stay on screen for a moment before the next click so the
 report in the last shot shows a plausible practice time.
+
+The two story shots also show what a child does not know yet: two letters are
+switched off on the selection screen, so the story underlines every occurrence
+(`ü` in German, `g` in English — the corpora are separate texts, not
+translations). Nothing is drawn on the images; the app's own coverage logic
+decides the underlines.
 
 No phone frame is composited in and no text is drawn on top: both stores require
 screenshots to show the app itself.
@@ -77,13 +86,14 @@ artwork by `sites/lesen/store-art/tools/compose.py`; see
 ## Uploading
 
 App Store Connect: **App Store → Screenshots → iPhone 6.1"/6.3" display**. Upload
-the PNGs in filename order. Apple caps screenshots at ten per set; five keeps the
-set short. The v1 listing is German, so use the `de` set there; the `en` set is
-for Play and for a later App Store localisation.
+the PNGs in filename order. Apple caps screenshots at ten per set, so all eight
+fit; the first five carry the product on their own if you want a shorter set. The
+v1 listing is German, so use the `de` set there; the `en` set is for Play and for
+a later App Store localisation.
 
 Play Console: **Grow → Store presence → Main store listing → Phone screenshots**.
-Play accepts 2–8 screenshots per language, so either upload all five or drop the
-report shot.
+Play accepts 2–8 screenshots per language, so upload all eight or drop the ones
+you do not need.
 
 ## Status
 

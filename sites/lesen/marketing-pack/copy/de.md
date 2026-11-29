@@ -89,13 +89,17 @@ gehören auf Website, Store-Galerie und Social Posts.
 | --- | --- | --- |
 | `01-setup` | Buchstaben auswählen, Karten lesen | Auswahlbildschirm: Buchstaben, Vokale und Besonderheiten als Kacheln, daneben die Kartenmodi. |
 | `02-card-syllable` | Silben lesen, Schritt für Schritt | Lesekarte mit der Silbe »ma«, Fortschrittsbalken, Vorlesen-Knopf und den Schaltflächen »Noch üben« und »Richtig gelesen«. |
-| `03-card-word` | Von der Silbe zum ganzen Wort | Lesekarte mit einem ganzen Wort in großer Schrift, daneben der Fortschritt der Runde. |
-| `04-complete` | Alle Karten geschafft | Abschlussbildschirm mit Häkchen, Sternen und der Zusammenfassung der gelesenen Karten. |
-| `05-report` | Elternbericht auf dem Gerät | Bericht-Dialog mit geübten Karten, Trefferquote und Tabelle pro Karte sowie »Als CSV exportieren«. |
+| `03-card-word` | Silben farbig, Wort für Wort | Lesekarte mit dem Wort »Papa«: die zweite Silbe ist dunkelviolett gefärbt, daneben der Fortschritt der Runde und die Schaltflächen zum Bewerten. |
+| `04-card-sentence` | Ganze Sätze mit gefärbten Silben | Lesekarte mit einem ganzen Satz, dessen Silben abwechselnd blau und dunkelviolett gefärbt sind. |
+| `05-story-picker` | 50 Geschichten, mit Lesezeichen | Auswahlbildschirm mit dem Modus »Geschichten« und der Liste der Geschichten: eine ist mit Häkchen als gelesen markiert, eine mit Punkt als angefangen, darunter der Hinweis, bei welchem Satz es weitergeht. |
+| `06-story` | Ein Satz groß, die Geschichte im Blick | Geschichtenbildschirm: der aktuelle Satz steht groß in der Mitte, die ganze Geschichte darunter mit hervorgehobenem Satz, oben der Fortschrittsbalken, unten die Satznavigation und die Schaltflächen »Noch üben« und »Richtig gelesen«. |
+| `07-complete` | Alle Karten geschafft | Abschlussbildschirm mit Häkchen, Sternen und der Zusammenfassung der gelesenen Karten. |
+| `08-report` | Elternbericht auf dem Gerät | Bericht-Dialog mit geübten Karten, Trefferquote und Tabelle pro Karte sowie »Als CSV exportieren«. |
 
-Reihenfolge für die Stores: Auswahl → Silbe → Wort → Abschluss → Bericht. Sie
-erzählt den Ablauf in der Reihenfolge, in der ein Kind ihn erlebt. Wenn nur drei
-Platz haben: Auswahl, Silbe und Bericht.
+Reihenfolge für die Stores: Auswahl → Silbe → Wort → Satz → Geschichtenauswahl →
+Geschichte → Abschluss → Bericht. Sie erzählt den Ablauf in der Reihenfolge, in
+der ein Kind ihn erlebt. Wenn nur drei Platz haben: Auswahl, Geschichte und
+Bericht.
 
 ## Social
 
