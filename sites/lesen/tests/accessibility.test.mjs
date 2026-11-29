@@ -255,3 +255,17 @@ test('a11y: story navigation sits above the grading buttons', async () => {
   assert.match(render, /byId\('story-next-sentence'\)\.disabled = storySentenceIndex >= story\.sentences\.length - 1/);
   assert.match(html, /function goToStorySentence\(index\)/);
 });
+
+test('small screens keep story progress and actions visible around the reading area', async () => {
+  const html = await readSiteFile('static/index.html');
+
+  assert.match(html, /@media \(max-width: 680px\), \(max-height: 640px\)/);
+  const fixedStory = html.split('@media (max-width: 680px), (max-height: 640px) {')[1]?.split('@media (max-height: 520px)')[0];
+  assert.ok(fixedStory);
+  assert.match(fixedStory, /#story:not\(\[hidden\]\)\s*\{[^}]*position:\s*fixed/);
+  assert.match(fixedStory, /#story:not\(\[hidden\]\)\s*\{[^}]*--story-bar-space/);
+  assert.match(fixedStory, /#story \.story-layout\s*\{[^}]*flex:\s*1 1 auto/);
+  assert.match(fixedStory, /#story \.story-text\s*\{[^}]*flex:\s*1 1 auto/);
+  assert.match(html, /function syncStoryBarSpace\(\)/);
+  assert.match(html, /document\.documentElement\.style\.setProperty\(\s*'--story-bar-space'/);
+});
