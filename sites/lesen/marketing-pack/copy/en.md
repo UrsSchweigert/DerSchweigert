@@ -90,12 +90,16 @@ descriptions and in social posts.
 | --- | --- | --- |
 | `01-setup` | Pick the letters, read the cards | Selection screen: consonants, vowels and special sounds as tiles next to the card modes. |
 | `02-card-syllable` | Syllables, one step at a time | Reading card showing the syllable ›ma‹ with a progress bar, the read-aloud button and the ›Practice more‹ and ›Read correctly‹ actions. |
-| `03-card-word` | From syllable to whole word | Reading card showing a whole word in large type with the round's progress. |
-| `04-complete` | All cards done | Completion screen with a check mark, stars and a summary of the cards read. |
-| `05-report` | Parent report, on the device | Report dialog with cards practised, accuracy and a per-card table next to ›Export as CSV‹. |
+| `03-card-word` | Syllables in colour, word by word | Reading card showing the word ›Papa‹ with its second syllable in dark purple, next to the round's progress and the grading actions. |
+| `04-card-sentence` | Whole sentences in syllable colours | Reading card showing a whole sentence with its syllables alternating between blue and dark purple. |
+| `05-story-picker` | 50 stories, with a bookmark | Selection screen with the ›Stories‹ mode and the list of stories: one is marked as read with a check mark, one as started with a dot, below it the note naming the sentence that continues. |
+| `06-story` | One sentence large, the story in view | Story screen: the current sentence sits large in the centre, the whole story below it with that sentence highlighted, a progress bar on top and the sentence navigation plus the ›Practice more‹ and ›Read correctly‹ actions at the bottom. |
+| `07-complete` | All cards done | Completion screen with a check mark, stars and a summary of the cards read. |
+| `08-report` | Parent report, on the device | Report dialog with cards practised, accuracy and a per-card table next to ›Export as CSV‹. |
 
-Store order: setup → syllable → word → complete → report. It follows the flow a
-child actually experiences. If only three fit, use setup, syllable and report.
+Store order: setup → syllable → word → sentence → story chooser → story →
+complete → report. It follows the flow a child actually experiences. If only
+three fit, use setup, story and report.
 
 ## Social
 
