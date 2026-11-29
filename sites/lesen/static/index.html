@@ -2311,13 +2311,14 @@
         </div>
     </footer>
     <script type="module">
-        import { createPlatformAdapter } from './platform.mjs';
+        import { createPlatformAdapter, lockNativeZoom } from './platform.mjs';
         import { CONSONANTS, VOWELS, SPECIALS, getSoundsForLanguage, buildCombinations, buildPatternDeck, countMatchingWords, isWordsModeEligible, tokenizeWord } from './sounds.mjs';
         import { recordAttempt, recordStoryAttempt, selectFlopDeck, flopCandidateCards, buildFlopDeck, buildSentenceOnlyDeck, isSpeakableCard } from './scoring.mjs';
         import { readableSentenceCards } from './sentences/cards.mjs';
         import { createComposer } from './sentences/compose.mjs';
         import { t } from './i18n.mjs';
         
+        lockNativeZoom(window);
         const platform = createPlatformAdapter();
         window.__platform = platform;
         window.__speech = platform.speech;

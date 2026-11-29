@@ -795,6 +795,20 @@ function isNativeShell(win) {
 }
 
 /**
+ * Pin the page scale inside the native apps so a double tap cannot zoom.
+ * `touch-action: manipulation` does not reliably stop it in the iOS WebView,
+ * and Capacitor switches the pinch gesture off once any zoom starts, which
+ * leaves a zoomed child with no obvious way back. The website is left alone:
+ * there pinch zoom is an accessibility requirement.
+ */
+export function lockNativeZoom(win) {
+  if (!isNativeShell(win)) return;
+  const viewport = win.document?.querySelector('meta[name="viewport"]');
+  if (!viewport) return;
+  viewport.setAttribute('content', `${viewport.getAttribute('content')}, maximum-scale=1, user-scalable=no`);
+}
+
+/**
  * CSV export capability for the parent report.
  *
  * On a device the report is written to the app cache through the Capacitor
