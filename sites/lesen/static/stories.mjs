@@ -84,15 +84,18 @@ export function storyStatuses(stories, progress, bookmark) {
   return (Array.isArray(stories) ? stories : []).map((story) => {
     const entry = map[story.id];
     const selected = bookmark?.storyId === story.id;
-    const bookmarkSentence = selected ? Number(bookmark.sentenceIndex) : 0;
-    const entrySentence = entry ? Number(entry.sentence) : 0;
-    const sentence = Math.max(
-      Number.isInteger(bookmarkSentence) && bookmarkSentence > 0 ? bookmarkSentence : 0,
-      Number.isInteger(entrySentence) && entrySentence > 0 ? entrySentence : 0,
-    );
+    const bookmarkSentence = selected && Number.isInteger(Number(bookmark.sentenceIndex))
+      ? Math.max(0, Number(bookmark.sentenceIndex))
+      : 0;
+    const entrySentence = entry && Number.isInteger(Number(entry.sentence))
+      ? Math.max(0, Number(entry.sentence))
+      : 0;
+    // The selected story shows where reading will resume; other stories show
+    // the furthest sentence reached.
+    const sentence = selected ? bookmarkSentence : entrySentence;
     let status = "new";
     if (entry?.completed) status = "done";
-    else if (sentence > 0) status = "reading";
+    else if (selected ? sentence > 0 || entrySentence > 0 : sentence > 0) status = "reading";
     return { story, status, sentence };
   });
 }

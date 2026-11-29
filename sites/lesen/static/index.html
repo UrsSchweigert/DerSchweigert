@@ -1020,7 +1020,7 @@
         /* Story grading is thumb-reachable at the bottom of the viewport while
            the current sentence and the whole story stay above it. */
         #story {
-            padding-bottom: clamp(150px, 20vh, 200px);
+            padding-bottom: clamp(210px, 28vh, 260px);
         }
 
         .story-action-bar {
@@ -1061,6 +1061,23 @@
         .story-action-bar .speak-row,
         .story-action-bar .actions {
             margin: 0;
+        }
+
+        .story-nav {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 8px;
+        }
+
+        .story-nav-button {
+            min-height: 44px;
+            padding: 8px 6px;
+            gap: 5px;
+            font-size: 14px;
+        }
+
+        .story-nav-button:disabled {
+            opacity: .4;
         }
 
         .story-finished-actions {
@@ -2020,6 +2037,17 @@
                             <span id="story-speak-label">Vorlesen</span>
                         </button>
                     </div>
+                    <div class="story-nav" id="story-nav">
+                        <button id="story-first" class="quiet story-nav-button" type="button">
+                            <span aria-hidden="true">⏮</span><span id="story-first-label">Anfang</span>
+                        </button>
+                        <button id="story-prev" class="quiet story-nav-button" type="button">
+                            <span aria-hidden="true">←</span><span id="story-prev-label">Zurück</span>
+                        </button>
+                        <button id="story-next-sentence" class="quiet story-nav-button" type="button">
+                            <span id="story-next-sentence-label">Weiter</span><span aria-hidden="true">→</span>
+                        </button>
+                    </div>
                     <div class="actions" id="story-grading">
                         <button id="story-fail" class="action retry" type="button"><svg class="icon" viewBox="0 0 24 24"
                                 aria-hidden="true">
@@ -2353,6 +2381,9 @@
             byId('story-speak-label').textContent = tr('story.button.speak');
             byId('story-fail-label').textContent = tr('story.button.fail');
             byId('story-pass-label').textContent = tr('story.button.pass');
+            byId('story-first-label').textContent = tr('story.nav.begin');
+            byId('story-prev-label').textContent = tr('story.nav.back');
+            byId('story-next-sentence-label').textContent = tr('story.nav.forward');
             byId('story-next-label').textContent = tr('story.button.next');
             byId('story-hint').textContent = tr('story.unknown_hint');
             byId('story-progress').setAttribute('aria-label', tr('story.progress_label'));
@@ -3057,6 +3088,7 @@
                     : tr('story.complete_note');
                 byId('story-grading').hidden = true;
                 byId('story-speak').hidden = true;
+                byId('story-nav').hidden = true;
                 byId('story-hint').hidden = true;
                 byId('story-next').parentElement.hidden = storyIndex + 1 >= stories.length;
                 byId('story-text').lang = currentLanguage;
@@ -3076,6 +3108,10 @@
             byId('story-sentence').lang = currentLanguage;
             byId('story-grading').hidden = false;
             byId('story-speak').hidden = false;
+            byId('story-nav').hidden = false;
+            byId('story-first').disabled = storySentenceIndex === 0;
+            byId('story-prev').disabled = storySentenceIndex === 0;
+            byId('story-next-sentence').disabled = storySentenceIndex >= story.sentences.length - 1;
             byId('story-next').parentElement.hidden = true;
             byId('story-hint').hidden = !hasUnknownUnits(sentence);
             renderStoryText(story);
@@ -3172,6 +3208,18 @@
             renderStoryOptions();
             renderStory();
             byId('story-pass').focus();
+        }
+
+        /** Jump to another sentence in the current story. */
+        function goToStorySentence(index) {
+            if (byId('story').hidden || storyFinished) return;
+            const story = getStories(currentLanguage)[storyIndex];
+            if (!story) return;
+            const next = Math.max(0, Math.min(index, story.sentences.length - 1));
+            if (next === storySentenceIndex) return;
+            storySentenceIndex = next;
+            byId('story-feedback').textContent = '';
+            renderStory();
         }
 
         function speakStory() {
@@ -3586,6 +3634,9 @@
         byId('story-fail').addEventListener('click', () => gradeStory(false));
         byId('story-pass').addEventListener('click', () => gradeStory(true));
         byId('story-speak').addEventListener('click', speakStory);
+        byId('story-first').addEventListener('click', () => goToStorySentence(0));
+        byId('story-prev').addEventListener('click', () => goToStorySentence(storySentenceIndex - 1));
+        byId('story-next-sentence').addEventListener('click', () => goToStorySentence(storySentenceIndex + 1));
         byId('story-back').addEventListener('click', returnToSetup);
         byId('story-next').addEventListener('click', nextStory);
         byId('story-select').addEventListener('change', event => {
