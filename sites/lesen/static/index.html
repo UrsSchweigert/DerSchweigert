@@ -36,6 +36,8 @@
             --blue-dark: #06468f;
             --orange: #a94f00;
             --yellow: #ffca19;
+            /* Second-syllable colour: dark purple, high contrast on the card. */
+            --purple: #4a1275;
         }
 
         * {
@@ -806,6 +808,268 @@
             margin: 18px 0 0;
         }
 
+        /* Alternating syllable colours (story mode and the Words/Sentences
+           toggle). Only the second and every following even syllable changes
+           colour; the first stays in the card's standard blue. */
+        .syl-alt {
+            color: var(--purple);
+        }
+
+        /* Sounds the current selection does not cover yet. The line sits
+           below the glyph so it reads like the underscore used in reading
+           books, and inherits the syllable colour around it. */
+        .unknown-letter {
+            text-decoration: underline;
+            text-decoration-thickness: .1em;
+            text-underline-offset: .16em;
+        }
+
+        .syllable-options {
+            margin-top: 24px;
+            padding-top: 18px;
+            border-top: 1px dashed var(--line);
+        }
+
+        /* The story chooser sits on the setup screen so the child picks the
+           next story before reading starts. Markers show finished and
+           in-progress stories at a glance. */
+        .story-picker {
+            margin-top: 26px;
+            padding-top: 20px;
+            border-top: 2px dashed var(--line);
+        }
+
+        .story-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr));
+            gap: 8px;
+            max-height: 280px;
+            overflow-y: auto;
+            padding: 6px;
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            background: rgba(255, 255, 255, .72);
+        }
+
+        .story-choice {
+            display: grid;
+            grid-template-columns: 22px minmax(0, 1fr) auto;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 12px;
+            border: 1px solid transparent;
+            border-radius: 10px;
+            background: transparent;
+            color: var(--ink);
+            font-size: 15px;
+            text-align: left;
+        }
+
+        .story-choice:hover {
+            border-color: var(--line);
+            background: #f0faff;
+        }
+
+        .story-choice[aria-pressed="true"] {
+            border-color: var(--blue);
+            background: #e6f5ff;
+            box-shadow: inset 0 0 0 1px var(--blue);
+        }
+
+        .story-marker {
+            text-align: center;
+            font-size: 16px;
+            line-height: 1;
+        }
+
+        .story-choice[data-status="done"] .story-marker {
+            color: var(--green);
+        }
+
+        .story-choice[data-status="reading"] .story-marker {
+            color: var(--orange);
+        }
+
+        .story-choice[data-status="new"] .story-marker {
+            color: var(--muted);
+        }
+
+        .story-name {
+            min-width: 0;
+            overflow-wrap: anywhere;
+        }
+
+        .story-choice[aria-pressed="true"] .story-name {
+            color: var(--blue);
+            font-weight: 700;
+        }
+
+        .story-meta {
+            color: var(--muted);
+            font-size: 12px;
+            white-space: nowrap;
+        }
+
+        .syllable-toggle {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .story-top {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .story-top h1 {
+            margin: 0;
+            font-size: 30px;
+        }
+
+        .story-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .story-controls label {
+            font-size: 14px;
+            color: var(--muted);
+        }
+
+        .story-controls select {
+            font: inherit;
+            max-width: 260px;
+            padding: 9px 12px;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            background: white;
+            color: var(--ink);
+        }
+
+        /* The sentence being read sits in the centre of the screen, enlarged,
+           while the full story stays visible below it. */
+        .story-focus {
+            position: relative;
+            min-height: 200px;
+            border: 2px solid #a9dcf3;
+            border-radius: 24px;
+            background: linear-gradient(145deg, #e1f7ff, #f0fbff 55%, #fff4dc);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            box-shadow: inset 0 0 0 8px rgba(255, 255, 255, .38), 0 10px 22px rgba(10, 83, 145, .08);
+        }
+
+        #story-sentence {
+            margin: 0;
+            color: var(--blue);
+            font-family: Grundschrift, "Trebuchet MS", sans-serif;
+            font-weight: 700;
+            font-size: clamp(26px, 4vw, 52px);
+            line-height: 1.25;
+            text-align: center;
+            overflow-wrap: anywhere;
+            text-shadow: 0 3px 0 rgba(7, 89, 183, .08);
+        }
+
+        .story-text {
+            position: relative;
+            max-height: 42vh;
+            overflow-y: auto;
+            padding: 20px 22px;
+            border: 1px solid var(--line);
+            border-radius: 20px;
+            background: rgba(255, 255, 255, .92);
+            font-size: clamp(18px, 1.6vw, 22px);
+            line-height: 1.9;
+            scroll-behavior: smooth;
+        }
+
+        .story-sentence {
+            padding: 2px 4px;
+            border-radius: 8px;
+            transition: background .2s, color .2s;
+        }
+
+        .story-sentence.current {
+            background: #efe1ff;
+            box-shadow: inset 0 0 0 2px #d9c2f5;
+            font-weight: 700;
+        }
+
+        .story-sentence.done {
+            opacity: .7;
+        }
+
+        .story-hint {
+            margin: 0;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        /* Story grading is thumb-reachable at the bottom of the viewport while
+           the current sentence and the whole story stay above it. */
+        #story {
+            padding-bottom: clamp(150px, 20vh, 200px);
+        }
+
+        .story-action-bar {
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 20;
+            padding:
+                8px
+                max(16px, env(safe-area-inset-right))
+                calc(10px + env(safe-area-inset-bottom))
+                max(16px, env(safe-area-inset-left));
+            background: rgba(245, 251, 255, .97);
+            border-top: 1px solid var(--line);
+            box-shadow: 0 -6px 18px rgba(10, 83, 145, .1);
+        }
+
+        @supports (backdrop-filter: blur(6px)) {
+            .story-action-bar {
+                background: rgba(245, 251, 255, .9);
+                backdrop-filter: blur(6px);
+            }
+        }
+
+        .story-action-bar-inner {
+            display: grid;
+            gap: 8px;
+            max-width: 660px;
+            margin: 0 auto;
+        }
+
+        .story-action-bar .feedback {
+            margin: 0;
+            min-height: 18px;
+        }
+
+        .story-action-bar .speak-row,
+        .story-action-bar .actions {
+            margin: 0;
+        }
+
+        .story-finished-actions {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px;
+        }
+
         .complete {
             position: relative;
             text-align: center;
@@ -1252,8 +1516,27 @@
                 height: 260px;
             }
 
-            .practice-top h1 {
+            .practice-top h1,
+            .story-top h1 {
                 font-size: 25px;
+            }
+
+            .story-focus {
+                min-height: 170px;
+                padding: 18px;
+            }
+
+            #story-sentence {
+                font-size: clamp(22px, 6vw, 36px);
+            }
+
+            .story-text {
+                max-height: 30vh;
+                padding: 16px;
+            }
+
+            .story-controls select {
+                max-width: 100%;
             }
 
             .action {
@@ -1410,12 +1693,21 @@
 
             .reading-card {
                 height: clamp(360px, 42vh, 620px);
-                border-radius: 32px;
+            }
+
+            .story-text {
+                font-size: 24px;
+                max-height: 38vh;
+            }
+
+            #story-sentence {
+                font-size: clamp(34px, 3.2vw, 60px);
             }
 
             #syllable {
                 --card-font-max: 180px;
                 font-size: var(--card-font-max);
+                border-radius: 32px;
             }
 
             .action {
@@ -1617,6 +1909,7 @@
                                 </div>
                                 <label class="pattern" id="words-mode-label"><input type="radio" name="mode" value="WORDS"><strong id="mode-words-title"></strong><span><span id="words-match-count">0</span> <span id="words-mode-desc"></span></span></label>
                                 <label class="pattern" id="sentences-mode-label"><input type="radio" name="mode" value="SENTENCES"><strong id="mode-sentences-title"></strong><span><span id="sentences-match-count">0</span> <span id="sentences-mode-desc"></span></span></label>
+                                <label class="pattern" id="stories-mode-label"><input type="radio" name="mode" value="STORIES"><strong id="mode-stories-title"></strong><span><span id="stories-count">50</span> <span id="stories-mode-desc"></span></span></label>
                                 <label class="pattern" id="flop-mode-label"><input type="radio" name="mode" value="FLOP"><strong id="mode-flop-title"></strong><span><span id="flop-match-count">0</span> <span id="flop-mode-desc"></span></span></label>
                             </div>
                             <p id="words-mode-disabled-note" class="words-mode-note" hidden>Mind. 10 Wörter erforderlich</p>
@@ -1626,7 +1919,19 @@
                             <label for="card-count" class="number-label" id="card-count-label">Anzahl der Karten</label>
                             <input id="card-count" type="number" min="1" max="200" step="1" value="10" required>
                         </div>
+                        <div id="syllable-options" class="syllable-options" hidden>
+                            <label class="syllable-toggle" for="syllable-colors">
+                                <input id="syllable-colors" type="checkbox">
+                                <span id="syllable-colors-label">Silben abwechselnd färben</span>
+                            </label>
+                            <p id="syllable-colors-hint" class="words-mode-note"></p>
+                        </div>
                     </div>
+                </div>
+                <div id="setup-story-picker" class="story-picker" hidden>
+                    <p class="number-label" id="setup-story-label">Geschichte wählen</p>
+                    <div id="setup-story-list" class="story-list" role="group" aria-labelledby="setup-story-label"></div>
+                    <p id="story-bookmark-note" class="words-mode-note" hidden></p>
                 </div>
                 <div class="setup-bottom">
                     <p id="setup-error" class="error" role="alert"></p>
@@ -1678,6 +1983,57 @@
                         </svg><span id="correct-label">Richtig gelesen</span></button>
                 </div>
                 <p id="feedback" class="feedback" role="status"></p>
+            </div>
+        </section>
+        <section id="story" aria-labelledby="story-title" hidden>
+            <div class="story-top">
+                <h1 id="story-title">Geschichte</h1>
+                <div class="story-controls">
+                    <label for="story-select" id="story-select-label">Geschichte</label>
+                    <select id="story-select"></select>
+                    <button id="story-back" class="quiet" type="button"><svg class="icon" viewBox="0 0 24 24"
+                            aria-hidden="true">
+                            <path d="m12 19-7-7 7-7m-7 7h14" />
+                        </svg><span id="story-back-label">Auswahl</span></button>
+                </div>
+            </div>
+            <div class="practice-inner">
+                <p class="stats"><span id="story-progress-text"></span></p>
+                <progress id="story-progress" value="0" max="10"></progress>
+                <div class="story-layout">
+                    <div class="story-focus">
+                        <p id="story-sentence" aria-live="polite" aria-atomic="true"></p>
+                    </div>
+                    <p id="story-hint" class="story-hint"></p>
+                    <article id="story-text" class="story-text"></article>
+                </div>
+            </div>
+            <div class="story-action-bar">
+                <div class="story-action-bar-inner">
+                    <p id="story-feedback" class="feedback" role="status"></p>
+                    <div class="speak-row">
+                        <button id="story-speak" class="quiet speak-button" type="button">
+                            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M11 5 6 9H3v6h3l5 4V5Z" />
+                                <path d="M15.5 8.5a5 5 0 0 1 0 7m3-10a9 9 0 0 1 0 13" />
+                            </svg>
+                            <span id="story-speak-label">Vorlesen</span>
+                        </button>
+                    </div>
+                    <div class="actions" id="story-grading">
+                        <button id="story-fail" class="action retry" type="button"><svg class="icon" viewBox="0 0 24 24"
+                                aria-hidden="true">
+                                <path d="M3 11a9 9 0 1 1 2.6 7M3 4v7h7" />
+                            </svg><span id="story-fail-label">Noch &uuml;ben</span></button>
+                        <button id="story-pass" class="action correct" type="button"><svg class="icon" viewBox="0 0 24 24"
+                                aria-hidden="true">
+                                <path d="m5 12 4 4L19 6" />
+                            </svg><span id="story-pass-label">Richtig gelesen</span></button>
+                    </div>
+                    <div class="story-finished-actions" id="story-finished-actions" hidden>
+                        <button id="story-next" class="primary" type="button"><span id="story-next-label">N&auml;chste Geschichte</span></button>
+                    </div>
+                </div>
             </div>
         </section>
         <section id="complete" class="complete" aria-labelledby="complete-title" hidden>
@@ -1790,7 +2146,7 @@
     <script type="module">
         import { createPlatformAdapter } from './platform.mjs';
         import { CONSONANTS, VOWELS, SPECIALS, getSoundsForLanguage, buildCombinations, buildPatternDeck, countMatchingWords, isWordsModeEligible, tokenizeWord } from './sounds.mjs';
-        import { recordAttempt, selectFlopDeck, flopCandidateCards, buildFlopDeck, buildSentenceOnlyDeck, isSpeakableCard } from './scoring.mjs';
+        import { recordAttempt, recordStoryAttempt, selectFlopDeck, flopCandidateCards, buildFlopDeck, buildSentenceOnlyDeck, isSpeakableCard } from './scoring.mjs';
         import { readableSentenceCards } from './sentences/cards.mjs';
         import { createComposer } from './sentences/compose.mjs';
         import { t } from './i18n.mjs';
@@ -1801,7 +2157,7 @@
         window.__speech.warm();
         
         window.__sounds = { CONSONANTS, VOWELS, SPECIALS, getSoundsForLanguage, buildCombinations, buildPatternDeck, countMatchingWords, isWordsModeEligible, tokenizeWord };
-        window.__scoring = { recordAttempt, selectFlopDeck, flopCandidateCards, buildFlopDeck, buildSentenceOnlyDeck, isSpeakableCard };
+        window.__scoring = { recordAttempt, recordStoryAttempt, selectFlopDeck, flopCandidateCards, buildFlopDeck, buildSentenceOnlyDeck, isSpeakableCard };
         window.__sentences = { readableSentenceCards, createComposer };
         window.__storage = platform.progress;
         window.__i18n = { t };
@@ -1813,6 +2169,8 @@
         import { getTtsLanguageCode, getWordListFilename } from './storage.mjs';
         import { buildReport, toCsv, REPORT_FILENAME, MAX_CARD_PRACTICE_MS } from './platform.mjs';
         import { mountReminderSettings } from './reminder-settings.mjs';
+        import { buildReadingText } from './reading-text.mjs';
+        import { getStories, findStoryIndex, resolveStoryPosition, storyStatuses } from './stories.mjs';
         
         const consonants = new Set(['m', 's', 't', 'p', 'n']);
         const vowels = new Set(['a', 'e', 'o']);
@@ -1834,6 +2192,9 @@
         let noPatternHintShown = false;
         let currentLanguage = window.__platform.progress.readLanguage();
         let appVersion = null;
+        let storyIndex = 0;
+        let storySentenceIndex = 0;
+        let storyFinished = false;
         const reminderSettings = mountReminderSettings({
             document, reminders: window.__platform.reminders, translate: key => tr(key),
         });
@@ -1920,6 +2281,7 @@
             reminderSettings.render();
             updateSetupScreenText();
             updatePracticeScreenText();
+            updateStoryScreenText();
             updateCompleteScreenText();
             updateDialogText();
             updateFooterText();
@@ -1948,8 +2310,16 @@
             byId('sentences-mode-desc').textContent = tr('setup.mode.sentences_desc');
             byId('mode-flop-title').textContent = tr('setup.mode.flop');
             byId('flop-mode-desc').textContent = tr('setup.mode.flop_desc');
+            byId('mode-stories-title').textContent = tr('setup.mode.stories');
+            byId('stories-mode-desc').textContent = tr('setup.mode.stories_desc');
+            byId('stories-count').textContent = getStories(currentLanguage).length;
+            byId('syllable-colors-label').textContent = tr('setup.syllable_colors');
+            byId('syllable-colors-hint').textContent = tr('setup.syllable_colors_hint');
+            byId('setup-story-label').textContent = tr('setup.story_label');
             byId('words-mode-disabled-note').textContent = tr('setup.warning.min_words');
             byId('flop-mode-disabled-note').textContent = tr('setup.warning.no_history');
+            renderSetupStoryList();
+            updateStoryBookmarkNote();
 
             byId('card-count-label').textContent = tr('setup.cardcount');
 
@@ -1975,6 +2345,20 @@
             byId('retry-label').textContent = tr('practice.button.retry');
             byId('correct-label').textContent = tr('practice.button.correct');
             updateFlopModeStatus();
+        }
+
+        function updateStoryScreenText() {
+            byId('story-select-label').textContent = tr('story.label');
+            byId('story-back-label').textContent = tr('practice.button.finish');
+            byId('story-speak-label').textContent = tr('story.button.speak');
+            byId('story-fail-label').textContent = tr('story.button.fail');
+            byId('story-pass-label').textContent = tr('story.button.pass');
+            byId('story-next-label').textContent = tr('story.button.next');
+            byId('story-hint').textContent = tr('story.unknown_hint');
+            byId('story-progress').setAttribute('aria-label', tr('story.progress_label'));
+            byId('story-text').setAttribute('aria-label', tr('story.label'));
+            renderStoryOptions();
+            if (!byId('story').hidden) renderStory();
         }
 
         function updateCompleteScreenText() {
@@ -2185,7 +2569,112 @@
          * hidden.
          */
         function updateCardCountVisibility() {
-            byId('card-count-control').hidden = selectedMode() === 'FLOP';
+            const mode = selectedMode();
+            // Flops practise the whole history and stories run sentence by
+            // sentence, so the card-count input would not apply to either.
+            byId('card-count-control').hidden = mode === 'FLOP' || mode === 'STORIES';
+        }
+
+        /**
+         * The syllable-colour toggle belongs to the reading modes. Story mode
+         * always underlines unknown sounds, so the toggle only changes the
+         * colouring there.
+         */
+        function updateSyllableOptionsVisibility() {
+            const mode = selectedMode();
+            const applies = mode === 'WORDS' || mode === 'SENTENCES' || mode === 'STORIES';
+            byId('syllable-options').hidden = !applies;
+            const stories = mode === 'STORIES';
+            byId('setup-story-picker').hidden = !stories;
+            byId('story-bookmark-note').hidden = !stories;
+            if (stories) {
+                renderSetupStoryList();
+                updateStoryBookmarkNote();
+            }
+        }
+
+        /**
+         * Paint the story chooser on the setup screen. Every story shows a
+         * marker for finished, in-progress or unread, and the selected story
+         * is pressed so the last choice stays visible.
+         */
+        function renderSetupStoryList({ focusIndex = -1 } = {}) {
+            const list = byId('setup-story-list');
+            if (!list) return;
+            const stories = getStories(currentLanguage);
+            const bookmark = window.__platform.progress.readStoryBookmark(currentLanguage);
+            const position = resolveStoryPosition(stories, bookmark);
+            const statuses = storyStatuses(
+                stories,
+                window.__platform.progress.readStoryProgress(currentLanguage),
+                bookmark,
+            );
+
+            list.textContent = '';
+            statuses.forEach(({ story, status, sentence }, index) => {
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.className = 'story-choice';
+                button.dataset.status = status;
+                button.setAttribute('aria-pressed', String(index === position.storyIndex));
+                button.setAttribute('aria-label', `${story.title} — ${tr(`story.status.${status}`)}`);
+
+                const marker = document.createElement('span');
+                marker.className = 'story-marker';
+                marker.setAttribute('aria-hidden', 'true');
+                marker.textContent = status === 'done' ? '✓' : status === 'reading' ? '●' : '○';
+
+                const name = document.createElement('span');
+                name.className = 'story-name';
+                name.textContent = story.title;
+
+                button.append(marker, name);
+                if (status === 'reading') {
+                    const meta = document.createElement('span');
+                    meta.className = 'story-meta';
+                    meta.textContent = tr('story.sentence_short').replace('{sentence}', sentence + 1);
+                    button.append(meta);
+                }
+                button.addEventListener('click', () => selectSetupStory(index));
+                list.append(button);
+            });
+            if (focusIndex >= 0) list.children[focusIndex]?.focus();
+        }
+
+        /** Choose a story on the setup screen and remember it as the bookmark. */
+        function selectSetupStory(index) {
+            const stories = getStories(currentLanguage);
+            const story = stories[index];
+            if (!story) return;
+            const entry = window.__platform.progress.readStoryProgress(currentLanguage)[story.id];
+            const sentenceIndex = entry && !entry.completed
+                ? Math.max(0, Math.min(entry.sentence, story.sentences.length - 1))
+                : 0;
+            window.__platform.progress.writeStoryBookmark(currentLanguage, {
+                storyId: story.id,
+                sentenceIndex,
+            });
+            renderSetupStoryList({ focusIndex: index });
+            updateStoryBookmarkNote();
+        }
+
+        /** Show where the story bookmark will resume the exercise. */
+        function updateStoryBookmarkNote() {
+            const stories = getStories(currentLanguage);
+            const bookmark = window.__platform.progress.readStoryBookmark(currentLanguage);
+            const position = resolveStoryPosition(stories, bookmark);
+            const story = stories[position.storyIndex];
+            const entry = window.__platform.progress.readStoryProgress(currentLanguage)[story.id];
+            if (entry?.completed) {
+                byId('story-bookmark-note').textContent = tr('setup.story_done')
+                    .replace('{title}', story.title);
+            } else if (bookmark) {
+                byId('story-bookmark-note').textContent = tr('setup.story_resume')
+                    .replace('{title}', story.title)
+                    .replace('{sentence}', position.sentenceIndex + 1);
+            } else {
+                byId('story-bookmark-note').textContent = tr('setup.story_new');
+            }
         }
 
         /**
@@ -2381,7 +2870,7 @@
         }
 
         function showScreen(screen) {
-            for (const name of ['setup', 'practice', 'complete']) byId(name).hidden = name !== screen;
+            for (const name of ['setup', 'practice', 'story', 'complete']) byId(name).hidden = name !== screen;
             byId('open-about').hidden = screen !== 'setup';
         }
 
@@ -2443,7 +2932,8 @@
                 playStarRain();
                 return;
             }
-            byId('syllable').textContent = queue[0].text;
+            byId('syllable').textContent = '';
+            appendReadingText(byId('syllable'), queue[0].text);
             // The card text follows the exercise language, which can differ
             // from the platform UI language, so state it explicitly for
             // screen readers instead of relying on document inheritance.
@@ -2452,6 +2942,253 @@
             updateCardFontSize(queue[0].text, queue[0].kind === 'sentence' ? 22 : 0);
             byId('review-label').hidden = queue[0].misses === 0;
             byId('speak-card').setAttribute('aria-disabled', String(!window.__scoring.isSpeakableCard(queue[0])));
+        }
+
+        /**
+         * Render reading text into a host element.
+         *
+         * Words become one span per syllable when the toggle is on, so the
+         * second syllable of every word can take the dark purple colour.
+         * Story mode additionally underlines every sound the current letter
+         * selection does not cover yet.
+         *
+         * @param {HTMLElement} host element whose content is replaced
+         * @param {string} text text to render
+         * @param {boolean} [markUnknown] underline unknown sounds (story mode)
+         */
+        function appendReadingText(host, text, markUnknown = false) {
+            const tokens = buildReadingText(text, {
+                lang: currentLanguage,
+                selection: currentSelection(),
+                syllableColors: byId('syllable-colors').checked,
+                markUnknown,
+            });
+            for (const token of tokens) {
+                if (token.type === 'text') {
+                    host.appendChild(document.createTextNode(token.text));
+                    continue;
+                }
+                for (const syllable of token.syllables) {
+                    const syllableHost = document.createElement('span');
+                    if (syllable.index % 2 === 1) syllableHost.className = 'syl-alt';
+                    for (const unit of syllable.units) {
+                        if (unit.unknown) {
+                            const unknown = document.createElement('span');
+                            unknown.className = 'unknown-letter';
+                            unknown.textContent = unit.text;
+                            syllableHost.appendChild(unknown);
+                        } else {
+                            syllableHost.appendChild(document.createTextNode(unit.text));
+                        }
+                    }
+                    host.appendChild(syllableHost);
+                }
+            }
+        }
+
+        /** Whether a text contains a sound the current selection lacks. */
+        function hasUnknownUnits(text) {
+            return buildReadingText(text, {
+                lang: currentLanguage,
+                selection: currentSelection(),
+                markUnknown: true,
+            }).some(token => token.type === 'word'
+                && token.syllables.some(syllable => syllable.units.some(unit => unit.unknown)));
+        }
+
+        /** Fill the story picker with the stories of the active language. */
+        function renderStoryOptions() {
+            const select = byId('story-select');
+            const stories = getStories(currentLanguage);
+            select.textContent = '';
+            stories.forEach((story, index) => {
+                const option = document.createElement('option');
+                option.value = String(index);
+                option.textContent = story.title;
+                select.appendChild(option);
+            });
+            select.value = String(Math.max(0, Math.min(storyIndex, stories.length - 1)));
+        }
+
+        /** Persist the story and sentence the child has reached. */
+        function saveStoryBookmark() {
+            if (storyFinished) return;
+            const stories = getStories(currentLanguage);
+            const story = stories[storyIndex];
+            if (!story) return;
+            window.__platform.progress.writeStoryBookmark(currentLanguage, {
+                storyId: story.id,
+                sentenceIndex: storySentenceIndex,
+            });
+        }
+
+        /** Record how far the child reached in a story and whether it is done. */
+        function saveStoryProgress(storyId, sentenceIndex, completed = false) {
+            const all = window.__platform.progress.readStoryProgress(currentLanguage);
+            const previous = all[storyId] || { sentence: 0, completed: false };
+            all[storyId] = {
+                sentence: Math.max(previous.sentence || 0, sentenceIndex),
+                completed: Boolean(previous.completed || completed),
+            };
+            window.__platform.progress.writeStoryProgress(currentLanguage, all);
+        }
+
+        /**
+         * Paint the story screen: the enlarged sentence in the centre, the
+         * whole story below it with the current sentence highlighted, and the
+         * pass/fail grading for that sentence.
+         */
+        function renderStory() {
+            const stories = getStories(currentLanguage);
+            const story = stories[storyIndex];
+            if (!story) return;
+
+            byId('story-title').textContent = story.title;
+            byId('story-title').lang = currentLanguage;
+            byId('story-select').value = String(storyIndex);
+            const progress = byId('story-progress');
+            progress.max = story.sentences.length;
+
+            if (storyFinished) {
+                progress.value = story.sentences.length;
+                byId('story-progress-text').textContent = tr('story.finished');
+                byId('story-sentence').textContent = storyIndex + 1 < stories.length
+                    ? tr('story.finished')
+                    : tr('story.complete_note');
+                byId('story-grading').hidden = true;
+                byId('story-speak').hidden = true;
+                byId('story-hint').hidden = true;
+                byId('story-next').parentElement.hidden = storyIndex + 1 >= stories.length;
+                byId('story-text').lang = currentLanguage;
+                renderStoryText(story);
+                byId('story-next').focus();
+                return;
+            }
+
+            storySentenceIndex = Math.max(0, Math.min(storySentenceIndex, story.sentences.length - 1));
+            const sentence = story.sentences[storySentenceIndex];
+            progress.value = storySentenceIndex;
+            byId('story-progress-text').textContent = tr('story.progress')
+                .replace('{current}', storySentenceIndex + 1)
+                .replace('{total}', story.sentences.length);
+            byId('story-sentence').textContent = '';
+            appendReadingText(byId('story-sentence'), sentence, true);
+            byId('story-sentence').lang = currentLanguage;
+            byId('story-grading').hidden = false;
+            byId('story-speak').hidden = false;
+            byId('story-next').parentElement.hidden = true;
+            byId('story-hint').hidden = !hasUnknownUnits(sentence);
+            renderStoryText(story);
+
+            // Keep the current sentence inside the visible part of the story
+            // panel without scrolling the whole page.
+            const textHost = byId('story-text');
+            const current = textHost.querySelector('.story-sentence.current');
+            if (current) {
+                textHost.scrollTop = Math.max(0,
+                    current.offsetTop - textHost.clientHeight / 2 + current.offsetHeight / 2);
+            }
+
+            saveStoryBookmark();
+            saveStoryProgress(story.id, storySentenceIndex, false);
+        }
+
+        /** Render every sentence of the story, highlighting the current one. */
+        function renderStoryText(story) {
+            const host = byId('story-text');
+            host.textContent = '';
+            story.sentences.forEach((sentence, index) => {
+                const line = document.createElement('span');
+                line.className = 'story-sentence';
+                if (!storyFinished && index === storySentenceIndex) line.classList.add('current');
+                if (!storyFinished && index < storySentenceIndex) line.classList.add('done');
+                appendReadingText(line, sentence, true);
+                host.appendChild(line);
+                if (index < story.sentences.length - 1) host.appendChild(document.createTextNode(' '));
+            });
+        }
+
+        /** Enter the story mode at the saved bookmark (or the first story). */
+        function startStoryMode() {
+            const stories = getStories(currentLanguage);
+            const position = resolveStoryPosition(
+                stories,
+                window.__platform.progress.readStoryBookmark(currentLanguage),
+            );
+            storyIndex = position.storyIndex;
+            storySentenceIndex = position.sentenceIndex;
+            storyFinished = false;
+            byId('story-feedback').textContent = '';
+            byId('setup-error').textContent = '';
+            renderStoryOptions();
+            showScreen('story');
+            renderStory();
+            byId('story-pass').focus();
+        }
+
+        /** Grade one story sentence and move on. */
+        function gradeStory(correct) {
+            if (byId('story').hidden || storyFinished) return;
+            const stories = getStories(currentLanguage);
+            const story = stories[storyIndex];
+            if (!story) return;
+            const sentence = story.sentences[storySentenceIndex];
+            window.__speech?.cancel();
+            window.__scoring.recordStoryAttempt(stats, sentence, correct);
+            window.__platform.progress.write(stats);
+            window.__platform.haptics.grade?.(correct)?.catch?.(() => {});
+            byId('story-feedback').textContent = tr(correct ? 'story.feedback.pass' : 'story.feedback.fail');
+
+            if (storySentenceIndex + 1 < story.sentences.length) {
+                storySentenceIndex++;
+                renderStory();
+                return;
+            }
+            storyFinished = true;
+            saveStoryProgress(story.id, story.sentences.length - 1, true);
+            if (storyIndex + 1 < stories.length) {
+                // Continue at the next story, which is where a re-entry starts.
+                window.__platform.progress.writeStoryBookmark(currentLanguage, {
+                    storyId: stories[storyIndex + 1].id,
+                    sentenceIndex: 0,
+                });
+            } else {
+                window.__platform.progress.writeStoryBookmark(currentLanguage, {
+                    storyId: story.id,
+                    sentenceIndex: story.sentences.length - 1,
+                });
+            }
+            renderStory();
+        }
+
+        /** Continue with the following story. */
+        function nextStory() {
+            const stories = getStories(currentLanguage);
+            if (storyIndex + 1 >= stories.length) return;
+            storyIndex++;
+            storySentenceIndex = 0;
+            storyFinished = false;
+            byId('story-feedback').textContent = '';
+            renderStoryOptions();
+            renderStory();
+            byId('story-pass').focus();
+        }
+
+        function speakStory() {
+            if (byId('story').hidden || storyFinished) return;
+            const speech = window.__speech;
+            if (!speech) {
+                byId('story-feedback').textContent = tr('feedback.tts_unsupported');
+                return;
+            }
+            speech.speak({
+                text: byId('story-sentence').textContent,
+                lang: getTtsLanguageCode(currentLanguage),
+                rate: 0.8,
+                onUnsupported: () => { byId('story-feedback').textContent = tr('feedback.tts_unsupported'); },
+                onNoVoice: () => { byId('story-feedback').textContent = tr('feedback.tts_no_voice'); },
+                onError: () => { byId('story-feedback').textContent = tr('feedback.tts_error'); },
+            });
         }
 
         async function loadWordsForLanguage(lang) {
@@ -2500,6 +3237,7 @@
         function updatePatternControls() {
             const mode = selectedMode();
             updateCardCountVisibility();
+            updateSyllableOptionsVisibility();
 
             // A pattern deck needs at least one sub-pattern; the word,
             // sentence and flop decks never use the sub-pattern selection.
@@ -2571,6 +3309,13 @@
             const subPatterns = mode === 'PATTERNS' ? selectedSubPatterns() : [];
             if (mode === 'PATTERNS' && subPatterns.length === 0) {
                 updatePatternControls();
+                return;
+            }
+
+            // Stories run sentence by sentence and resume at the bookmark; the
+            // card-count input does not apply.
+            if (mode === 'STORIES') {
+                startStoryMode();
                 return;
             }
 
@@ -2792,7 +3537,12 @@
 
         function returnToSetup() {
             window.__speech?.cancel();
+            // Returning from a story keeps the current story and sentence so
+            // the next start continues exactly there.
+            if (!byId('story').hidden) saveStoryBookmark();
             updateFlopModeStatus();
+            renderSetupStoryList();
+            updateStoryBookmarkNote();
             showScreen('setup');
             document.querySelector('#setup button').focus();
         }
@@ -2825,12 +3575,33 @@
         byId('finish-early').addEventListener('click', returnToSetup);
         byId('change-letters').addEventListener('click', returnToSetup);
         byId('again').addEventListener('click', startDeck);
+        byId('syllable-colors').addEventListener('change', () => {
+            if (!byId('practice').hidden && queue.length) {
+                const shownAt = cardShownAt;
+                renderCard();
+                cardShownAt = shownAt;
+            }
+            if (!byId('story').hidden) renderStory();
+        });
+        byId('story-fail').addEventListener('click', () => gradeStory(false));
+        byId('story-pass').addEventListener('click', () => gradeStory(true));
+        byId('story-speak').addEventListener('click', speakStory);
+        byId('story-back').addEventListener('click', returnToSetup);
+        byId('story-next').addEventListener('click', nextStory);
+        byId('story-select').addEventListener('change', event => {
+            storyIndex = Number(event.target.value) || 0;
+            storySentenceIndex = 0;
+            storyFinished = false;
+            byId('story-feedback').textContent = '';
+            renderStory();
+        });
 
         const App = window.__platform.app;
         if (App.isSupported()) {
             App.addListener('backButton', () => {
                 const openDialog = document.querySelector('dialog[open]');
                 if (openDialog) { openDialog.close(); return; }
+                if (!byId('story').hidden) { returnToSetup(); return; }
                 if (!byId('practice').hidden) { byId('confirm-end').showModal(); return; }
                 if (!byId('complete').hidden) { returnToSetup(); return; }
                 App.exitApp();

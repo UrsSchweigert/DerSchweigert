@@ -46,6 +46,31 @@ export function recordAttempt(stats, key, correct, { flop, recovery } = {}) {
 }
 
 /**
+ * Record a pass or fail on one story sentence.
+ *
+ * Story mode grades whole sentences, so a single failed reading is already
+ * strong evidence that the sentence needs practice. The regular Flop rule
+ * requires at least two attempts, which a story sentence would rarely reach;
+ * a failure therefore tops the attempt count up to the minimum so the sentence
+ * appears in the Flop deck right away. A passed sentence is recorded once and
+ * only reaches Flops through its own failure history.
+ *
+ * @param {object} stats - A map of card text to { correct_count, incorrect_count }
+ * @param {string} key - The sentence text
+ * @param {boolean} correct - Whether the child read the sentence correctly
+ */
+export function recordStoryAttempt(stats, key, correct) {
+  if (!stats || typeof stats !== "object" || !key) return;
+  recordAttempt(stats, key, correct, { flop: false });
+  if (correct) return;
+  const entry = stats[key];
+  const total = entry.correct_count + entry.incorrect_count;
+  if (total < FLOP_WEAK_MIN_ATTEMPTS) {
+    entry.incorrect_count += FLOP_WEAK_MIN_ATTEMPTS - total;
+  }
+}
+
+/**
  * Reset card statistics for recovery mode.
  * Used when a card with previous misses is answered correctly in Flop Training.
  * @param {object} stats - A map of card text to { correct_count, incorrect_count }

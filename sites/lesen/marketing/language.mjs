@@ -21,13 +21,17 @@ const englishText = {
   trustPace: 'At the child’s own pace, without pressure',
   featuresEyebrow: 'Practice that grows with your child',
   featuresTitle: 'Start simply. Keep learning together.',
-  featuresIntro: 'From the first sounds to complete sentences: choose the right reading cards together and celebrate every little “I got it!” moment.',
+  featuresIntro: 'From the first sounds to a whole story: choose the right reading cards together and celebrate every little “I got it!” moment.',
   featureLettersTitle: 'Choose your letters',
   featureLettersText: 'Choose consonants, vowels and special letter groups together, to match what your child is learning.',
   featureSyllablesTitle: 'Discover syllables',
   featureSyllablesText: 'Short patterns such as “ma” and “am” help children see how letters come together.',
+  featureSyllableColorsTitle: 'See syllables in colour',
+  featureSyllableColorsText: 'If you like, the app colours the second syllable of every word dark purple, making it easy to see how a word breaks into syllables.',
   featureWordsTitle: 'Read words & sentences',
   featureWordsText: 'Familiar words and short sentences help children put what they have learned into context.',
+  featureStoriesTitle: '50 short stories',
+  featureStoriesText: 'From unicorns, astronauts and whales to a bakery: ten stories were doubled and forty new ones added. Unknown letters are underlined, and a bookmark remembers the story and sentence.',
   featureRetryTitle: 'Try again, without pressure',
   featureRetryText: 'Cards that are still tricky come back later, giving each child the time they need.',
   featureSpeechTitle: 'Optional read-aloud support',
@@ -40,7 +44,7 @@ const englishText = {
   sampleNote: 'Original screenshot from the app',
   sampleCardLabel: 'Your reading card',
   stepChooseTitle: 'An adult chooses the cards',
-  stepChooseText: 'Choose letters and a practice mode: syllable patterns, words, sentences, or familiar cards to review.',
+  stepChooseText: 'Choose letters and a practice mode: syllable patterns, words, sentences, stories, or familiar cards to review.',
   stepPracticeTitle: 'Read together, one card at a time',
   stepPracticeText: 'The child reads while an adult guides them and marks what went well and what to practise again.',
   stepCelebrateTitle: 'Every small success matters',
@@ -81,7 +85,7 @@ if (new URLSearchParams(window.location.search).get('lang') === 'en') {
   document.title = 'Buchstabenzeit — Learn to read together';
 
   const description = document.querySelector('meta[name="description"]');
-  description.content = 'Buchstabenzeit helps children practise letters, syllables, words and sentences together with an adult — one small step at a time.';
+  description.content = 'Buchstabenzeit helps children practise letters, syllables, words, sentences and short stories together with an adult — one small step at a time.';
   document.querySelector('meta[property="og:locale"]').content = 'en_US';
   document.querySelector('meta[property="og:title"]').content = document.title;
   document.querySelector('meta[property="og:description"]').content = description.content;

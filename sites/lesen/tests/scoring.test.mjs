@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert";
 import { readFileSync } from "node:fs";
-import { recordAttempt, resetCardStats, selectFlopDeck, flopCandidateCards, buildFlopDeck, isSpellableWith, buildSentenceOnlyDeck, buildMixedDeck, createSeededRandom, isSpeakableCard, FLOP_WEAK_SUCCESS_RATE_THRESHOLD, FLOP_WEAK_MIN_ATTEMPTS } from "../static/scoring.mjs";
+import { recordAttempt, recordStoryAttempt, resetCardStats, selectFlopDeck, flopCandidateCards, buildFlopDeck, isSpellableWith, buildSentenceOnlyDeck, buildMixedDeck, createSeededRandom, isSpeakableCard, FLOP_WEAK_SUCCESS_RATE_THRESHOLD, FLOP_WEAK_MIN_ATTEMPTS } from "../static/scoring.mjs";
 
 const SENTENCE_POOL = [
   { id: "a", text: "Mama malt." },
@@ -667,7 +667,7 @@ test("the sentence mode keeps no manual selection state behind", () => {
 
 test("regression: the patterns mode stays the default", () => {
   assert.match(setupHtml, /name="mode" value="PATTERNS"\s+checked/);
-  for (const value of ["PATTERNS", "WORDS", "SENTENCES", "FLOP"]) {
+  for (const value of ["PATTERNS", "WORDS", "SENTENCES", "STORIES", "FLOP"]) {
     assert.match(setupHtml, new RegExp(`name="mode" value="${value}"`));
   }
 });
@@ -748,4 +748,37 @@ test('startup: the 4.5 MB sentence pool stays off the critical startup path', as
   // the main thread having loaded the pool.
   const worker = readStatic('counts-worker.mjs');
   assert.match(worker, /loadSentences\(lang\)/);
+});
+
+test("recordStoryAttempt: one failed sentence reaches the flop deck immediately", () => {
+  const stats = {};
+  recordStoryAttempt(stats, "Der Fuchs hat den Schlüssel.", false);
+
+  assert.deepStrictEqual(stats["Der Fuchs hat den Schlüssel."], {
+    correct_count: 0,
+    incorrect_count: FLOP_WEAK_MIN_ATTEMPTS,
+  });
+  const deck = buildFlopDeck(stats, new Set(["m", "a"]), ["Der Fuchs hat den Schlüssel."]);
+  assert.deepStrictEqual(deck, [
+    { text: "Der Fuchs hat den Schlüssel.", kind: "sentence", misses: 0 },
+  ]);
+});
+
+test("recordStoryAttempt: a passed sentence is recorded once and is not a flop", () => {
+  const stats = {};
+  recordStoryAttempt(stats, "Mia lacht.", true);
+
+  assert.deepStrictEqual(stats["Mia lacht."], { correct_count: 1, incorrect_count: 0 });
+  assert.deepStrictEqual(buildFlopDeck(stats, new Set(["m", "a"]), ["Mia lacht."]), []);
+});
+
+test("recordStoryAttempt: repeated failures keep counting and ignoring bad input", () => {
+  const stats = {};
+  recordStoryAttempt(stats, "Mia lacht.", true);
+  recordStoryAttempt(stats, "Mia lacht.", false);
+  recordStoryAttempt(stats, "Mia lacht.", false);
+  assert.deepStrictEqual(stats["Mia lacht."], { correct_count: 1, incorrect_count: 2 });
+
+  assert.doesNotThrow(() => recordStoryAttempt(null, "x", false));
+  assert.doesNotThrow(() => recordStoryAttempt(stats, "", false));
 });
