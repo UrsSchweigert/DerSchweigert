@@ -2,6 +2,8 @@ import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import { readFile } from 'node:fs/promises';
 
+import { lockNativeZoom } from '../static/platform.mjs';
+
 const siteRoot = new URL('../', import.meta.url);
 
 /** Read a file from the lesen site tree. */
@@ -75,6 +77,20 @@ test('mobile shell: double-tap zoom is disabled on every element', async () => {
   assert.match(cssRuleBody(html, '        *'), /touch-action:\s*manipulation/);
   assert.doesNotMatch(html, /touch-action:(?!\s*manipulation)/, 'no element may restore double-tap zoom');
   assert.doesNotMatch(html, /user-scalable\s*=\s*no|maximum-scale/, 'pinch zoom must stay available');
+});
+
+test('mobile shell: the apps pin the page scale, the website does not', async () => {
+  const scaleAfter = (capacitor) => {
+    let content = 'width=device-width, initial-scale=1, viewport-fit=cover';
+    const meta = { getAttribute: () => content, setAttribute: (_name, value) => { content = value; } };
+    lockNativeZoom({ Capacitor: capacitor, document: { querySelector: () => meta } });
+    return content;
+  };
+
+  assert.match(scaleAfter({ isNativePlatform: () => true }), /viewport-fit=cover, maximum-scale=1, user-scalable=no$/);
+  assert.doesNotMatch(scaleAfter(undefined), /maximum-scale|user-scalable/);
+  assert.doesNotMatch(scaleAfter({ isNativePlatform: () => false }), /maximum-scale|user-scalable/);
+  assert.match(await readSiteFile('static/index.html'), /lockNativeZoom\(window\);/, 'the page must apply the lock');
 });
 
 test('android shell: the activity draws edge-to-edge for real insets', async () => {  const activity = await readSiteFile(
