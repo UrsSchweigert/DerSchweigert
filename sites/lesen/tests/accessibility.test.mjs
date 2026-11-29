@@ -243,9 +243,13 @@ test('a11y: story navigation sits above the grading buttons', async () => {
 
   assert.ok(navIndex > 0, 'story navigation must exist');
   assert.ok(gradingIndex > navIndex, 'navigation must sit above pass/fail');
-  assert.match(html, /id="story-first"[^>]*type="button"/);
-  assert.match(html, /id="story-prev"[^>]*type="button"/);
-  assert.match(html, /id="story-next-sentence"[^>]*type="button"/);
+  for (const id of ['story-first', 'story-prev', 'story-next-sentence']) {
+    assert.match(html, new RegExp(`id="${id}"[^>]*type="button"`));
+    const start = html.indexOf(`id="${id}"`);
+    const block = html.slice(start, html.indexOf('</button>', start));
+    assert.match(block, /<svg class="icon"/, `${id} must use the shared stroked icon style`);
+  }
+  assert.doesNotMatch(html, /⏮/);
   const render = functionBody(html, 'renderStory');
   assert.match(render, /byId\('story-prev'\)\.disabled = storySentenceIndex === 0/);
   assert.match(render, /byId\('story-next-sentence'\)\.disabled = storySentenceIndex >= story\.sentences\.length - 1/);
