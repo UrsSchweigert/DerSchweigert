@@ -130,3 +130,11 @@ test('marketing header carries compact store badges beside the apps button', () 
   assert.match(nav, /apps\.apple\.com\/de\/app\/time-for-letters\/id6831006870/);
   assert.match(nav, /play\.google\.com\/store\/apps\/details\?id=de\.derschweigert\.buchstabenzeit/);
 });
+
+test('marketing page describes syllable colouring and the story mode', () => {
+  assert.match(page, /data-i18n="featureSyllableColorsTitle">Silben farbig unterscheiden/);
+  assert.match(page, /data-i18n="featureStoriesTitle">50 kurze Geschichten/);
+  assert.match(page, /unbekannte Buchstaben sind unterstrichen/i);
+  assert.match(language, /featureSyllableColorsTitle: 'See syllables in colour'/);
+  assert.match(language, /featureStoriesTitle: '50 short stories'/);
+});
