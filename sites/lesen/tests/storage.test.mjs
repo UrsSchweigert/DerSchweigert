@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert";
-import { createStorage, readLanguage, writeLanguage, readSelection, writeSelection } from "../static/storage.mjs";
+import { createStorage, readLanguage, writeLanguage, readSelection, writeSelection, readStoryBookmark, writeStoryBookmark } from "../static/storage.mjs";
 import { recordAttempt, selectFlopDeck, flopCandidateCards } from "../static/scoring.mjs";
 
 /** Minimal in-memory stand-in for localStorage. */
@@ -221,4 +221,32 @@ test("selection: round-trips per language and rejects corrupt data", () => {
   assert.strictEqual(readSelection(store, "en"), null);
   data.set("buchstabenzeit:selection:en", "not json");
   assert.strictEqual(readSelection(store, "en"), null);
+});
+
+test("story bookmark: round-trips per language and rejects corrupt data", () => {
+  const data = new Map();
+  const store = { getItem: (k) => data.get(k) ?? null, setItem: (k, v) => data.set(k, v) };
+
+  assert.strictEqual(readStoryBookmark(store, "de"), null);
+  writeStoryBookmark(store, "de", { storyId: "drache", sentenceIndex: 3 });
+  assert.deepStrictEqual(readStoryBookmark(store, "de"), { storyId: "drache", sentenceIndex: 3 });
+  assert.strictEqual(readStoryBookmark(store, "en"), null);
+
+  data.set("buchstabenzeit:story-bookmark:en", "not json");
+  assert.strictEqual(readStoryBookmark(store, "en"), null);
+  data.set("buchstabenzeit:story-bookmark:en", JSON.stringify({ storyId: "", sentenceIndex: 1 }));
+  assert.strictEqual(readStoryBookmark(store, "en"), null);
+  data.set("buchstabenzeit:story-bookmark:en", JSON.stringify({ storyId: "x", sentenceIndex: -1 }));
+  assert.strictEqual(readStoryBookmark(store, "en"), null);
+});
+
+test("story bookmark: ignores invalid writes and missing stores", () => {
+  const data = new Map();
+  const store = { getItem: (k) => data.get(k) ?? null, setItem: (k, v) => data.set(k, v) };
+  writeStoryBookmark(store, "de", { storyId: "", sentenceIndex: 1 });
+  writeStoryBookmark(store, "de", { storyId: "x", sentenceIndex: Number.NaN });
+  writeStoryBookmark(store, "de", null);
+  assert.strictEqual(data.size, 0);
+  assert.doesNotThrow(() => writeStoryBookmark(undefined, "de", { storyId: "x", sentenceIndex: 0 }));
+  assert.strictEqual(readStoryBookmark(undefined, "de"), null);
 });

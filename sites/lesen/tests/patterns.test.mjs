@@ -248,9 +248,9 @@ test("setup markup: one mode radio group with ma/am/mam/ama checkboxes", async (
   const htmlSource = await readFile(path.join(SITE_ROOT, "static", "index.html"), "utf8");
   const markup = htmlSource.split("<script")[0];
 
-  assert.strictEqual((markup.match(/<input[^>]*name="mode"/g) || []).length, 4, "expected PATTERNS, WORDS, SENTENCES and FLOP radios");
+  assert.strictEqual((markup.match(/<input[^>]*name="mode"/g) || []).length, 5, "expected PATTERNS, WORDS, SENTENCES, STORIES and FLOP radios");
   assert.strictEqual((markup.match(/<input[^>]*value="PATTERNS"/g) || []).length, 1);
-  for (const mode of ["PATTERNS", "WORDS", "SENTENCES", "FLOP"]) {
+  for (const mode of ["PATTERNS", "WORDS", "SENTENCES", "STORIES", "FLOP"]) {
     assert.match(markup, new RegExp(`name="mode" value="${mode}"`));
   }
   assert.ok(!/name="deck"/.test(markup), "the deck radio group must be gone");

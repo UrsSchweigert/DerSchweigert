@@ -469,7 +469,7 @@ test("a11y: the mode selector is a labelled radio group", async () => {
   const html = await readIndexHtml();
 
   assert.match(html, /<legend id="mode-legend">/);
-  for (const value of ["PATTERNS", "WORDS", "SENTENCES", "FLOP"]) {
+  for (const value of ["PATTERNS", "WORDS", "SENTENCES", "STORIES", "FLOP"]) {
     assert.match(html, new RegExp(`<input type="radio" name="mode" value="${value}"`));
   }
   assert.doesNotMatch(html, /<input type="radio" name="deck"/);

@@ -19,6 +19,8 @@ import {
   writeLanguage,
   readSelection,
   writeSelection,
+  readStoryBookmark,
+  writeStoryBookmark,
 } from './storage.mjs';
 
 /** Status reported when the current platform cannot provide a capability. */
@@ -313,6 +315,8 @@ export function createWebProgress(store) {
     writeLanguage: (lang) => writeLanguage(store, lang),
     readSelection: (lang) => readSelection(store, lang),
     writeSelection: (lang, selection) => writeSelection(store, lang, selection),
+    readStoryBookmark: (lang) => readStoryBookmark(store, lang),
+    writeStoryBookmark: (lang, bookmark) => writeStoryBookmark(store, lang, bookmark),
     readPracticeMs: () => readPracticeMs(store),
     addPracticeMs: (deltaMs) => addPracticeMs(store, deltaMs),
   };

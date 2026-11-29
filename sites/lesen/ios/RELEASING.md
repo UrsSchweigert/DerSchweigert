@@ -129,7 +129,7 @@ request maintainer-side project registration through supported project tooling.
 ## Versioning
 
 `CFBundleShortVersionString` comes from `MARKETING_VERSION` (committed default
-`1.0.2`) and `CFBundleVersion` from `CURRENT_PROJECT_VERSION` (committed default
+`1.0.4`) and `CFBundleVersion` from `CURRENT_PROJECT_VERSION` (committed default
 `7`), both defined in the owner-merged `project.pbxproj`. Do not hand-edit that
 file per release. Override the values at build time instead, exactly as the
 Android build takes `-PbzVersionCode`/`-PbzVersionName`:

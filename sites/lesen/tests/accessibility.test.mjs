@@ -196,3 +196,32 @@ test('a11y: a boot splash covers the first paint and never traps the user', asyn
   );
   assert.match(html, /setTimeout\(hideBootSplash, 3000\)/, 'splash must remove itself even if startup stalls');
 });
+
+test('a11y: the story screen has a labelled picker and a live current sentence', async () => {
+  const html = await readSiteFile('static/index.html');
+
+  assert.match(html, /<label for="story-select" id="story-select-label">/);
+  assert.match(html, /<select id="story-select"><\/select>/);
+  assert.match(html, /id="story-sentence"[^>]*aria-live="polite"[^>]*aria-atomic="true"/);
+  assert.match(html, /byId\('story-progress'\)\.setAttribute\('aria-label', tr\('story\.progress_label'\)\)/);
+  assert.match(html, /id="story-fail"[^>]*type="button"/);
+  assert.match(html, /id="story-pass"[^>]*type="button"/);
+});
+
+test('a11y: the syllable-colour toggle is a labelled checkbox', async () => {
+  const html = await readSiteFile('static/index.html');
+
+  assert.match(html, /<label class="syllable-toggle" for="syllable-colors">/);
+  assert.match(html, /<input id="syllable-colors" type="checkbox">/);
+  assert.match(cssRule(html, '        .syllable-toggle'), /min-height|align-items:\s*center/);
+});
+
+test('story grading is pinned to the bottom of the visible area', async () => {
+  const html = await readSiteFile('static/index.html');
+  const bar = cssRule(html, '        .story-action-bar');
+
+  assert.match(bar, /position:\s*fixed/);
+  assert.match(bar, /bottom:\s*0/);
+  assert.match(html, /<div class="story-action-bar">[\s\S]*id="story-feedback"[\s\S]*id="story-grading"[\s\S]*id="story-next"/);
+  assert.match(html, /#story\s*\{[^}]*padding-bottom:/);
+});

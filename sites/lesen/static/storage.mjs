@@ -16,6 +16,7 @@
 export const CARD_STATS_KEY = "buchstabenzeit:card-stats";
 const LANGUAGE_KEY = "buchstabenzeit:language";
 const SELECTION_KEY = "buchstabenzeit:selection:";
+const STORY_BOOKMARK_KEY = "buchstabenzeit:story-bookmark:";
 
 /** The only statistics schema version this module understands. */
 const CARD_STATS_VERSION = 2;
@@ -207,6 +208,67 @@ export function writeSelection(store, lang, selection) {
         vowels: [...selection.vowels],
         specials: [...selection.specials],
       }),
+    );
+  } catch {
+    // Ignore storage failures
+  }
+}
+
+/**
+ * Read the saved story bookmark of one language.
+ *
+ * A bookmark is the story the child last read and the sentence where the
+ * exercise stopped. Missing, corrupt or incomplete records read as null so the
+ * story mode can start from the beginning instead of crashing.
+ *
+ * @param {{getItem: (key: string) => string|null}|null|undefined} store
+ * @param {string} lang - The language code ('de' or 'en')
+ * @returns {{storyId: string, sentenceIndex: number}|null} saved bookmark or null
+ */
+export function readStoryBookmark(store, lang) {
+  if (!store || typeof store.getItem !== "function") {
+    return null;
+  }
+  try {
+    const json = store.getItem(STORY_BOOKMARK_KEY + lang);
+    if (!json) {
+      return null;
+    }
+    const parsed = JSON.parse(json);
+    if (!isPlainObject(parsed) || typeof parsed.storyId !== "string" || !parsed.storyId) {
+      return null;
+    }
+    const index = Number(parsed.sentenceIndex);
+    if (!Number.isInteger(index) || index < 0) {
+      return null;
+    }
+    return { storyId: parsed.storyId, sentenceIndex: index };
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Save the story bookmark of one language.
+ * @param {{setItem: (key: string, value: string) => void}|null|undefined} store
+ * @param {string} lang - The language code ('de' or 'en')
+ * @param {{storyId: string, sentenceIndex: number}|null|undefined} bookmark
+ */
+export function writeStoryBookmark(store, lang, bookmark) {
+  if (!store || typeof store.setItem !== "function") {
+    return;
+  }
+  if (!bookmark || typeof bookmark.storyId !== "string" || !bookmark.storyId) {
+    return;
+  }
+  const index = Number(bookmark.sentenceIndex);
+  if (!Number.isInteger(index) || index < 0) {
+    return;
+  }
+  try {
+    store.setItem(
+      STORY_BOOKMARK_KEY + lang,
+      JSON.stringify({ storyId: bookmark.storyId, sentenceIndex: index }),
     );
   } catch {
     // Ignore storage failures
