@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
-import { STORIES, STORY_COUNT, getStories, findStoryIndex, resolveStoryPosition } from "../static/stories.mjs";
+import { STORIES, STORY_COUNT, getStories, findStoryIndex, resolveStoryPosition, storyStatuses } from "../static/stories.mjs";
 
 test("stories: fifty stories per language with stable unique ids", () => {
   for (const lang of ["de", "en"]) {
@@ -98,4 +98,30 @@ test("stories: the requested themes such as unicorns and astronauts are present"
       assert.ok(ids.includes(theme), lang + " is missing " + theme);
     }
   }
+});
+
+test("stories: the setup list marks finished, in-progress and unread stories", () => {
+  const stories = getStories("de").slice(0, 4);
+  const progress = {
+    [stories[1].id]: { sentence: 4, completed: false },
+    [stories[2].id]: { sentence: 9, completed: true },
+  };
+  const bookmark = { storyId: stories[1].id, sentenceIndex: 4 };
+  const statuses = storyStatuses(stories, progress, bookmark);
+
+  assert.deepEqual(statuses.map((entry) => entry.status), ["new", "reading", "done", "new"]);
+  assert.deepEqual(statuses.map((entry) => entry.sentence), [0, 4, 9, 0]);
+});
+
+test("stories: a bookmark alone marks the selected story as in progress", () => {
+  const stories = getStories("de").slice(0, 2);
+  const statuses = storyStatuses(stories, {}, { storyId: stories[1].id, sentenceIndex: 2 });
+  assert.deepEqual(statuses.map((entry) => entry.status), ["new", "reading"]);
+  assert.equal(statuses[1].sentence, 2);
+});
+
+test("stories: a selected story at its first sentence stays unread", () => {
+  const stories = getStories("de").slice(0, 1);
+  const statuses = storyStatuses(stories, {}, { storyId: stories[0].id, sentenceIndex: 0 });
+  assert.deepEqual(statuses.map((entry) => entry.status), ["new"]);
 });

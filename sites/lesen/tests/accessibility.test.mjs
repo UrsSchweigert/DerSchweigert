@@ -225,3 +225,13 @@ test('story grading is pinned to the bottom of the visible area', async () => {
   assert.match(html, /<div class="story-action-bar">[\s\S]*id="story-feedback"[\s\S]*id="story-grading"[\s\S]*id="story-next"/);
   assert.match(html, /#story\s*\{[^}]*padding-bottom:/);
 });
+
+test('a11y: the setup story chooser is labelled and marks reading progress', async () => {
+  const html = await readSiteFile('static/index.html');
+
+  assert.match(html, /id="setup-story-picker"/);
+  assert.match(html, /<p class="number-label" id="setup-story-label">/);
+  assert.match(html, /id="setup-story-list"[^>]*role="group"[^>]*aria-labelledby="setup-story-label"/);
+  assert.match(html, /button\.setAttribute\('aria-pressed', String\(index === position\.storyIndex\)\)/);
+  assert.match(html, /status === 'done' \? '✓' : status === 'reading' \? '●' : '○'/);
+});

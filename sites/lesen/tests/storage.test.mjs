@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert";
-import { createStorage, readLanguage, writeLanguage, readSelection, writeSelection, readStoryBookmark, writeStoryBookmark } from "../static/storage.mjs";
+import { createStorage, readLanguage, writeLanguage, readSelection, writeSelection, readStoryBookmark, writeStoryBookmark, readStoryProgress, writeStoryProgress } from "../static/storage.mjs";
 import { recordAttempt, selectFlopDeck, flopCandidateCards } from "../static/scoring.mjs";
 
 /** Minimal in-memory stand-in for localStorage. */
@@ -249,4 +249,28 @@ test("story bookmark: ignores invalid writes and missing stores", () => {
   assert.strictEqual(data.size, 0);
   assert.doesNotThrow(() => writeStoryBookmark(undefined, "de", { storyId: "x", sentenceIndex: 0 }));
   assert.strictEqual(readStoryBookmark(undefined, "de"), null);
+});
+
+test("story progress: round-trips per language and normalises entries", () => {
+  const data = new Map();
+  const store = { getItem: (k) => data.get(k) ?? null, setItem: (k, v) => data.set(k, v) };
+
+  assert.deepStrictEqual(readStoryProgress(store, "de"), {});
+  writeStoryProgress(store, "de", {
+    einhorn: { sentence: 3, completed: false },
+    dino: { sentence: 9, completed: true },
+    broken: { sentence: -1, completed: "yes" },
+  });
+  assert.deepStrictEqual(readStoryProgress(store, "de"), {
+    einhorn: { sentence: 3, completed: false },
+    dino: { sentence: 9, completed: true },
+    broken: { sentence: 0, completed: false },
+  });
+  assert.deepStrictEqual(readStoryProgress(store, "en"), {});
+
+  data.set("buchstabenzeit:story-progress:en", "not json");
+  assert.deepStrictEqual(readStoryProgress(store, "en"), {});
+  writeStoryProgress(store, "en", null);
+  assert.doesNotThrow(() => writeStoryProgress(undefined, "de", {}));
+  assert.deepStrictEqual(readStoryProgress(undefined, "de"), {});
 });

@@ -66,3 +66,33 @@ export function resolveStoryPosition(stories, bookmark) {
     : 0;
   return { storyIndex, sentenceIndex };
 }
+
+/**
+ * Reading status of every story for the setup selection list.
+ *
+ * `done` marks a finished story, `reading` a story the child has started, and
+ * `new` a story without progress. The bookmark counts as progress even before
+ * the per-story map is written, so the last-selected story keeps its marker.
+ *
+ * @param {Array<{id: string, sentenceCount?: number, sentences: string[]}>} stories story list
+ * @param {Record<string, {sentence: number, completed: boolean}>|null|undefined} progress per-story progress
+ * @param {{storyId?: string, sentenceIndex?: number}|null|undefined} bookmark saved bookmark
+ * @returns {Array<{story: object, status: 'done'|'reading'|'new', sentence: number}>} statuses in list order
+ */
+export function storyStatuses(stories, progress, bookmark) {
+  const map = progress && typeof progress === "object" ? progress : {};
+  return (Array.isArray(stories) ? stories : []).map((story) => {
+    const entry = map[story.id];
+    const selected = bookmark?.storyId === story.id;
+    const bookmarkSentence = selected ? Number(bookmark.sentenceIndex) : 0;
+    const entrySentence = entry ? Number(entry.sentence) : 0;
+    const sentence = Math.max(
+      Number.isInteger(bookmarkSentence) && bookmarkSentence > 0 ? bookmarkSentence : 0,
+      Number.isInteger(entrySentence) && entrySentence > 0 ? entrySentence : 0,
+    );
+    let status = "new";
+    if (entry?.completed) status = "done";
+    else if (sentence > 0) status = "reading";
+    return { story, status, sentence };
+  });
+}

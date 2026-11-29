@@ -17,6 +17,7 @@ export const CARD_STATS_KEY = "buchstabenzeit:card-stats";
 const LANGUAGE_KEY = "buchstabenzeit:language";
 const SELECTION_KEY = "buchstabenzeit:selection:";
 const STORY_BOOKMARK_KEY = "buchstabenzeit:story-bookmark:";
+const STORY_PROGRESS_KEY = "buchstabenzeit:story-progress:";
 
 /** The only statistics schema version this module understands. */
 const CARD_STATS_VERSION = 2;
@@ -270,6 +271,71 @@ export function writeStoryBookmark(store, lang, bookmark) {
       STORY_BOOKMARK_KEY + lang,
       JSON.stringify({ storyId: bookmark.storyId, sentenceIndex: index }),
     );
+  } catch {
+    // Ignore storage failures
+  }
+}
+
+/**
+ * Read the per-story progress of one language.
+ *
+ * The map is keyed by story id and stores how far the child reached
+ * (`sentence`) and whether the story was completed. It powers the read /
+ * in-progress markers in the setup story list.
+ *
+ * @param {{getItem: (key: string) => string|null}|null|undefined} store
+ * @param {string} lang - The language code ('de' or 'en')
+ * @returns {Record<string, {sentence: number, completed: boolean}>} progress map
+ */
+export function readStoryProgress(store, lang) {
+  if (!store || typeof store.getItem !== "function") {
+    return {};
+  }
+  try {
+    const json = store.getItem(STORY_PROGRESS_KEY + lang);
+    if (!json) {
+      return {};
+    }
+    const parsed = JSON.parse(json);
+    if (!isPlainObject(parsed)) {
+      return {};
+    }
+    const progress = {};
+    for (const [id, entry] of Object.entries(parsed)) {
+      if (!id || !isPlainObject(entry)) continue;
+      const sentence = Number(entry.sentence);
+      progress[id] = {
+        sentence: Number.isInteger(sentence) && sentence >= 0 ? sentence : 0,
+        completed: entry.completed === true,
+      };
+    }
+    return progress;
+  } catch {
+    return {};
+  }
+}
+
+/**
+ * Save the per-story progress map of one language.
+ * @param {{setItem: (key: string, value: string) => void}|null|undefined} store
+ * @param {string} lang - The language code ('de' or 'en')
+ * @param {Record<string, {sentence: number, completed: boolean}>} progress
+ */
+export function writeStoryProgress(store, lang, progress) {
+  if (!store || typeof store.setItem !== "function" || !isPlainObject(progress)) {
+    return;
+  }
+  const clean = {};
+  for (const [id, entry] of Object.entries(progress)) {
+    if (!id || !isPlainObject(entry)) continue;
+    const sentence = Number(entry.sentence);
+    clean[id] = {
+      sentence: Number.isInteger(sentence) && sentence >= 0 ? sentence : 0,
+      completed: entry.completed === true,
+    };
+  }
+  try {
+    store.setItem(STORY_PROGRESS_KEY + lang, JSON.stringify(clean));
   } catch {
     // Ignore storage failures
   }
