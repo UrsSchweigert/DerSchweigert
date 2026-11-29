@@ -3,9 +3,12 @@
 
 The stills are real app frames. This script serves the **app bundle** (`www/`,
 built by `npm run copy-assets`) — not the website — drives the app through its
-own UI in Chromium, and screenshots the five moments the stores need. Nothing is
-retouched, no phone frame is composited in, and no text is drawn on top: both
-stores require screenshots to show the app itself.
+own UI in Chromium, and screenshots the eight moments the stores need: the
+selection screen, a syllable card, a word card and a sentence card with
+alternating syllable colours, the story chooser with its progress markers, the
+story screen with the enlarged sentence, the completion screen and the parent
+report. Nothing is retouched, no phone frame is composited in, and no text is
+drawn on top: both stores require screenshots to show the app itself.
 
 Output (all under `build/`, which is gitignored — the pack is generated):
 
@@ -67,6 +70,26 @@ ZIP_NAME = "buchstabenzeit-marketing-pack.zip"
 # the last shot shows a plausible practice time instead of a few milliseconds.
 CARD_DWELL_MS = 900
 
+# Story sentences are graded with a click each, without the card dwell.
+STORY_CLICK_MS = 140
+
+# Letters left off the selection so the story underlines them as not yet known.
+# The two corpora are separate texts rather than translations, so the letter
+# differs: the German resume sentence has "üben" and "Kunststücke", the English
+# one has "Together" and "garden".
+UNKNOWN_UNITS = {"de": ("ü",), "en": ("g",)}
+
+# The chooser shot needs one finished story next to one left mid-way: the story
+# before the resumed one is read to the end, and the resumed story stops after
+# four sentences. Both sit near the top of the list, so one frame shows the ✓
+# and the ● marker at once.
+STORY_FINISHED_INDEX = 3
+STORY_RESUMED_INDEX = 4
+STORY_RESUMED_SENTENCES = 4
+
+# Distance from the top of the viewport for shots that are scrolled into place.
+STORY_PICKER_TOP_PX = 110
+
 
 class QuietHandler(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *args):  # noqa: D102
@@ -114,6 +137,18 @@ def scroll_top(page) -> None:
     page.wait_for_timeout(120)
 
 
+def scroll_to(page, selector: str, top: int) -> None:
+    """Scroll so `selector` starts `top` CSS px below the top of the viewport."""
+    page.evaluate(
+        """([selector, top]) => {
+            const element = document.querySelector(selector);
+            if (element) window.scrollTo(0, element.getBoundingClientRect().top + window.scrollY - top);
+        }""",
+        [selector, top],
+    )
+    page.wait_for_timeout(250)
+
+
 def screenshot(page, target: Path) -> Path:
     target.parent.mkdir(parents=True, exist_ok=True)
     page.screenshot(path=str(target))
@@ -125,19 +160,35 @@ def card_text(page) -> str:
     return page.locator("#syllable").inner_text().strip()
 
 
-def pick_card(page, *accepts, tries: int = 20) -> str:
+def syllable_alt_count(page) -> int:
+    """How many syllables of the current card carry the alternate colour.
+
+    Reading the rendered card is the only reliable syllable test here: the
+    splitter lives in the app, and a four-letter word can still be monosyllabic
+    ("same").
+    """
+    return page.locator("#syllable .syl-alt").count()
+
+
+def pick_card(page, *accepts, tries: int = 20, advance: str = "retry") -> str:
     """Cycle the deck until a card matches the first predicate that ever matches.
 
     Each predicate gets its own pass, so a strict shape (a four-letter word) is
     tried first and a looser one catches decks that simply have none.
+
+    `advance` chooses how a non-matching card is left behind: "retry" marks it
+    for the flop deck, "correct" counts it as read, which keeps the shot free of
+    "again at the end" badges but consumes one card per try.
     """
+    button = "#correct" if advance == "correct" else "#retry"
+    dwell = CARD_DWELL_MS if advance == "correct" else 160
     for accept in accepts:
         for _ in range(tries):
             text = card_text(page)
             if text and accept(text):
                 return text
-            page.locator("#retry").click()
-            page.wait_for_timeout(160)
+            page.locator(button).click()
+            page.wait_for_timeout(dwell)
     raise RuntimeError(f"No matching card (last: {card_text(page)!r})")
 
 
@@ -147,15 +198,25 @@ def mark_correct(page, count: int) -> None:
         page.wait_for_timeout(CARD_DWELL_MS)
 
 
-def start_deck(page, mode: str) -> None:
+def start_deck(page, mode: str, *, syllable_colors: bool = False) -> None:
     page.locator(f'input[name="mode"][value="{mode}"]').check()
     page.wait_for_timeout(150)
+    if syllable_colors:
+        # The toggle only exists for the reading modes, so it is switched on
+        # after the mode: in the patterns deck it is hidden.
+        page.locator("#syllable-colors").check()
+        page.wait_for_timeout(150)
     page.locator("#start-button").click()
+    page.wait_for_selector("#practice", state="visible", timeout=15000)
     page.wait_for_timeout(650)
 
 
 def back_to_setup(page) -> None:
-    if page.locator("#complete").is_visible():
+    if page.locator("#story").is_visible():
+        # The story screen returns to the chooser with the story and sentence
+        # kept, so the next start resumes exactly where the child stopped.
+        page.locator("#story-back").click()
+    elif page.locator("#complete").is_visible():
         page.locator("#change-letters").click()
     else:
         # The practice screen returns to setup directly; the confirm dialog belongs
@@ -177,9 +238,52 @@ def finish_deck(page) -> None:
     page.wait_for_timeout(500)
 
 
+def select_all_letters(page) -> None:
+    """Switch every letter tile on, so the widest decks become available."""
+    page.evaluate(
+        """() => {
+            for (const group of ['#consonants', '#vowels', '#specials'])
+                for (const tile of document.querySelectorAll(`${group} .letter`))
+                    if (tile.getAttribute('aria-pressed') !== 'true') tile.click();
+        }"""
+    )
+    page.wait_for_timeout(250)
+
+
+def deselect_letters(page, units) -> None:
+    """Turn single tiles off; the app underlines those sounds as unknown."""
+    for unit in units:
+        tile = page.locator(f'.letter[data-unit="{unit}"]').first
+        if tile.get_attribute("aria-pressed") == "true":
+            tile.click()
+    page.wait_for_timeout(250)
+
+
+def choose_story(page, index: int) -> None:
+    page.locator("#setup-story-list .story-choice").nth(index).click()
+    page.wait_for_timeout(200)
+
+
+def start_story(page) -> None:
+    page.locator("#start-button").click()
+    page.wait_for_selector("#story", state="visible", timeout=15000)
+    page.wait_for_timeout(700)
+
+
+def pass_story_sentences(page, count: int) -> None:
+    for _ in range(count):
+        page.locator("#story-pass").click()
+        page.wait_for_timeout(STORY_CLICK_MS)
+
+
+def story_sentence_total(page) -> int:
+    return int(page.evaluate("Number(document.querySelector('#story-progress').max)"))
+
+
 SYLLABLE = re.compile(r"^[a-zäöüß]{2,3}$")
 WORD = re.compile(r"^[A-Za-zÄÖÜäöüß]{4,}$")
-SHORT_WORD = re.compile(r"^[A-Za-zÄÖÜäöüß]{3}$")
+LONG_WORD = re.compile(r"^[A-Za-zÄÖÜäöüß]{5,}$")
+SENTENCE = re.compile(r"^[A-ZÄÖÜ][^!?]{18,70}[.!?]$")
 
 
 def capture_locale(p, base_url: str, preset: str, locale: str, out_dir: Path) -> list[Path]:
@@ -196,17 +300,77 @@ def capture_locale(p, base_url: str, preset: str, locale: str, out_dir: Path) ->
         scroll_top(page)
         produced.append(screenshot(page, out_dir / "02-card-syllable.png"))
 
+        # A wide selection puts real multi-syllable words in the deck instead of
+        # the eight-letter starter set's "come" and "same", and a bigger deck
+        # leaves room to cycle and still finish the round later.
         back_to_setup(page)
-        start_deck(page, "WORDS")
+        select_all_letters(page)
+        page.fill("#card-count", "40")
+        start_deck(page, "WORDS", syllable_colors=True)
         mark_correct(page, 3)
-        pick_card(page, lambda text: bool(WORD.match(text)),
-                  lambda text: bool(SHORT_WORD.match(text)))
+        # The alternate colour has to be visible, and a word ending in a silent
+        # "e" would advertise the splitter's weakest case ("same" as sa-me). The
+        # English word list is sight-word heavy, so the passes loosen step by step
+        # instead of running the clock out on a strict first try.
+        pick_card(page,
+                  lambda text: bool(LONG_WORD.match(text)) and syllable_alt_count(page) >= 1
+                  and not text.lower().endswith("e"),
+                  lambda text: bool(WORD.match(text)) and syllable_alt_count(page) >= 1
+                  and not text.lower().endswith("e"),
+                  lambda text: bool(WORD.match(text)) and syllable_alt_count(page) >= 1,
+                  tries=12, advance="correct")
         scroll_top(page)
         produced.append(screenshot(page, out_dir / "03-card-word.png"))
 
+        # Sentence cards only use sounds the selection covers, so their shot is
+        # about the colours. The wide selection is still needed: the default
+        # eight sounds leave the mode disabled.
+        back_to_setup(page)
+        page.fill("#card-count", "10")
+        start_deck(page, "SENTENCES", syllable_colors=True)
+        pick_card(page,
+                  lambda text: bool(SENTENCE.match(text)) and syllable_alt_count(page) >= 2,
+                  lambda text: bool(SENTENCE.match(text)),
+                  tries=6, advance="correct")
+        scroll_top(page)
+        produced.append(screenshot(page, out_dir / "04-card-sentence.png"))
+
+        # The chooser remembers the last story and marks finished and half-read
+        # ones, so one story is read to the end and the next one is left after
+        # three sentences before the chooser itself is captured. The two rare
+        # sounds stay off so the story underlines them as not yet known.
+        back_to_setup(page)
+        deselect_letters(page, UNKNOWN_UNITS[locale])
+        page.locator('input[name="mode"][value="STORIES"]').check()
+        page.wait_for_timeout(300)
+        page.locator("#syllable-colors").check()
+        page.wait_for_timeout(150)
+        choose_story(page, STORY_FINISHED_INDEX)
+        start_story(page)
+        pass_story_sentences(page, story_sentence_total(page))
+        page.locator("#story-next").click()
+        page.wait_for_timeout(400)
+        pass_story_sentences(page, STORY_RESUMED_SENTENCES)
+        back_to_setup(page)
+        scroll_to(page, "#setup-story-picker", STORY_PICKER_TOP_PX)
+        produced.append(screenshot(page, out_dir / "05-story-picker.png"))
+
+        # Starting again resumes at the bookmarked sentence.
+        choose_story(page, STORY_RESUMED_INDEX)
+        start_story(page)
+        scroll_top(page)
+        produced.append(screenshot(page, out_dir / "06-story.png"))
+
+        back_to_setup(page)
+        # The card count only exists for the card modes, and the story shots last
+        # left the chooser open, so the mode changes before the input is filled.
+        page.locator('input[name="mode"][value="PATTERNS"]').check()
+        page.wait_for_timeout(150)
+        page.fill("#card-count", "10")
+        start_deck(page, "PATTERNS")
         finish_deck(page)
         scroll_top(page)
-        produced.append(screenshot(page, out_dir / "04-complete.png"))
+        produced.append(screenshot(page, out_dir / "07-complete.png"))
 
         # The report lists every card ever practised, so it is captured after a
         # fresh start with a short deck: the dialog then fits on one screen instead
@@ -225,7 +389,7 @@ def capture_locale(p, base_url: str, preset: str, locale: str, out_dir: Path) ->
         page.locator("#export-report").click()
         page.wait_for_selector("#report-dialog", state="visible", timeout=10000)
         page.wait_for_timeout(400)
-        produced.append(screenshot(page, out_dir / "05-report.png"))
+        produced.append(screenshot(page, out_dir / "08-report.png"))
     finally:
         browser.close()
 

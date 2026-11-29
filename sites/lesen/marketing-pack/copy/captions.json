@@ -1,6 +1,15 @@
 {
   "_comment": "Screenshot captions and alt texts for the Buchstabenzeit marketing pack. Keys are the capture stems written by marketing-pack/tools/build.py. The German wording matches the app and the marketing site (sites/lesen/marketing), so the pack, the store listing and lesen.derschweigert.de never describe the app differently.",
-  "order": ["01-setup", "02-card-syllable", "03-card-word", "04-complete", "05-report"],
+  "order": [
+    "01-setup",
+    "02-card-syllable",
+    "03-card-word",
+    "04-card-sentence",
+    "05-story-picker",
+    "06-story",
+    "07-complete",
+    "08-report"
+  ],
   "shots": {
     "01-setup": {
       "de": {
@@ -24,15 +33,45 @@
     },
     "03-card-word": {
       "de": {
-        "caption": "Von der Silbe zum ganzen Wort",
-        "alt": "Lesekarte mit einem ganzen Wort in großer Schrift, daneben der Fortschritt der Runde."
+        "caption": "Silben farbig, Wort für Wort",
+        "alt": "Lesekarte mit dem Wort »Papa«: die zweite Silbe ist dunkelviolett gefärbt, daneben der Fortschritt der Runde und die Schaltflächen zum Bewerten."
       },
       "en": {
-        "caption": "From syllable to whole word",
-        "alt": "Reading card showing a whole word in large type with the round's progress."
+        "caption": "Syllables in colour, word by word",
+        "alt": "Reading card showing the word ›Papa‹ with its second syllable in dark purple, next to the round's progress and the grading actions."
       }
     },
-    "04-complete": {
+    "04-card-sentence": {
+      "de": {
+        "caption": "Ganze Sätze mit gefärbten Silben",
+        "alt": "Lesekarte mit einem ganzen Satz, dessen Silben abwechselnd blau und dunkelviolett gefärbt sind; ein unbekannter Laut ist unterstrichen."
+      },
+      "en": {
+        "caption": "Whole sentences in syllable colours",
+        "alt": "Reading card showing a whole sentence with its syllables alternating between blue and dark purple; one sound the child does not know yet is underlined."
+      }
+    },
+    "05-story-picker": {
+      "de": {
+        "caption": "50 Geschichten, mit Lesezeichen",
+        "alt": "Auswahlbildschirm mit dem Modus »Geschichten« und der Liste der Geschichten: eine ist mit Häkchen als gelesen markiert, eine mit Punkt als angefangen, darunter der Hinweis, bei welchem Satz es weitergeht."
+      },
+      "en": {
+        "caption": "50 stories, with a bookmark",
+        "alt": "Selection screen with the ›Stories‹ mode and the list of stories: one is marked as read with a check mark, one as started with a dot, below it the note naming the sentence that continues."
+      }
+    },
+    "06-story": {
+      "de": {
+        "caption": "Ein Satz groß, die Geschichte im Blick",
+        "alt": "Geschichtenbildschirm: der aktuelle Satz steht groß in der Mitte, die ganze Geschichte darunter mit hervorgehobenem Satz, oben der Fortschrittsbalken, unten die Satznavigation und die Schaltflächen »Noch üben« und »Richtig gelesen«."
+      },
+      "en": {
+        "caption": "One sentence large, the story in view",
+        "alt": "Story screen: the current sentence sits large in the centre, the whole story below it with that sentence highlighted, a progress bar on top and the sentence navigation plus the ›Practice more‹ and ›Read correctly‹ actions at the bottom."
+      }
+    },
+    "07-complete": {
       "de": {
         "caption": "Alle Karten geschafft",
         "alt": "Abschlussbildschirm mit Häkchen, Sternen und der Zusammenfassung der gelesenen Karten."
@@ -42,7 +81,7 @@
         "alt": "Completion screen with a check mark, stars and a summary of the cards read."
       }
     },
-    "05-report": {
+    "08-report": {
       "de": {
         "caption": "Elternbericht auf dem Gerät",
         "alt": "Bericht-Dialog mit geübten Karten, Trefferquote und Tabelle pro Karte sowie »Als CSV exportieren«."
