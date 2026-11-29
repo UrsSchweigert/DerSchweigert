@@ -125,3 +125,14 @@ test("stories: a selected story at its first sentence stays unread", () => {
   const statuses = storyStatuses(stories, {}, { storyId: stories[0].id, sentenceIndex: 0 });
   assert.deepEqual(statuses.map((entry) => entry.status), ["new"]);
 });
+
+test("stories: moving the bookmark back shows the current sentence, not the furthest", () => {
+  const stories = getStories("de").slice(0, 1);
+  const statuses = storyStatuses(
+    stories,
+    { [stories[0].id]: { sentence: 7, completed: false } },
+    { storyId: stories[0].id, sentenceIndex: 1 },
+  );
+  assert.equal(statuses[0].status, "reading");
+  assert.equal(statuses[0].sentence, 1);
+});

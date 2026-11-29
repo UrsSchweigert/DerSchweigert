@@ -235,3 +235,19 @@ test('a11y: the setup story chooser is labelled and marks reading progress', asy
   assert.match(html, /button\.setAttribute\('aria-pressed', String\(index === position\.storyIndex\)\)/);
   assert.match(html, /status === 'done' \? '✓' : status === 'reading' \? '●' : '○'/);
 });
+
+test('a11y: story navigation sits above the grading buttons', async () => {
+  const html = await readSiteFile('static/index.html');
+  const navIndex = html.indexOf('<div class="story-nav" id="story-nav">');
+  const gradingIndex = html.indexOf('<div class="actions" id="story-grading">');
+
+  assert.ok(navIndex > 0, 'story navigation must exist');
+  assert.ok(gradingIndex > navIndex, 'navigation must sit above pass/fail');
+  assert.match(html, /id="story-first"[^>]*type="button"/);
+  assert.match(html, /id="story-prev"[^>]*type="button"/);
+  assert.match(html, /id="story-next-sentence"[^>]*type="button"/);
+  const render = functionBody(html, 'renderStory');
+  assert.match(render, /byId\('story-prev'\)\.disabled = storySentenceIndex === 0/);
+  assert.match(render, /byId\('story-next-sentence'\)\.disabled = storySentenceIndex >= story\.sentences\.length - 1/);
+  assert.match(html, /function goToStorySentence\(index\)/);
+});
