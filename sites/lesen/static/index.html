@@ -1855,6 +1855,132 @@
                 animation: none !important;
             }
         }
+
+        /* Small screens and short windows: the story becomes a full-height
+           view. Progress stays at the top, the action bar stays at the
+           bottom, and the focus sentence plus story text share everything in
+           between. --story-bar-space is measured from the real action bar so
+           no content hides behind it. */
+        @media (max-width: 680px), (max-height: 640px) {
+            #story:not([hidden]) {
+                position: fixed;
+                inset: 0;
+                z-index: 10;
+                display: flex;
+                flex-direction: column;
+                gap: 8px;
+                padding:
+                    calc(8px + env(safe-area-inset-top, 0px))
+                    max(12px, env(safe-area-inset-right, 0px))
+                    calc(var(--story-bar-space, 230px) + 8px)
+                    max(12px, env(safe-area-inset-left, 0px));
+                background: var(--paper);
+                overflow: hidden;
+            }
+
+            #story .story-top {
+                flex: none;
+                flex-wrap: nowrap;
+                align-items: center;
+                gap: 6px;
+                margin-bottom: 0;
+            }
+
+            /* The title and the picker label duplicate what the select already
+               says; keep them for screen readers but free the vertical space
+               for the sentence and the story context. */
+            #story .story-top h1,
+            #story .story-controls label {
+                position: absolute;
+                width: 1px;
+                height: 1px;
+                padding: 0;
+                margin: -1px;
+                overflow: hidden;
+                clip: rect(0 0 0 0);
+                white-space: nowrap;
+                border: 0;
+            }
+
+            #story .story-controls {
+                flex: 1 1 auto;
+                flex-wrap: nowrap;
+                min-width: 0;
+                gap: 6px;
+            }
+
+            #story .story-controls select {
+                flex: 1 1 auto;
+                min-width: 0;
+                max-width: none;
+            }
+
+            #story .practice-inner {
+                flex: 1 1 auto;
+                display: flex;
+                flex-direction: column;
+                min-height: 0;
+                width: 100%;
+                max-width: none;
+                margin: 0;
+            }
+
+            #story .stats {
+                flex: none;
+                margin-bottom: 6px;
+            }
+
+            #story progress {
+                flex: none;
+                margin-bottom: 8px;
+            }
+
+            #story .story-layout {
+                flex: 1 1 auto;
+                display: flex;
+                flex-direction: column;
+                min-height: 0;
+                gap: 8px;
+            }
+
+            #story .story-focus {
+                flex: 0 1 auto;
+                min-height: 110px;
+                max-height: 34vh;
+                padding: 14px;
+                overflow-y: auto;
+            }
+
+            #story-sentence {
+                font-size: clamp(20px, 6vw, 34px);
+            }
+
+            #story .story-hint {
+                flex: none;
+            }
+
+            #story .story-text {
+                flex: 1 1 auto;
+                min-height: 80px;
+                max-height: none;
+                padding: 12px 14px;
+            }
+        }
+
+        @media (max-height: 520px) {
+            #story .story-focus {
+                min-height: 84px;
+                max-height: 28vh;
+            }
+
+            #story .story-top h1 {
+                font-size: 18px;
+            }
+
+            #story .story-hint {
+                display: none;
+            }
+        }
     </style>
 </head>
 
@@ -3078,6 +3204,20 @@
         }
 
         /**
+         * Publish the measured action-bar height as a CSS variable, so the
+         * full-height story layout reserves exactly the space the buttons use.
+         */
+        function syncStoryBarSpace() {
+            const story = byId('story');
+            const bar = document.querySelector('.story-action-bar');
+            if (!story || story.hidden || !bar) return;
+            document.documentElement.style.setProperty(
+                '--story-bar-space',
+                `${Math.ceil(bar.getBoundingClientRect().height)}px`,
+            );
+        }
+
+        /**
          * Paint the story screen: the enlarged sentence in the centre, the
          * whole story below it with the current sentence highlighted, and the
          * pass/fail grading for that sentence.
@@ -3106,6 +3246,7 @@
                 byId('story-next').parentElement.hidden = storyIndex + 1 >= stories.length;
                 byId('story-text').lang = currentLanguage;
                 renderStoryText(story);
+                syncStoryBarSpace();
                 byId('story-next').focus();
                 return;
             }
@@ -3138,6 +3279,7 @@
                     current.offsetTop - textHost.clientHeight / 2 + current.offsetHeight / 2);
             }
 
+            syncStoryBarSpace();
             saveStoryBookmark();
             saveStoryProgress(story.id, storySentenceIndex, false);
         }
@@ -3628,6 +3770,7 @@
         });
         window.addEventListener('resize', () => {
             if (queue.length) updateCardFontSize(queue[0].text, queue[0].kind === 'sentence' ? 22 : 0);
+            syncStoryBarSpace();
         });
         byId('setup-form').addEventListener('submit', event => { event.preventDefault(); startDeck(); });
         byId('retry').addEventListener('click', () => markCard(false));
