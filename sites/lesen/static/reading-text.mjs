@@ -22,9 +22,22 @@ const WORD_PATTERN = /[A-Za-zÀ-ÖØ-öø-ÿĀ-ž]+/g;
 /**
  * Vowels (with umlauts) that form a syllable nucleus. "y" is left out on
  * purpose: treating it as a vowel splits "Yoga" into "Y-o-ga" while treating
- * it as a consonant still gives "Yo-ga" and "Yan-nis".
+ * it as a consonant still gives "Yo-ga" and "Yan-nis". A "y" inside a word is
+ * a vowel though ("Xy-los", "bi-cy-cle", "hap-py"), so it is handled in
+ * {@link nucleiOf}.
  */
 const NUCLEUS_LETTERS = new Set([..."aeiouäöüéèêáàâíìîóòôúùû"]);
+
+/**
+ * Multi-letter consonant units that must stay together at the start of the
+ * next syllable. German "sch" and "ch" are the important ones; without this
+ * rule "Zauberschule" would split as "Zau-bersc-hu-le" instead of
+ * "Zau-ber-schu-le". English gets the same treatment for its digraphs.
+ */
+const INSEPARABLE_ONSETS = {
+  de: ["sch", "ch", "ph", "th", "rh"],
+  en: ["sh", "ch", "th"],
+};
 
 /**
  * Vowel groups that stay together as one nucleus, longest first. Adjacent
@@ -40,7 +53,7 @@ const VOWEL_GROUPS = {
  * each language carries its own list. Single consonants are added below.
  */
 const ONSETS = {
-  de: ["sch", "ch", "st", "sp", "pf", "qu", "kl", "kn", "kr", "bl", "br", "dr", "fl", "fr", "gl", "gr", "pl", "pr", "tr", "zw"],
+  de: ["sch", "ch", "ph", "th", "rh", "st", "sp", "pf", "qu", "ck", "kl", "kn", "kr", "bl", "br", "dr", "fl", "fr", "gl", "gr", "pl", "pr", "tr", "zw"],
   en: ["sch", "scr", "shr", "spl", "spr", "str", "thr", "sh", "ch", "th", "wh", "ph", "bl", "br", "cl", "cr", "dr", "fl", "fr", "gl", "gr", "pl", "pr", "sc", "sk", "sl", "sm", "sn", "sp", "st", "sw", "tr", "tw", "wr"],
 };
 
@@ -65,7 +78,11 @@ function nucleiOf(lower, lang) {
   const groups = VOWEL_GROUPS[lang] || VOWEL_GROUPS.de;
   const nuclei = [];
   for (let index = 0; index < lower.length; index++) {
-    if (!NUCLEUS_LETTERS.has(lower[index])) continue;
+    // A "y" inside a word is a vowel; at the start it is the consonant in
+    // "Yoga" and "Yannis".
+    const isVowel = NUCLEUS_LETTERS.has(lower[index])
+      || (lower[index] === "y" && index > 0);
+    if (!isVowel) continue;
     // The "u" in "qu" is part of the consonant, not a syllable nucleus.
     if (lower[index] === "u" && lower[index - 1] === "q") continue;
     let length = 1;
@@ -120,12 +137,22 @@ export function splitSyllables(word, lang = "de") {
       cut = clusterStart;
     } else if (doubled) {
       cut = clusterStart + Math.floor(cluster.length / 2);
+    } else if (lang === "en" && (cluster === "ck" || cluster.endsWith("tch"))) {
+      // English keeps these endings in the previous syllable:
+      // "watch-ing", "kitch-en", "chick-en".
+      cut = clusterStart + cluster.length;
     } else if (onsets.has(cluster)) {
       cut = clusterStart;
     } else {
-      // Only the last consonant opens the next syllable, so "nst" keeps the
-      // "s" in the first syllable ("Fens-ter") instead of forming "Fen-ster".
-      cut = clusterStart + cluster.length - 1;
+      const inseparable = INSEPARABLE_ONSETS[lang] || INSEPARABLE_ONSETS.de;
+      const suffix = inseparable.find((unit) => cluster.length > unit.length && cluster.endsWith(unit));
+      // Move a trailing digraph as a unit ("Zauberschule" -> "Zau-ber-schu-le",
+      // "Mädchen" -> "Mäd-chen"). Otherwise only the last consonant opens the
+      // next syllable, so "nst" keeps the "s" in the first syllable
+      // ("Fens-ter") instead of forming "Fen-ster".
+      cut = suffix
+        ? clusterStart + cluster.length - suffix.length
+        : clusterStart + cluster.length - 1;
     }
     cuts.push(cut);
   }
