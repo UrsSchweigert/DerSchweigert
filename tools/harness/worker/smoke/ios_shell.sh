@@ -50,6 +50,9 @@ REQUIRED_BUNDLE_FILES = (
     "words-de.json", "words-en.json", "words-de-LICENSE.txt", "words-en-LICENSE.txt",
     "fonts/grundschrift-LICENSE.txt", "fonts/grundschrift-regular.woff2", "fonts/grundschrift-bold.woff2",
     "images/buchstabenzeit-logo.png", "datenschutz.html", "datenschutz-en.html", "books/README.md",
+    "reading-text.mjs", "word-hints.mjs", "word-hints/de.mjs", "word-hints/en.mjs",
+    "syllables/de.mjs", "syllables/en.mjs", "stories.mjs", "stories/de.mjs", "stories/en.mjs",
+    "sentences/compose.mjs", "sentences/vocab.mjs",
 )
 # The app ships German and English; the shell must declare exactly those, or the App Store lists it wrong.
 REQUIRED_LOCALIZATIONS = ["de", "en"]
