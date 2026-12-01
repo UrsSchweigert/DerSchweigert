@@ -9,13 +9,13 @@ upgrade can be re-checked without guessing.
 
 | Category | Reason | Where it is used | Why this reason |
 | --- | --- | --- | --- |
-| `NSPrivacyAccessedAPICategoryFileTimestamp` | `C617.1` | `@capacitor/filesystem` 8.1.5 `stat`, which calls `FileManager.attributesOfItem` through `IONFilesystemLib` 2.0.1 | The app reads creation/modification timestamps only for files it writes in its own container (cache export for the share sheet). `C617.1` covers timestamps and other metadata of files in the app container. |
+| `NSPrivacyAccessedAPICategoryFileTimestamp` | `C617.1` | `@capacitor/filesystem` 8.1.6 `stat`, which calls `FileManager.attributesOfItem` through `IONFilesystemLib` 2.0.1 | The app reads creation/modification timestamps only for files it writes in its own container (cache export for the share sheet). `C617.1` covers timestamps and other metadata of files in the app container. |
 
 No other required-reason API is declared because none is used by the shell or
 its pinned dependencies:
 
 - `NSPrivacyAccessedAPICategoryUserDefaults`: no `UserDefaults` use in
-  Capacitor 8.6.2 core (checked in the `Capacitor.xcframework` binary; re-checked 2026-11-18) or in
+  Capacitor 8.6.3 core (checked in the `Capacitor.xcframework` binary; re-checked 2026-12-01) or in
   the app, filesystem, haptics, local-notifications and share plugin sources.
 - `NSPrivacyAccessedAPICategoryDiskSpace`: no
   `volumeAvailableCapacity*`/`statfs` use in those sources.

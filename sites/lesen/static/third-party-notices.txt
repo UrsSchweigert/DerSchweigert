@@ -5,9 +5,9 @@ apps. Existing word-list and font notices are supplied separately.
 Versions below are resolved by package-lock.json; no dependency was added.
 
 ======================================================================
-@capacitor/core 8.6.2
-@capacitor/android 8.6.2
-@capacitor/ios 8.6.2 (including capacitor-swift-pm)
+@capacitor/core 8.6.3
+@capacitor/android 8.6.3
+@capacitor/ios 8.6.3 (including capacitor-swift-pm)
 Source: LICENSE in each installed npm package (identical notices)
 ======================================================================
 
@@ -66,12 +66,12 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
 WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ======================================================================
-@capacitor/filesystem 8.1.5
+@capacitor/filesystem 8.1.6
 @capacitor/synapse 1.0.4
-io.ionic.libs:ionfilesystem-android 1.1.1
+io.ionic.libs:ionfilesystem-android 2.0.0
 ion-ios-filesystem 2.0.1
 Source: filesystem/LICENSE and synapse/LICENSE.md (identical notices)
-Native source: ionic-team/ion-android-filesystem tag1.1.1 LICENSE and
+Native source: ionic-team/ion-android-filesystem tag2.0.0 LICENSE and
 ionic-team/ion-ios-filesystem tag2.0.1 LICENSE (same complete MIT notice)
 Synapse package metadata says ISC; its shipped LICENSE.md is MIT below.
 Both are permissive; the actual shipped copyright/permission is retained.
