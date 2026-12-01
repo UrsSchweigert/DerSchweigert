@@ -38,3 +38,12 @@ test('reading text fits the card using the responsive maximum, not the previous 
     assert.ok(Math.abs(parseFloat(card.style.fontSize) - expected) < 0.001);
   }
 });
+
+test("story mode puts its buttons beside the text in short landscape", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const html = await readFile(new URL("../static/index.html", import.meta.url), "utf8");
+  const block = html.slice(html.indexOf("Short landscape (phones on their side)"), html.indexOf("</style>"));
+  assert.match(block, /@media \(orientation: landscape\) and \(max-height: 520px\)/);
+  assert.match(block, /#story:not\(\[hidden\]\) \{\s*padding-right: calc\(var\(--story-rail\)/);
+  assert.match(block, /\.story-action-bar \{\s*left: auto;\s*top: 0;/);
+});

@@ -2015,6 +2015,77 @@
                 display: none;
             }
         }
+
+        /* Short landscape (phones on their side): a bottom bar would cover the
+           story, so the buttons become a column beside it. Height is the scarce
+           dimension here, width is not. */
+        @media (orientation: landscape) and (max-height: 520px) {
+            #story {
+                --story-rail: clamp(200px, 30vw, 260px);
+            }
+
+            #story:not([hidden]) {
+                padding-right: calc(var(--story-rail) + env(safe-area-inset-right, 0px) + 10px);
+                padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+            }
+
+            .story-action-bar {
+                left: auto;
+                top: 0;
+                width: calc(var(--story-rail) + env(safe-area-inset-right, 0px));
+                display: flex;
+                flex-direction: column;
+                overflow-y: auto;
+                padding:
+                    calc(8px + env(safe-area-inset-top, 0px))
+                    calc(8px + env(safe-area-inset-right, 0px))
+                    calc(8px + env(safe-area-inset-bottom, 0px))
+                    8px;
+                border-top: 0;
+                border-left: 1px solid var(--line);
+                box-shadow: -6px 0 18px rgba(10, 83, 145, .1);
+            }
+
+            /* Auto margins centre the column and still let it scroll from the
+               top when it is taller than the screen. */
+            .story-action-bar-inner {
+                width: 100%;
+                margin: auto 0;
+                gap: 6px;
+            }
+
+            .story-action-bar .speak-button {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .story-action-bar .actions {
+                grid-template-columns: 1fr;
+                gap: 6px;
+            }
+
+            .story-action-bar .action {
+                min-height: 48px;
+            }
+
+            .story-nav {
+                gap: 4px;
+            }
+
+            .story-nav-button {
+                flex-direction: column;
+                min-width: 0;
+                padding: 4px 2px;
+                gap: 2px;
+                font-size: 12px;
+            }
+
+            /* "Weiter" has its icon after the label in a row; keep it on top
+               like its neighbours when stacked. */
+            #story-next-sentence {
+                flex-direction: column-reverse;
+            }
+        }
     </style>
 </head>
 
