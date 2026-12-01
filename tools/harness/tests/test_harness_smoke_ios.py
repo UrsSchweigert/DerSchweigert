@@ -91,6 +91,9 @@ REQUIRED = [
     "words-de.json", "words-en.json", "words-de-LICENSE.txt", "words-en-LICENSE.txt",
     "fonts/grundschrift-LICENSE.txt", "fonts/grundschrift-regular.woff2", "fonts/grundschrift-bold.woff2",
     "images/buchstabenzeit-logo.png", "datenschutz.html", "datenschutz-en.html", "books/README.md",
+    "reading-text.mjs", "word-hints.mjs", "word-hints/de.mjs", "word-hints/en.mjs",
+    "syllables/de.mjs", "syllables/en.mjs", "stories.mjs", "stories/de.mjs", "stories/en.mjs",
+    "sentences/compose.mjs", "sentences/vocab.mjs",
 ]
 
 
@@ -473,7 +476,7 @@ def test_the_required_inventory_matches_the_product_verifier():
     block = script.split("REQUIRED_BUNDLE_FILES = (", 1)[1].split(")", 1)[0]
     trusted = [part.strip().strip('",') for part in block.replace("\n", " ").split() if '"' in part]
     assert sorted(trusted) == sorted(REQUIRED)
-    assert len(trusted) == 29
+    assert len(trusted) == 40
 
 
 def test_the_trusted_inventory_does_not_drift_from_the_product_verifier():
