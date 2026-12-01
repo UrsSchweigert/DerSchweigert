@@ -3,7 +3,7 @@
 Bundle id `de.derschweigert.buchstabenzeit`, display name **Buchstabenzeit**
 ("Letter time"). The app is a guided reading exercise for children: an adult
 picks letter cards, the child reads each card aloud, and the adult marks the
-answer. It is a Capacitor 8.6.2 shell around the web app in `../static/`, built
+answer. It is a Capacitor 8.6.3 shell around the web app in `../static/`, built
 as an iPhone app in German and English.
 
 This file is the review package for the four native capabilities, an
@@ -45,7 +45,7 @@ All four operate locally without an app server.
 | # | Capability | Plugin (locked version) | Where a reviewer sees it | On-device only |
 | --- | --- | --- | --- | --- |
 | 1 | Native speech | Local `OfflineTts` / AVFAudio | Practice button "Vorlesen" / "Read aloud"; installed compact voices, rate/pitch, playback session and cancellation | Silent-switch, offline audio and interruption checks remain device gates |
-| 2 | Progress + parent report | `@capacitor/filesystem` 8.1.5 + `@capacitor/share` 8.0.3 | Progress stays local. Footer "Bericht als CSV speichern" / "Save report as CSV" writes `buchstabenzeit-report.csv` into **CACHE**, resolves `getUri`, and opens the system share sheet | App-container write needs no permission; user chooses where to share |
+| 2 | Progress + parent report | `@capacitor/filesystem` 8.1.6 + `@capacitor/share` 8.0.3 | Progress stays local. Footer "Bericht als CSV speichern" / "Save report as CSV" writes `buchstabenzeit-report.csv` into **CACHE**, resolves `getUri`, and opens the system share sheet | App-container write needs no permission; user chooses where to share |
 | 3 | Practice reminders | `@capacitor/local-notifications` 8.3.1 | Footer "Übungserinnerungen" / "Practice reminders"; adult challenge, daily local time, opt-in and explicit Save | Off by default; no server or push; real delivery remains a device gate |
 | 4 | Grading haptics | `@capacitor/haptics` 8.0.2 | Correct = `SUCCESS`, retry = `ERROR`; suppressed with Reduce Motion | Physical-device verification required |
 

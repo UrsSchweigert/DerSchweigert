@@ -173,6 +173,6 @@ test('native notices preserve full Apache terms, Cordova NOTICE and configured n
     assert.ok(versions[key], `missing configured runtime version ${key}`);
     assert.ok(notices.includes(`${coordinate}:${versions[key]}`), `${coordinate} notice version needs review`);
   }
-  assert.ok(notices.includes('io.ionic.libs:ionfilesystem-android 1.1.1'));
+  assert.ok(notices.includes('io.ionic.libs:ionfilesystem-android 2.0.0'));
   assert.ok(notices.includes('ion-ios-filesystem 2.0.1'));
 });
