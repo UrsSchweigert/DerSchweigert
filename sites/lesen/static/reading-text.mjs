@@ -1,6 +1,9 @@
 /**
  * Syllable splitting and reading-text layout for the practice card.
  *
+ * Syllables come from the hand-set dictionaries in ./syllables/. The rules
+ * below only cover words those do not list (pattern cards, for instance).
+ *
  * The reading card can show words in alternating syllable colours and can
  * underline sounds the current letter selection does not cover yet (used by
  * the story mode). Both behaviours need the same word segmentation, so this
@@ -15,6 +18,13 @@
  */
 import { getSoundsForLanguage, tokenizeWord } from "./sounds.mjs";
 import { isUnitAllowed } from "./coverage.mjs";
+import syllablesDe from "./syllables/de.mjs";
+import syllablesEn from "./syllables/en.mjs";
+
+/** lowercase word -> its hand-set syllables. */
+const dictionaryOf = (entries) => new Map(entries.trim().split(/\s+/)
+  .map((entry) => [entry.replaceAll("-", ""), entry.split("-")]));
+const DICTIONARIES = { de: dictionaryOf(syllablesDe), en: dictionaryOf(syllablesEn) };
 
 /** Letters counted as word characters; mirrors coverage.mjs. */
 const WORD_PATTERN = /[A-Za-zÀ-ÖØ-öø-ÿĀ-ž]+/g;
@@ -99,9 +109,8 @@ function nucleiOf(lower, lang) {
 }
 
 /**
- * Split a word into readable syllables with a deterministic rule set.
- *
- * The split is a reading aid, not a dictionary-backed syllabification:
+ * Split a word into readable syllables: from the dictionary when it lists the
+ * word, otherwise with a deterministic rule set:
  * - a single consonant between vowels opens the next syllable ("le-sen"),
  * - a doubled consonant is halved ("kom-men"),
  * - a consonant cluster that is a valid onset moves as a whole ("Stra-ße"),
@@ -118,6 +127,12 @@ export function splitSyllables(word, lang = "de") {
   const source = String(word ?? "");
   if (!source) return [];
   const lower = source.toLowerCase();
+  const listed = (DICTIONARIES[lang] || DICTIONARIES.de).get(lower);
+  if (listed) {
+    // The dictionary is lowercase; slice the source so casing survives.
+    let offset = 0;
+    return listed.map((syllable) => source.slice(offset, offset += syllable.length));
+  }
   const nuclei = nucleiOf(lower, lang);
   if (nuclei.length < 2) return [source];
 

@@ -697,6 +697,7 @@
             border-radius: 24px;
             background: linear-gradient(145deg, #e1f7ff, #f0fbff 55%, #fff4dc);
             display: flex;
+            flex-direction: column;
             align-items: center;
             justify-content: center;
             overflow: hidden;
@@ -734,6 +735,25 @@
             margin: 0;
             padding: 16px;
             text-shadow: 0 3px 0 rgba(7, 89, 183, .08);
+        }
+
+        /* Article above a noun, usage below a verb: quieter than the word,
+           so the child still reads the word first. */
+        .word-hint {
+            margin: 0;
+            padding: 0 16px;
+            color: var(--muted);
+            font-family: Grundschrift, "Trebuchet MS", sans-serif;
+            line-height: 1.2;
+            text-align: center;
+        }
+
+        .word-article {
+            font-size: clamp(24px, 4.5vw, 44px);
+        }
+
+        .word-usage {
+            font-size: clamp(18px, 3vw, 30px);
         }
 
         .review-label {
@@ -1804,6 +1824,20 @@
             .reading-card {
                 height: clamp(140px, 30vh, 220px);
             }
+
+            /* The short card has no room for a full-size word plus a hint. */
+            .reading-card:has(.word-hint:not([hidden])) #syllable {
+                --card-font-max: 72px;
+                padding: 0 16px;
+            }
+
+            .word-article {
+                font-size: 22px;
+            }
+
+            .word-usage {
+                font-size: 18px;
+            }
         }
 
         /* Changing the language turns the page like a book instead of letting
@@ -1981,6 +2015,77 @@
                 display: none;
             }
         }
+
+        /* Short landscape (phones on their side): a bottom bar would cover the
+           story, so the buttons become a column beside it. Height is the scarce
+           dimension here, width is not. */
+        @media (orientation: landscape) and (max-height: 520px) {
+            #story {
+                --story-rail: clamp(200px, 30vw, 260px);
+            }
+
+            #story:not([hidden]) {
+                padding-right: calc(var(--story-rail) + env(safe-area-inset-right, 0px) + 10px);
+                padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+            }
+
+            .story-action-bar {
+                left: auto;
+                top: 0;
+                width: calc(var(--story-rail) + env(safe-area-inset-right, 0px));
+                display: flex;
+                flex-direction: column;
+                overflow-y: auto;
+                padding:
+                    calc(8px + env(safe-area-inset-top, 0px))
+                    calc(8px + env(safe-area-inset-right, 0px))
+                    calc(8px + env(safe-area-inset-bottom, 0px))
+                    8px;
+                border-top: 0;
+                border-left: 1px solid var(--line);
+                box-shadow: -6px 0 18px rgba(10, 83, 145, .1);
+            }
+
+            /* Auto margins centre the column and still let it scroll from the
+               top when it is taller than the screen. */
+            .story-action-bar-inner {
+                width: 100%;
+                margin: auto 0;
+                gap: 6px;
+            }
+
+            .story-action-bar .speak-button {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .story-action-bar .actions {
+                grid-template-columns: 1fr;
+                gap: 6px;
+            }
+
+            .story-action-bar .action {
+                min-height: 48px;
+            }
+
+            .story-nav {
+                gap: 4px;
+            }
+
+            .story-nav-button {
+                flex-direction: column;
+                min-width: 0;
+                padding: 4px 2px;
+                gap: 2px;
+                font-size: 12px;
+            }
+
+            /* "Weiter" has its icon after the label in a row; keep it on top
+               like its neighbours when stacked. */
+            #story-next-sentence {
+                flex-direction: column-reverse;
+            }
+        }
     </style>
 </head>
 
@@ -2109,7 +2214,9 @@
                 </div>
                 <progress id="progress" value="0" max="10"></progress>
                 <div class="reading-card"><span id="review-label" class="review-label" hidden>Noch einmal</span>
+                    <p id="word-article" class="word-hint word-article" hidden></p>
                     <p id="syllable" aria-live="polite" aria-atomic="true"></p>
+                    <p id="word-usage" class="word-hint word-usage" hidden></p>
                 </div>
                 <div class="speak-row">
                     <button id="speak-card" class="quiet speak-button" type="button">
@@ -2338,6 +2445,7 @@
         import { buildReport, toCsv, REPORT_FILENAME, MAX_CARD_PRACTICE_MS } from './platform.mjs';
         import { mountReminderSettings } from './reminder-settings.mjs';
         import { buildReadingText } from './reading-text.mjs';
+        import { wordHint } from './word-hints.mjs';
         import { getStories, findStoryIndex, resolveStoryPosition, storyStatuses } from './stories.mjs';
         
         const consonants = new Set(['m', 's', 't', 'p', 'n']);
@@ -3109,10 +3217,22 @@
             // from the platform UI language, so state it explicitly for
             // screen readers instead of relying on document inheritance.
             byId('syllable').lang = currentLanguage;
+            renderWordHint(queue[0]);
             cardShownAt = Date.now();
             updateCardFontSize(queue[0].text, queue[0].kind === 'sentence' ? 22 : 0);
             byId('review-label').hidden = queue[0].misses === 0;
             byId('speak-card').setAttribute('aria-disabled', String(!window.__scoring.isSpeakableCard(queue[0])));
+        }
+
+        /** Show the article and usage of a word-training card, if it has any. */
+        function renderWordHint(card) {
+            const hint = card.kind === 'word' ? wordHint(card.text, currentLanguage) : {};
+            for (const [id, text] of [['word-article', hint.article], ['word-usage', hint.usage]]) {
+                const element = byId(id);
+                element.textContent = text ? `(${text})` : '';
+                element.lang = currentLanguage;
+                element.hidden = !text;
+            }
         }
 
         /**

@@ -25,7 +25,7 @@ test("splitSyllables: German words split at readable syllable boundaries", () =>
 
 test("splitSyllables: English words split at readable syllable boundaries", () => {
   assert.deepEqual(splitSyllables("rabbit", "en"), ["rab", "bit"]);
-  assert.deepEqual(splitSyllables("elephant", "en"), ["e", "le", "phant"]);
+  assert.deepEqual(splitSyllables("elephant", "en"), ["el", "e", "phant"]);
   assert.deepEqual(splitSyllables("football", "en"), ["foot", "ball"]);
   assert.deepEqual(splitSyllables("watching", "en"), ["watch", "ing"]);
   assert.deepEqual(splitSyllables("kitchen", "en"), ["kitch", "en"]);
