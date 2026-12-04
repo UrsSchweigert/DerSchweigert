@@ -1,0 +1,2 @@
+/* This file makes the bundle declare the language, which the App Store lists. */
+"CFBundleDisplayName" = "Arithmo Slayer";
