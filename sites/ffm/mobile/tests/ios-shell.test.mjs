@@ -47,6 +47,19 @@ test('the iOS bundle carries the app identity, both localizations and the encryp
   }
 });
 
+// The App Store lists languages from the .lproj folders inside the binary;
+// CFBundleLocalizations alone left the listing at English only.
+test('German and English are compiled into the app as localizations', async () => {
+  const pbx = await text(PBXPROJ);
+  assert.match(pbx, /knownRegions = \([^)]*\bde,/);
+  assert.match(pbx, /InfoPlist\.strings in Resources \*\/,/);
+  for (const language of ['de', 'en']) {
+    assert.ok(pbx.includes(`path = ${language}.lproj/InfoPlist.strings;`));
+    const strings = await text(INFO_PLIST.replace('Info.plist', `${language}.lproj/InfoPlist.strings`));
+    assert.match(strings, /"CFBundleDisplayName" = "Arithmo Slayer";/);
+  }
+});
+
 test('the privacy manifest declares no tracking and only the UserDefaults reason', async () => {
   const privacy = await text(PRIVACY_MANIFEST);
   assert.match(privacy, /<key>NSPrivacyTracking<\/key>\s*<false\/>/);
