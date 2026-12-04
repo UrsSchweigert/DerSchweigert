@@ -91,6 +91,9 @@ module "site" {
   viewer_request_function_code    = local.viewer_request_function_code
   viewer_request_function_comment = "Rewrite extensionless legal-page URLs to their .html objects"
 
+  extra_origins   = local.albion_origins
+  extra_behaviors = local.albion_behaviors
+
   tags = local.tags
 }
 
