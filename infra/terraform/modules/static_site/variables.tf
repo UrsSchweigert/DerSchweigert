@@ -95,3 +95,29 @@ variable "tags" {
   type        = map(string)
   default     = {}
 }
+
+variable "extra_origins" {
+  description = "Additional origins reached through origin access control (resources owned by another stack)"
+  type = list(object({
+    origin_id                = string
+    domain_name              = string
+    origin_access_control_id = string
+    https_only               = optional(bool, false) # true for non-S3 origins
+  }))
+  default = []
+}
+
+variable "extra_behaviors" {
+  description = "Additional path behaviors for extra_origins, in order of precedence"
+  type = list(object({
+    path_pattern               = string
+    origin_id                  = string
+    cache_policy_id            = string
+    origin_request_policy_id   = optional(string)
+    response_headers_policy_id = optional(string)
+    function_arn               = optional(string)
+    writable                   = optional(bool, false)
+    compress                   = optional(bool, true)
+  }))
+  default = []
+}
