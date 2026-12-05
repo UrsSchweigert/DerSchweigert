@@ -94,10 +94,10 @@ def test_cupmark_pages_carry_operator_and_both_legal_sections():
         assert 'hreflang="en"' in html and 'hreflang="de"' in html
 
 
-def test_cupmark_pages_read_in_order_and_state_the_free_promise():
+def test_cupmark_pages_read_in_order_and_state_the_pricing():
     # The order is the argument the page makes: what the app records, who roasts the
     # beans, what the community makes of it, and only then the buy. Community data and
-    # the six-month promise are commitments made to readers, so both are pinned too.
+    # the prices are commitments made to readers, so both are pinned too.
     sections = {
         "/cupmark": ["einblick", "app", "roester", "community", "kauf", "test", "preis", "faq", "datenschutz", "bedingungen"],
         "/cupmark/en": ["inside", "app", "roasters", "community", "store", "test", "price", "faq", "privacy", "terms"],
@@ -106,8 +106,8 @@ def test_cupmark_pages_read_in_order_and_state_the_free_promise():
         html = client.get(path, follow_redirects=False).text
         assert re.findall(r'<section class="section[^"]*" id="([^"]+)"', html) == expected, path
     expectations = {
-        "/cupmark": ("id=\"community\"", "id=\"roester\"", "id=\"kauf\"", "id=\"faq\"", "sechs Monate", "Screenshot folgt", "27. November 2026", 'id="einblick"'),
-        "/cupmark/en": ("id=\"community\"", "id=\"roasters\"", "id=\"store\"", "id=\"faq\"", "six months", "Screenshot follows", "27 November 2026", 'id="inside"'),
+        "/cupmark": ("id=\"community\"", "id=\"roester\"", "id=\"kauf\"", "id=\"faq\"", "2,99 €", "19,99 €", "30 Tage", "Screenshot folgt", "5. Dezember 2026", 'id="einblick"'),
+        "/cupmark/en": ("id=\"community\"", "id=\"roasters\"", "id=\"store\"", "id=\"faq\"", "€2.99", "€19.99", "30 days", "Screenshot follows", "5 December 2026", 'id="inside"'),
     }
     for path, needles in expectations.items():
         html = client.get(path, follow_redirects=False).text
@@ -117,6 +117,8 @@ def test_cupmark_pages_read_in_order_and_state_the_free_promise():
         assert "Entwurf" not in html and "Draft" not in html
         assert "/static/projects/cupmark/marble.jpg" in html
         assert "/static/projects/cupmark/cafe-friends.jpg" in html
+        # The superseded launch promise must not come back.
+        assert "sechs Monate" not in html and "six months" not in html
 
 
 def test_cupmark_pages_announce_the_project_as_in_development():
@@ -127,17 +129,16 @@ def test_cupmark_pages_announce_the_project_as_in_development():
         assert html.index("cm-devbar") < html.index('class="cm-hero"'), path
 
 
-def test_cupmark_pages_describe_the_averages_as_opt_out():
-    # Ratings count towards the community averages unless the owner objects, so the page
-    # must not promise an opt-in, and the privacy policy has to name the legitimate
-    # interest it rests on plus the right to object.
+def test_cupmark_pages_describe_the_averages_as_opt_in():
+    # The app's consent switch starts off, so the page must promise an opt-in and rest
+    # it on consent, not on legitimate interest with a right to object.
     cases = (
         ("/cupmark",
-         ("Standardmäßig willkommen", "art. 6 abs. 1 lit. f dsgvo", "widersprechen", "solange du nicht widersprichst"),
-         ("Voreingestellt ist Nein", "wenn du zustimmst", "Standardmäßig privat")),
+         ("Standardmäßig privat", "Voreingestellt ist Nein", "art. 6 abs. 1 lit. a dsgvo", "widerrufen"),
+         ("Standardmäßig willkommen", "solange du nicht widersprichst", "ohne Anmeldung für den Blick")),
         ("/cupmark/en",
-         ("Welcome by default", "art. 6(1)(f) gdpr", "object at any time"),
-         ("The default is no", "only if you opt in", "Private by default")),
+         ("Private by default", "The default is no", "art. 6(1)(a) gdpr", "withdraw"),
+         ("Welcome by default", "object at any time", "without an account")),
     )
     for path, needles, banned in cases:
         html = client.get(path, follow_redirects=False).text.lower()
