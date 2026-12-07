@@ -256,5 +256,5 @@ test('gate surfaces unexpected UI errors and validates its inputs', async () => 
   await assert.rejects(gate({ ui: {} }), TypeError);
   await assert.rejects(gate({ ui: createFakeUi('36'), action: 'checkout' }), RangeError);
 
-  assert.deepEqual([...GATED_ACTIONS], ['purchase', 'restore', 'external-link']);
+  assert.deepEqual([...GATED_ACTIONS], ['purchase', 'restore', 'external-link', 'review']);
 });

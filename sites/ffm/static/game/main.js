@@ -193,6 +193,11 @@ let volumeControl = null;
 // play area, the pause menu and the title navigation.
 let helpOverlay = null;
 
+// App-only rating request (see ./review-prompt.js, shipped by the app overlay):
+// a pop-up on the level-clear screen and a button on the legal page, both behind
+// the parental gate. Stays null on the web build.
+let reviewPrompt = null;
+
 // The cached store entitlement, kept in step by syncNoticeHelp() below (launch,
 // every return to the foreground, a finished purchase). The level grid renders
 // synchronously and needs this without awaiting the store, and the "unlocked"
@@ -5339,6 +5344,11 @@ function triggerLevelClear() {
   levelClearOverlay.style.display = 'flex';
   globalThis.ffmScreenFx?.play('levelWon');
   audio.playWinPop?.();
+  // A win is the moment a parent is most likely to say yes. Campaign levels only:
+  // practice runs and Shapes have no campaign level to count.
+  if (typeof reviewPrompt !== 'undefined' && !practiceRun && !state.isShapesMode) {
+    reviewPrompt?.maybeOffer({ campaign: state.campaign === 2 ? 2 : 1, level: completedLevelNum }).catch(() => {});
+  }
   if (completedLevelSave) return finishCompletion(() => refreshProfileAndLeaderboard());
 }
 
@@ -6136,6 +6146,22 @@ ensureLocalProfiles().then(refreshPracticeBadges).catch(error => {
   console.error('Unable to initialize family profiles', error);
   showProgressError(t('profiles.storageError'));
 });
+// App-only rating request. Loaded after the first-open notice is queued so it
+// never competes with it: the pop-up only appears from a cleared level.
+if (platform.isApp) {
+  Promise.all([import('./review-prompt.js'), import('./legal.js'), import('./progress-store.js')])
+    .then(([{ createReviewPrompt }, { createDomGateUi }, { createPreferencesBackend }]) => {
+      reviewPrompt = createReviewPrompt({
+        backend: createPreferencesBackend(),
+        gateUi: createDomGateUi({ doc: document }),
+        getLocale,
+        doc: document,
+      });
+      const relabel = reviewPrompt.bindSettingsButton(document.getElementById('rate-app-link'));
+      if (relabel) onLocaleChange(relabel);
+    })
+    .catch(() => {});
+}
 // App-only first-open thank-you notice (see ./first-open-notice.js). Its
 // acknowledgement is device-wide, so it is not tied to the active profile,
 // and every string comes from the i18n dictionary. The notice shows once the

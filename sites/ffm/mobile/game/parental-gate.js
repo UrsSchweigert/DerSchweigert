@@ -21,7 +21,7 @@ export const MIN_OPERAND = 6;
 export const MAX_OPERAND = 12;
 
 /** Actions that must be gated before they run. */
-export const GATED_ACTIONS = Object.freeze(['purchase', 'restore', 'external-link']);
+export const GATED_ACTIONS = Object.freeze(['purchase', 'restore', 'external-link', 'review']);
 
 /** Operand words 0-12; the challenge only uses 6-12. */
 export const NUMBER_WORDS = Object.freeze({
