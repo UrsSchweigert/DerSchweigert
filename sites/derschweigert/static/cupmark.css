@@ -1,5 +1,5 @@
 /* Hallmark v2.0.0 · theme: specimen (picked by hand, not dealt) · redesign: full · genre: editorial · lint: not run · fonts: self-hosted (Bodoni Moda, Geist; OFL texts in fonts/) */
-/* critique: the old page was the studio's navy-and-gold template recoloured cream, every section opened on a tracked-capital label, and cards sat inside framed sections; this one is a specimen sheet: oat paper, square 1px rules, one ink-blue that also draws the measuring lines. */
+/* critique: the old page was the studio's navy-and-gold template recoloured cream, every section opened on a tracked-capital label, and cards sat inside framed sections; this one is a specimen sheet: oat paper, square 1px rules, one coffee brown that also draws the measuring lines. */
 
 /* Shared by /cupmark and /cupmark/en. Scoped to body.cm-page so the studio's other pages keep styles.css untouched. */
 
@@ -23,12 +23,12 @@
 html { overflow-x: clip; }
 
 body.cm-page {
-  /* Palette: oat paper, near-black ink, one blue. The shared studio tokens are remapped so the header and footer follow. */
+  /* Palette: oat paper, near-black ink, one coffee brown. The shared studio tokens are remapped so the header and footer follow. */
   --cm-oat: #ECE4D3;
   --cm-oat-2: #E1D7C2;
   --cm-ink: #1C1814;
   --cm-ink-2: #4A4137;
-  --cm-blue: #1F3A8A;
+  --cm-coffee: #6B4226;
   --cm-paper: #FFFFFF;
   --cm-wash: rgba(236, 228, 211, 0.84);
   --cm-font-display: "Bodoni Moda", "Iowan Old Style", Georgia, serif;
@@ -41,9 +41,9 @@ body.cm-page {
   --ivory: var(--cm-ink);
   --ivory-dim: var(--cm-ink-2);
   --muted: var(--cm-ink-2);
-  --brass: var(--cm-blue);
-  --brass-light: var(--cm-blue);
-  --brass-deep: var(--cm-blue);
+  --brass: var(--cm-coffee);
+  --brass-light: var(--cm-coffee);
+  --brass-deep: var(--cm-coffee);
   --line: var(--cm-ink);
   --line-soft: var(--cm-ink);
   --font-display: var(--cm-font-display);
@@ -59,12 +59,12 @@ body.cm-page::before { content: none; }
 body.cm-page h1, body.cm-page h2, body.cm-page h3 { font-family: var(--cm-font-display); font-weight: 500; text-wrap: balance; }
 body.cm-page a { text-decoration-thickness: 1px; text-underline-offset: 3px; }
 body.cm-page main a:not(.btn):not(.cm-textlink) { text-decoration-line: underline; }
-body.cm-page :focus-visible { outline: 2px solid var(--cm-blue); outline-offset: 3px; border-radius: 0; }
+body.cm-page :focus-visible { outline: 2px solid var(--cm-coffee); outline-offset: 3px; border-radius: 0; }
 
 /* ── Header and footer (markup shared with the studio) ────────────── */
 body.cm-page .navbar { background: var(--cm-oat); backdrop-filter: none; -webkit-backdrop-filter: none; border-bottom: 1px solid var(--cm-ink); }
 body.cm-page .nav-links { color: var(--cm-ink); }
-body.cm-page .nav-links a:hover { color: var(--cm-blue); }
+body.cm-page .nav-links a:hover { color: var(--cm-coffee); }
 body.cm-page .nav-links a { text-decoration: none; }
 body.cm-page .nav-links .nav-cta, body.cm-page .cm-lang {
   border: 1px solid var(--cm-ink);
@@ -77,10 +77,10 @@ body.cm-page .nav-links .nav-cta, body.cm-page .cm-lang {
 }
 body.cm-page .nav-links .nav-cta:hover { background: var(--cm-ink); border-color: var(--cm-ink); color: var(--cm-oat); }
 body.cm-page .nav-toggle { border-radius: 0; border-color: var(--cm-ink); }
-body.cm-page .brand-name .brand-der { color: var(--cm-blue); }
+body.cm-page .brand-name .brand-der { color: var(--cm-coffee); }
 body.cm-page .footer { margin-top: 0; border-top: 1px solid var(--cm-ink); color: var(--cm-ink-2); }
 body.cm-page .footer nav a { text-decoration: none; }
-body.cm-page .footer nav a:hover { color: var(--cm-blue); }
+body.cm-page .footer nav a:hover { color: var(--cm-coffee); }
 
 /* ── Atoms ────────────────────────────────────────────────────────── */
 body.cm-page .page-content { padding: 0; }
@@ -93,7 +93,7 @@ body.cm-page .btn {
   letter-spacing: 0;
   text-transform: none;
 }
-body.cm-page .btn-primary { background: var(--cm-blue); background-image: none; color: var(--cm-paper); border-color: var(--cm-blue); box-shadow: none; }
+body.cm-page .btn-primary { background: var(--cm-coffee); background-image: none; color: var(--cm-paper); border-color: var(--cm-coffee); box-shadow: none; }
 body.cm-page .btn-primary:hover { box-shadow: none; }
 body.cm-page .cm-pending { cursor: not-allowed; }
 .cm-btn-cup { width: 18px; height: 18px; flex: none; }
@@ -124,7 +124,7 @@ body.cm-page .cm-pending { cursor: not-allowed; }
 .cm-hero .chips li::before { content: none; }
 .cm-hero__art { position: relative; align-self: center; }
 .cm-hero__art .cm-photo { height: 100%; min-height: 360px; max-height: 560px; object-fit: cover; object-position: 35% center; }
-.cm-hero__art::before, .cm-hero__art::after { content: ""; position: absolute; background: var(--cm-blue); pointer-events: none; }
+.cm-hero__art::before, .cm-hero__art::after { content: ""; position: absolute; background: var(--cm-coffee); pointer-events: none; }
 .cm-hero__art::before { left: 0; right: 0; top: 50%; height: 1px; }
 .cm-hero__art::after { top: 0; bottom: 0; left: 50%; width: 1px; }
 
@@ -137,9 +137,9 @@ body.cm-page .section-head p + p { margin-top: 12px; }
 .cm-band--paper { background: var(--cm-oat-2); }
 .cm-band--ink { background: var(--cm-ink); color: var(--cm-oat); }
 body.cm-page .cm-band--ink .section-head p, body.cm-page .cm-band--ink .card p, body.cm-page .cm-band--ink .card h3, body.cm-page .cm-band--ink .list li, body.cm-page .cm-band--ink .cm-split p { color: var(--cm-oat); }
-.cm-band--blue { background: var(--cm-blue); color: var(--cm-paper); }
-body.cm-page .cm-band--blue .section-head p, body.cm-page .cm-band--blue .list li, body.cm-page .cm-band--blue p { color: var(--cm-paper); }
-.cm-band--ink :focus-visible, .cm-band--blue :focus-visible { outline-color: var(--cm-oat); }
+.cm-band--coffee { background: var(--cm-coffee); color: var(--cm-paper); }
+body.cm-page .cm-band--coffee .section-head p, body.cm-page .cm-band--coffee .list li, body.cm-page .cm-band--coffee p { color: var(--cm-paper); }
+.cm-band--ink :focus-visible, .cm-band--coffee :focus-visible { outline-color: var(--cm-oat); }
 
 /* Ruled lists replace the bulleted cups */
 body.cm-page .list { gap: 0; margin: 0; border-top: 1px solid currentColor; }
@@ -162,7 +162,7 @@ body.cm-page .list li strong { font-weight: 600; }
 .cm-criteria { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; margin: 0; padding: 0; border-top: 1px solid var(--cm-ink); border-left: 1px solid var(--cm-ink); }
 body.cm-page .chips.cm-criteria li { display: flex; flex-direction: column; gap: 16px; padding: 20px 18px 24px; border: 0; border-right: 1px solid var(--cm-ink); border-bottom: 1px solid var(--cm-ink); border-radius: 0; background: none; font-family: var(--cm-font-display); font-size: clamp(1.25rem, 2.2vw, 1.75rem); color: var(--cm-ink); }
 body.cm-page .chips.cm-criteria li::before { content: none; }
-.cm-criteria li::after { content: ""; display: block; height: 1px; background: var(--cm-blue); }
+.cm-criteria li::after { content: ""; display: block; height: 1px; background: var(--cm-coffee); }
 .cm-two { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(28px, 5vw, 48px); margin: 0; }
 .cm-two .card, .cm-cards .card { padding: 16px 0 0; background: none; border: 0; border-top: 3px solid var(--cm-ink); border-radius: 0; box-shadow: none; }
 .cm-two h3, .cm-cards h3 { margin: 0 0 10px; font-size: 1.75rem; line-height: 1.1; }
@@ -175,7 +175,7 @@ body.cm-page .chips.cm-criteria li::before { content: none; }
 .cm-split .cm-photo { aspect-ratio: 4 / 5; max-width: none; margin: 0; object-fit: cover; }
 #kauf .cm-split { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
 #kauf .cm-two { margin-top: 48px; }
-#kauf .cm-two .card:first-child { border-top-color: var(--cm-blue); }
+#kauf .cm-two .card:first-child { border-top-color: var(--cm-coffee); }
 
 /* Community: the argument on an ink band */
 .cm-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(24px, 3vw, 32px); margin-top: 44px; }
@@ -258,7 +258,7 @@ body.cm-page .doc-card, body.cm-page .content-card { background: none; border: 0
 /* The small print under the test steps keeps the band's text colour (it used to carry an inline colour) */
 body.cm-page .cm-fineprint { margin: 20px 0 0; font-size: 0.9375rem; line-height: 1.5; }
 
-/* The studio's document card carries its own dark-teal text and brass links; on this page the legal texts read in the page's ink and blue. */
+/* The studio's document card carries its own dark-teal text and brass links; on this page the legal texts read in the page's ink and coffee brown. */
 body.cm-page .doc-card h1, body.cm-page .doc-card h2, body.cm-page .doc-card h3, body.cm-page .doc-card h4 { color: var(--cm-ink); }
 body.cm-page .doc-card p, body.cm-page .doc-card li, body.cm-page .doc-card .list li { color: var(--cm-ink); }
-body.cm-page .doc-card a { color: var(--cm-blue); }
+body.cm-page .doc-card a { color: var(--cm-coffee); }

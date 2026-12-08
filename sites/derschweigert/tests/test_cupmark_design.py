@@ -63,7 +63,7 @@ def test_cupmark_pages_link_the_shared_stylesheet_and_no_inline_theme():
         assert '<link rel="stylesheet" href="/static/cupmark.css" />' in html, path
         assert "<style" not in html, path
         # An inline colour beats the stylesheet: one of them once made the test-band footnote
-        # dark brown on blue.
+        # dark text on the dark test band.
         assert not re.search(r'style="[^"]*\bcolor\s*:', html), path
 
 
