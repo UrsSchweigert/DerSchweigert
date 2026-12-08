@@ -18,209 +18,7 @@
   <link rel="alternate" hreflang="x-default" href="https://www.derschweigert.de/cupmark" />
   <link rel="icon" href="/static/favicon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="/static/styles.css" />
-  <style>
-    /* Cupmark runs on the app icon palette: espresso #3E271B on cream #ECD6B8,
-       laid over a single large marble plate (cover, never tiled). */
-    body.cm-page {
-      --ink-950: #33211A;
-      --ink-900: #3E271B;
-      --panel: rgba(255, 252, 246, 0.9);
-      --panel-flat: #FBF5E9;
-      --ivory: #33211A;
-      --ivory-dim: #5A4233;
-      --muted: #8A705C;
-      --brass: #A25E33;
-      --brass-light: #C08050;
-      --brass-deep: #6B4428;
-      --line: rgba(62, 39, 27, 0.18);
-      --line-soft: rgba(62, 39, 27, 0.10);
-      background-color: #F6EEE1;
-      background-image: none;
-      color: var(--ivory);
-    }
-    body.cm-page::before {
-      content: "";
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-      pointer-events: none;
-      opacity: 1;
-      background:
-        linear-gradient(180deg, rgba(250, 245, 236, 0.18), rgba(247, 239, 228, 0.30)),
-        url("/static/projects/cupmark/marble.jpg") center / cover no-repeat;
-    }
-    body.cm-page::after {
-      content: "";
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-      pointer-events: none;
-      background: radial-gradient(1100px 620px at 50% -12%, rgba(255, 255, 255, 0.22), transparent 72%);
-    }
-    body.cm-page > header,
-    body.cm-page > main,
-    body.cm-page > footer { position: relative; z-index: 1; }
-    body.cm-page .navbar { background: rgba(248, 242, 232, 0.84); }
-    body.cm-page .card { background: var(--panel); border-color: var(--line); box-shadow: 0 28px 60px -46px rgba(62, 39, 27, 0.85); }
-    body.cm-page .doc-card { background: #FFFDF7; }
-    body.cm-page .btn-primary {
-      background-image: linear-gradient(rgba(52, 32, 21, 0.88), rgba(40, 24, 16, 0.92)), url("/static/projects/cupmark/crema.jpg");
-      background-size: cover, cover;
-      background-position: center, center;
-      color: #F6E7D2;
-      border-color: rgba(62, 39, 27, 0.55);
-      box-shadow: 0 20px 40px -26px rgba(62, 39, 27, 0.9);
-    }
-    body.cm-page .btn-primary:hover { box-shadow: 0 24px 46px -24px rgba(62, 39, 27, 0.95); }
-    body.cm-page .btn-secondary { border-color: rgba(62, 39, 27, 0.32); color: var(--ivory); }
-    body.cm-page .section-head p + p { margin-top: 12px; }
-    .cm-devbar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: baseline;
-      gap: 8px clamp(14px, 2vw, 26px);
-      margin: 6px 0 8px;
-      padding: 20px clamp(20px, 3vw, 34px);
-      border-radius: 20px;
-      background-image: linear-gradient(rgba(46, 28, 18, 0.9), rgba(40, 24, 16, 0.94)), url("/static/projects/cupmark/crema.jpg");
-      background-size: cover, cover;
-      background-position: center, center;
-      border: 1px solid rgba(62, 39, 27, 0.6);
-      box-shadow: 0 26px 60px -46px rgba(62, 39, 27, 0.95);
-      color: #F7EAD6;
-    }
-    .cm-devbar strong { font-family: var(--font-display); font-size: clamp(1.5rem, 3.4vw, 2.25rem); line-height: 1.1; }
-    .cm-devbar span { font-size: 0.95rem; line-height: 1.5; color: rgba(247, 234, 214, 0.82); max-width: 54ch; }
-    .cm-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.02fr); gap: clamp(26px, 4vw, 52px); align-items: center; padding-top: clamp(18px, 3vw, 36px); }
-    .cm-mark { display: block; width: 76px; height: 76px; border-radius: 19px; border: 1px solid rgba(255, 255, 255, 0.7); box-shadow: 0 22px 44px -26px rgba(62, 39, 27, 0.8); margin-bottom: 20px; }
-    .cm-hero h1 { margin: 10px 0 14px; font-size: clamp(2.6rem, 6vw, 4.2rem); line-height: 0.98; }
-    .cm-hero .lead { color: var(--ivory-dim); max-width: 38ch; margin: 0 0 10px; }
-    .cm-hero .lead strong { color: var(--ivory); }
-    .cm-cta-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 24px 0 0; }
-    .cm-cta-row .btn { padding: 14px 22px; }
-    .cm-textlink { display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--brass-deep); border-bottom: 1px solid rgba(107, 68, 40, 0.35); padding-bottom: 3px; }
-    .cm-textlink:hover { color: var(--brass); border-color: var(--brass); }
-    .cm-btn-cup { width: 18px; height: 18px; flex: none; }
-    .cm-pending { opacity: 0.92; cursor: not-allowed; }
-    .cm-todo { display: inline-block; margin: 14px 0 0; padding: 6px 10px; border: 1px dashed var(--brass); border-radius: 8px; font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 0.06em; color: var(--brass-deep); background: rgba(255, 253, 247, 0.7); }
-    .cm-photo { display: block; width: 100%; height: auto; border-radius: 16px; border: 1px solid rgba(255, 255, 255, 0.75); box-shadow: 0 44px 80px -52px rgba(62, 39, 27, 0.95); }
-    .cm-split { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: clamp(22px, 3vw, 40px); align-items: start; }
-    .cm-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 26px; }
-    .cm-cards .card { padding: clamp(18px, 2.4vw, 24px); }
-    .cm-cards h3 { margin: 0 0 8px; font-size: 1.08rem; }
-    .cm-cards p { margin: 0; color: var(--ivory-dim); font-size: 0.93rem; }
-    .cm-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 24px; }
-    .cm-two .card { padding: clamp(20px, 3vw, 28px); }
-    .cm-two h3 { margin: 0 0 8px; font-size: 1.15rem; }
-    .cm-two p { margin: 0; color: var(--ivory-dim); font-size: 0.95rem; }
-    .cm-two p + p { margin-top: 10px; }
-    /* Listings use a small cup instead of a bullet. */
-    body.cm-page .list { gap: 14px; }
-    body.cm-page .list li { display: block; position: relative; padding-left: 34px; color: var(--ivory-dim); }
-    body.cm-page .list li::before {
-      content: "";
-      position: absolute;
-      left: 0;
-      top: 1px;
-      width: 21px;
-      height: 21px;
-      border: 0;
-      border-radius: 0;
-      background: currentColor;
-      opacity: 0.62;
-      -webkit-mask: url("/static/projects/cupmark/cup.svg") center / contain no-repeat;
-      mask: url("/static/projects/cupmark/cup.svg") center / contain no-repeat;
-    }
-    body.cm-page .chips li { background: rgba(255, 252, 246, 0.82); border: 1px solid var(--line); color: var(--ivory-dim); }
-    /* Tags get the same cup instead of the studio's dot, so no bullet survives the theme. */
-    body.cm-page .chips li::before {
-      width: 15px;
-      height: 15px;
-      border-radius: 0;
-      background: currentColor;
-      opacity: 0.55;
-      -webkit-mask: url("/static/projects/cupmark/cup.svg") center / contain no-repeat;
-      mask: url("/static/projects/cupmark/cup.svg") center / contain no-repeat;
-    }
-    /* Tall café photographs sit in a split column; without a cap they dominate the page. */
-    .cm-split .cm-photo { max-width: 430px; margin-inline: auto; }
-    .cm-criteria { margin-top: 24px; }
-    .cm-shots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(14px, 2vw, 22px); max-width: 680px; margin-inline: auto; }
-    .cm-phone {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 12px;
-      aspect-ratio: 9 / 19.2;
-      padding: 18px;
-      text-align: center;
-      width: 100%;
-      max-width: 220px;
-      justify-self: center;
-      border-radius: 30px;
-      border: 1px solid rgba(62, 39, 27, 0.34);
-      background: linear-gradient(180deg, #FFFBF3, #F4E9D8);
-      box-shadow: inset 0 0 0 7px rgba(62, 39, 27, 0.10), 0 34px 64px -46px rgba(62, 39, 27, 0.95);
-    }
-    .cm-phone::before {
-      content: "";
-      width: 40px;
-      height: 40px;
-      background: var(--brass);
-      opacity: 0.6;
-      -webkit-mask: url("/static/projects/cupmark/cup.svg") center / contain no-repeat;
-      mask: url("/static/projects/cupmark/cup.svg") center / contain no-repeat;
-    }
-    .cm-phone span { font-family: var(--font-mono); font-size: 0.66rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--brass-deep); }
-    .cm-price { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 26px; }
-    .cm-price .card { padding: clamp(20px, 2.6vw, 26px); }
-    .cm-price h3 { margin: 0 0 4px; font-size: 1.05rem; }
-    .cm-price .cm-price__tag { display: block; font-family: var(--font-display); font-size: 1.7rem; line-height: 1.1; color: var(--brass-deep); margin: 6px 0 12px; }
-    .cm-price p { margin: 0; color: var(--ivory-dim); font-size: 0.93rem; }
-    .cm-free-note { margin-top: 20px; padding: 16px 18px; border-radius: 12px; border: 1px solid var(--line); background: rgba(255, 252, 246, 0.86); color: var(--ivory-dim); font-size: 0.95rem; }
-    .cm-faq { display: grid; gap: 10px; }
-    .cm-faq__item { background: rgba(255, 252, 246, 0.92); border: 1px solid var(--line); border-radius: 14px; padding: 16px 20px; }
-    .cm-faq__item summary { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; cursor: pointer; font-family: var(--font-display); font-weight: 700; font-size: 1.05rem; color: var(--ivory); list-style: none; }
-    .cm-faq__item summary::-webkit-details-marker { display: none; }
-    .cm-faq__item summary::after { content: "+"; flex: none; font-family: var(--font-mono); font-weight: 400; color: var(--brass-deep); }
-    .cm-faq__item[open] summary::after { content: "\2013"; }
-    .cm-faq__item p { margin: 10px 0 0; color: var(--ivory-dim); font-size: 0.95rem; }
-    .cm-faq__item p + p { margin-top: 8px; }
-    .cm-legal { margin-top: clamp(18px, 3vw, 26px); }
-    .cm-legal h3 { margin-top: 24px; }
-    .cm-legal p, .cm-legal li { font-size: 0.95rem; }
-    .cm-legal ol { padding-left: 1.2rem; display: grid; gap: 10px; }
-    /* Legal texts stay in the HTML for crawlers and the App Store, but start collapsed. */
-    .cm-legal-section { padding-top: clamp(22px, 3vw, 32px); }
-    .cm-collapse { padding: 0; margin-top: 0; }
-    .cm-collapse__summary { display: grid; gap: 8px; padding: clamp(20px, 3vw, 30px); cursor: pointer; list-style: none; }
-    .cm-collapse__summary::-webkit-details-marker { display: none; }
-    .cm-collapse__summary h2 { margin: 0; }
-    .cm-collapse__hint { display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--brass-deep); }
-    .cm-collapse__hint::before { content: attr(data-closed); }
-    .cm-collapse[open] .cm-collapse__hint::before { content: attr(data-open); }
-    .cm-collapse__hint::after { content: "+"; font-size: 1rem; line-height: 1; }
-    .cm-collapse[open] .cm-collapse__hint::after { content: "\2013"; }
-    .cm-collapse__summary:hover .cm-collapse__hint { color: var(--brass); }
-    .cm-collapse__body { padding: 0 clamp(20px, 3vw, 30px) clamp(24px, 3vw, 32px); }
-    .cm-collapse__body > h3:first-child { margin-top: 4px; }
-    .cm-lang { font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; }
-    @media (max-width: 980px) {
-      .cm-cards, .cm-price { grid-template-columns: 1fr 1fr; }
-      .cm-cards .card:last-child { grid-column: 1 / -1; }
-      .cm-price .card:last-child { grid-column: 1 / -1; }
-    }
-    @media (max-width: 860px) {
-      .cm-hero, .cm-split { grid-template-columns: 1fr; }
-      .cm-hero__art { max-width: 640px; }
-      .cm-shots { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    }
-    @media (max-width: 640px) {
-      .cm-cards, .cm-two, .cm-price { grid-template-columns: 1fr; }
-      .cm-shots { grid-template-columns: 1fr; max-width: 300px; margin: 0 auto; }
-    }
-  </style>
+  <link rel="stylesheet" href="/static/cupmark.css" />
 </head>
 <body class="cm-page">
   <header class="navbar">
@@ -240,25 +38,22 @@
   </header>
 
   <main class="page-content">
-    <div class="container">
-      <div class="cm-devbar" role="note">
+      <div class="cm-devbar" role="note"><div class="container">
         <strong>Projekt in Entwicklung</strong>
         <span>Cupmark ist noch nicht veröffentlicht. Diese Seite zeigt den Stand der Entwicklung. Der Test läuft über TestFlight.</span>
-      </div>
+      </div></div>
 
+      <div class="cm-heroband" style="--cm-marble: url(/static/projects/cupmark/marble.jpg)"><div class="container">
       <div class="cm-hero">
-        <div>
-          <img class="cm-mark" src="/static/projects/cupmark-icon.png" alt="Cupmark-App-Icon: eine Kaffeebohne in Creme auf dunklem Braun" width="76" height="76" decoding="async" />
-          <span class="eyebrow">Specialty Coffee · Community</span>
-          <h1>Cupmark</h1>
-          <p class="lead"><strong>Wissen, wie ein Kaffee schmeckt, bevor die Packung offen ist.</strong></p>
-          <p class="lead">Packung scannen, Brew festhalten, bewerten. Alles per Tipp und aus Listen – und wenn du zustimmst, helfen deine Bewertungen auch anderen.</p>
+        <div class="cm-hero__copy">
+          <div class="cm-wordmark"><img class="cm-mark" src="/static/projects/cupmark-icon.png" alt="Cupmark-App-Icon: eine Kaffeebohne in Creme auf dunklem Braun" width="76" height="76" decoding="async" /><h1>Cupmark</h1></div>
+          <p class="cm-tagline">Wissen, wie ein Kaffee schmeckt.</p>
+          <p class="lead">Bevor die Packung offen ist: scannen, festhalten, bewerten.</p>
           <p class="cm-cta-row">
             <span class="btn btn-primary cm-pending"><svg class="cm-btn-cup" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4.5 10.5h11v3.2a4.3 4.3 0 0 1-4.3 4.3H8.8a4.3 4.3 0 0 1-4.3-4.3z"/><path d="M15.5 11.4h1.6a2.4 2.4 0 0 1 0 4.8h-1.6"/><path d="M3.2 20.4h13.6"/></svg>Kostenlos mitschmecken</span>
             <a class="cm-textlink" href="#app">So funktioniert's</a>
           </p>
-          <p class="cm-todo">TODO: Link zum öffentlichen TestFlight-Aufruf einsetzen</p>
-          <ul class="chips" style="margin-top: 22px;">
+          <ul class="chips">
             <li>Eigenes Protokoll kostenlos</li>
             <li>Ab 5 Personen: Community-Werte</li>
             <li>Fokus auf Kaffee</li>
@@ -268,10 +63,11 @@
           <img class="cm-photo" src="/static/projects/cupmark/cafe-friends.jpg" alt="Zwei Freunde lachen über ihren Kaffee an einem Marmortisch, das Telefon liegt mit dem Display nach unten daneben" width="1536" height="864" decoding="async" />
         </div>
       </div>
+      </div></div>
 
       <section class="section" id="einblick">
+        <div class="container">
         <div class="section-head">
-          <span class="eyebrow">Einblick</span>
           <h2>So sieht es aus.</h2>
           <p>Drei Bildschirme aus der App: Regal, Brew, Community-Profil. Die Aufnahmen folgen, sobald der Test fliegt.</p>
         </div>
@@ -280,14 +76,15 @@
           <div class="cm-phone" role="img" aria-label="Platzhalter für den Screenshot eines Brews"><span>Brew<br />Screenshot folgt</span></div>
           <div class="cm-phone" role="img" aria-label="Platzhalter für den Screenshot des Community-Profils"><span>Community-Profil<br />Screenshot folgt</span></div>
         </div>
-        <p class="cm-todo">TODO: echte Screenshots einsetzen, sobald eine testfähige Version gebaut ist</p>
+        </div>
       </section>
 
-      <section class="section" id="app">
+      <section class="section cm-band cm-band--paper" id="app">
+        <div class="container">
         <div class="section-head">
-          <span class="eyebrow">Die App</span>
           <h2>Brew- und Genussprotokoll, ganz mühelos.</h2>
           <p>Cupmark ist eine iPhone-App (ab iOS 17, Deutsch und Englisch) für Menschen, denen der Kaffee wichtiger ist als der Becher drumherum.</p>
+          <p>Alles per Tipp und aus Listen – und wenn du zustimmst, helfen deine Bewertungen auch anderen.</p>
         </div>
         <ul class="list">
           <li><strong>Scannen.</strong> Strichcode der Packung lesen. Bekannte Kaffees füllen sich von selbst; unbekannte beschreibst du aus Auswahllisten.</li>
@@ -317,11 +114,12 @@
             <p>Gezeigt werden nur Durchschnittswerte. Dein Regal, deine Brews und deine Notizen sehen andere nie.</p>
           </div>
         </div>
+        </div>
       </section>
 
       <section class="section" id="roester">
+        <div class="container">
         <div class="section-head">
-          <span class="eyebrow">Röstereien</span>
           <h2>Kaffee von Menschen, die du treffen kannst.</h2>
           <p>Die App zeigt Röstereien und Cafés in deiner Nähe. Gesucht wird mit Apple Karten, und nur, wenn du den Standort erlaubst; deine Position erreicht unsere Server nie.</p>
         </div>
@@ -337,11 +135,12 @@
             <img class="cm-photo" src="/static/projects/cupmark/roastery.jpg" alt="Hände über der Kühlwanne einer kleinen Rösterei, in der Hand eine Schale mit frisch gerösteten Bohnen" width="1152" height="1440" loading="lazy" decoding="async" />
           </div>
         </div>
+        </div>
       </section>
 
-      <section class="section" id="community">
+      <section class="section cm-band cm-band--ink" id="community">
+        <div class="container">
         <div class="section-head">
-          <span class="eyebrow">Community</span>
           <h2>Was vielen schmeckt, ist ehrlicher als eine Meinung.</h2>
           <p>Cupmark sammelt keine Kommentare. Es sammelt strukturierte Brews: Methode, Mahlgrad, Verhältnis, Wasser, acht Kriterien. Ab fünf verschiedenen Personen, die zugestimmt haben, entstehen daraus Werte pro Kaffee – das Bild davon, wie er schmeckt und wie er am besten gelingt.</p>
           <p>Cupmark will deshalb kein weiteres soziales Netzwerk sein: keine Likes, keine Follower, keine Kommentare, keine Timeline. Was bleibt, sind Kaffees, Brews und das, was viele davon halten.</p>
@@ -362,7 +161,7 @@
           </div>
         </div>
 
-        <div class="cm-split" style="margin-top: 34px;">
+        <div class="cm-split">
           <div>
             <ul class="list">
               <li><strong>Du scannst und bewertest.</strong> Die Packung, die du sowieso trinkst – festgehalten mit ein paar Tipps.</li>
@@ -374,11 +173,12 @@
             <img class="cm-photo" src="/static/projects/cupmark/cafe-phone.jpg" alt="Nahaufnahme: eine Hand hält ein Telefon mit dem Rücken zur Kamera, daneben steht ein Flat White auf Marmor" width="1152" height="1440" loading="lazy" decoding="async" />
           </div>
         </div>
+        </div>
       </section>
 
-      <section class="section" id="kauf">
+      <section class="section cm-band cm-band--paper" id="kauf">
+        <div class="container">
         <div class="section-head">
-          <span class="eyebrow">Im Laden</span>
           <h2>Erst schauen, was andere schmecken. Dann kaufen.</h2>
           <p>Vor dem Regal, die Packung in der Hand: Ein Scan soll dir zeigen, was die Community zu diesem Kaffee schon weiß – Schnitt, passende Methode, bewährte Rezepte. Diese Ansichten gehören zum geplanten Bezahltarif.</p>
         </div>
@@ -404,34 +204,35 @@
             <p>Niemandes Protokoll. Keine Namen, keine Kommentare, kein bezahlter Platz in Ranglisten – und keine Zahl, wo es noch keine fünf echten Bewertenden gibt.</p>
           </div>
         </div>
+        </div>
       </section>
 
-      <section class="section" id="test">
+      <section class="section cm-band cm-band--blue" id="test">
+        <div class="container">
         <div class="cm-split">
           <div>
             <div class="section-head">
-              <span class="eyebrow">Mitprobieren</span>
               <h2>Der Test läuft über TestFlight.</h2>
               <p>Cupmark ist in einem geschlossenen Test. Du brauchst ein iPhone mit iOS 17 oder neuer und die kostenlose TestFlight-App von Apple.</p>
             </div>
             <p class="cm-cta-row"><span class="btn btn-primary cm-pending">Kostenlos mitschmecken</span></p>
-            <p class="cm-todo">TODO: TestFlight-Link eintragen, sobald der Aufruf existiert</p>
-            <ul class="list" style="margin-top: 26px;">
+            <ul class="list">
               <li>Scanne ein paar Packungen, die du wirklich zu Hause hast, und halte einen Brew so fest, wie du ihn normalerweise machst.</li>
               <li>Probier es ohne Verbindung aus und lass es danach abgleichen.</li>
               <li>Sag uns, was gehakt hat – über „Beta-Feedback senden“ in TestFlight oder per Mail an <a href="mailto:info@derschweigert.de?subject=Cupmark%20Test">info@derschweigert.de</a>.</li>
             </ul>
-            <p style="margin-top: 18px; color: var(--ivory-dim);">Die Testversionen sprechen mit einem Testserver; Einträge aus der Testphase können vor dem Start gelöscht werden. Teilnahme und Feedback laufen über TestFlight, einen Dienst von Apple – dort gelten Apples Bedingungen und Datenschutzhinweise.</p>
+            <p class="cm-fineprint">Die Testversionen sprechen mit einem Testserver; Einträge aus der Testphase können vor dem Start gelöscht werden. Teilnahme und Feedback laufen über TestFlight, einen Dienst von Apple – dort gelten Apples Bedingungen und Datenschutzhinweise.</p>
           </div>
           <div>
             <img class="cm-photo" src="/static/projects/cupmark/cafe-sip.jpg" alt="Nahaufnahme: ein Mann in den Dreißigern riecht an einer handgemachten Keramiktasse, das Telefon liegt auf dem Marmor" width="1152" height="1440" loading="lazy" decoding="async" />
           </div>
         </div>
+        </div>
       </section>
 
       <section class="section" id="preis">
+        <div class="container">
         <div class="section-head">
-          <span class="eyebrow">Kosten</span>
           <h2>Dein Protokoll bleibt kostenlos.</h2>
           <p>Geplant ist ein Bezahltarif für die Daten der Community. Er ist noch nicht in den Testversionen; jedes neue Konto kann ihn 30 Tage lang ausprobieren.</p>
         </div>
@@ -453,11 +254,12 @@
           </div>
         </div>
         <p class="cm-free-note">Endet der Bezahltarif, bleiben Protokoll, Statistiken und Export. Bereits geschriebene Notizen kannst du weiter lesen und löschen.</p>
+        </div>
       </section>
 
-      <section class="section" id="faq">
+      <section class="section cm-band cm-band--paper" id="faq">
+        <div class="container">
         <div class="section-head">
-          <span class="eyebrow">FAQ</span>
           <h2>Kurze Antworten.</h2>
           <p>Was am häufigsten gefragt wird – die Antworten beschreiben den Stand der Entwicklung.</p>
         </div>
@@ -499,12 +301,13 @@
             <p>Der Eintrag deines Anmeldekontos, deine Einträge, Bewertungen und dein Profil werden sofort entfernt, ebenso jede Version deiner Etikettenfotos. Kopien in Sicherungen können bis zu 35 Tage beziehungsweise rund 13 Monate bestehen bleiben und werden bei einer Wiederherstellung erneut entfernt. In den Durchschnitten verschwinden deine Bewertungen bei der nächsten nächtlichen Berechnung.</p>
           </details>
         </div>
+        </div>
       </section>
 
       <section class="section cm-legal-section" id="datenschutz">
+        <div class="container">
         <details class="content-card doc-card cm-legal cm-collapse">
           <summary class="cm-collapse__summary">
-            <span class="eyebrow">Datenschutz</span>
             <h2>Datenschutzerklärung</h2>
             <span class="cm-collapse__hint" data-closed="Aufklappen" data-open="Zuklappen"></span>
           </summary>
@@ -571,12 +374,13 @@
           <p>Ändert sich diese Erklärung, erscheint die neue Fassung mit Datum hier. Stand: 5. Dezember 2026.</p>
           </div>
         </details>
+        </div>
       </section>
 
       <section class="section cm-legal-section" id="bedingungen">
+        <div class="container">
         <details class="content-card doc-card cm-legal cm-collapse">
           <summary class="cm-collapse__summary">
-            <span class="eyebrow">Bedingungen</span>
             <h2>Bedingungen für den Test</h2>
             <span class="cm-collapse__hint" data-closed="Aufklappen" data-open="Zuklappen"></span>
           </summary>
@@ -600,8 +404,8 @@
           </ol>
           </div>
         </details>
+        </div>
       </section>
-    </div>
   </main>
 
   <footer class="footer">
