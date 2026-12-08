@@ -1,5 +1,5 @@
 /* Hallmark v2.0.0 · theme: specimen (picked by hand, not dealt) · redesign: full · genre: editorial · lint: not run · fonts: self-hosted (Bodoni Moda, Geist; OFL texts in fonts/) */
-/* critique: the old page was the studio's navy-and-gold template recoloured cream, every section opened on a tracked-capital label, and cards sat inside framed sections; this one is a specimen sheet: oat paper, square 1px rules, one coffee brown that also draws the measuring lines. */
+/* critique: the old page was the studio's navy-and-gold template recoloured cream, every section opened on a tracked-capital label, and cards sat inside framed sections; this one is a specimen sheet: oat paper, square 1px rules, one coffee brown. */
 
 /* Shared by /cupmark and /cupmark/en. Scoped to body.cm-page so the studio's other pages keep styles.css untouched. */
 
@@ -124,9 +124,6 @@ body.cm-page .cm-pending { cursor: not-allowed; }
 .cm-hero .chips li::before { content: none; }
 .cm-hero__art { position: relative; align-self: center; }
 .cm-hero__art .cm-photo { height: 100%; min-height: 360px; max-height: 560px; object-fit: cover; object-position: 35% center; }
-.cm-hero__art::before, .cm-hero__art::after { content: ""; position: absolute; background: var(--cm-coffee); pointer-events: none; }
-.cm-hero__art::before { left: 0; right: 0; top: 50%; height: 1px; }
-.cm-hero__art::after { top: 0; bottom: 0; left: 50%; width: 1px; }
 
 /* ── Sections ─────────────────────────────────────────────────────── */
 body.cm-page .section { padding: clamp(48px, 6vw, 80px) 0; border-top: 1px solid var(--cm-ink); }
