@@ -1,0 +1,111 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  TOTAL_LEVELS_3, IMPLEMENTED_LEVELS_3, OPTION_COUNT_3, ACTS_3, MIN_OPTION_GAP, ANGLE_CLASSES,
+  actForLevel3, toleranceForLevel3, isBossRoundLevel3, bossRoundKinds3, levelKinds3, angleClass,
+  pickAngleOptions, generateProblem3,
+} from './levels.js';
+import { lcg } from '../levels.js';
+
+const gap = (a, b) => { const d = Math.abs(a - b) % 360; return Math.min(d, 360 - d); };
+
+test('30 levels resolve to six acts of five', () => {
+  assert.equal(TOTAL_LEVELS_3, 30);
+  assert.equal(ACTS_3.length, 6);
+  for (let level = 1; level <= TOTAL_LEVELS_3; level++) {
+    assert.equal(actForLevel3(level).act, Math.ceil(level / 5), `level ${level}`);
+  }
+  assert.throws(() => actForLevel3(0), RangeError);
+  assert.throws(() => actForLevel3(31), RangeError);
+});
+
+test('tolerance never widens as the ladder climbs', () => {
+  let previous = Infinity;
+  for (let level = 1; level <= TOTAL_LEVELS_3; level++) {
+    const tol = toleranceForLevel3(level);
+    assert.ok(tol <= previous, `level ${level}`);
+    previous = tol;
+  }
+  assert.equal(toleranceForLevel3(1), 20);
+  assert.equal(toleranceForLevel3(30), 8);
+});
+
+test('angle classes', () => {
+  assert.deepEqual([45, 90, 135, 180, 270].map(angleClass), ['acute', 'right', 'obtuse', 'straight', 'reflex']);
+});
+
+test('levels beyond the implemented acts are refused, not guessed', () => {
+  assert.equal(IMPLEMENTED_LEVELS_3, 10);
+  assert.throws(() => generateProblem3(11, 1), /not implemented/);
+  assert.throws(() => generateProblem3(0, 1), RangeError);
+  assert.throws(() => levelKinds3(12), /not implemented/);
+});
+
+test('questions are deterministic for a seed', () => {
+  for (let level = 1; level <= IMPLEMENTED_LEVELS_3; level++) {
+    assert.deepEqual(generateProblem3(level, 42), generateProblem3(level, 42));
+  }
+});
+
+test('over 10,000 seeds per level: one correct option, distinct options, legal values', () => {
+  for (let level = 1; level <= IMPLEMENTED_LEVELS_3; level++) {
+    const tol = toleranceForLevel3(level);
+    const kinds = new Set();
+    for (let seed = 1; seed <= 10000; seed++) {
+      const p = generateProblem3(level, seed);
+      kinds.add(p.kind);
+      assert.equal(p.displayMode, 'angle');
+      assert.equal(p.tol, tol);
+      assert.equal(p.options.length, OPTION_COUNT_3, `level ${level} seed ${seed}`);
+      assert.equal(new Set(p.options).size, OPTION_COUNT_3);
+      assert.equal(p.options.filter(o => o === p.answer).length, 1);
+      assert.ok(levelKinds3(level).includes(p.kind));
+      if (p.kind === 'name') {
+        assert.ok(ANGLE_CLASSES.includes(p.answer));
+        assert.ok(p.options.every(o => ANGLE_CLASSES.includes(o)));
+        assert.equal(p.answer, angleClass(p.target));
+        assert.equal(p.inputMode, 'multiple-choice');
+        continue;
+      }
+      assert.equal(p.answer, String(p.target));
+      assert.equal(p.inputMode, p.kind === 'construct' ? 'swipe' : 'multiple-choice');
+      assert.ok(p.target > 0 && p.target <= 180 && p.target % (level <= 5 ? 45 : 10) === 0, `${p.target}`);
+      assert.ok(p.base >= 0 && p.base < 360 && p.base % 15 === 0);
+      if (level < 8) assert.equal(p.base, 0, 'the base arm only rotates from level 8');
+      const sizes = p.options.map(Number);
+      for (const s of sizes) if (s !== p.target) assert.ok(gap(s, p.target) > 2 * tol, `${s} vs ${p.target} at ±${tol}`);
+      for (let i = 0; i < sizes.length; i++) for (let j = i + 1; j < sizes.length; j++) {
+        assert.ok(gap(sizes[i], sizes[j]) >= MIN_OPTION_GAP, `${sizes[i]} ${sizes[j]}`);
+      }
+    }
+    assert.deepEqual([...kinds].sort(), levelKinds3(level).sort(), `level ${level} draws every kind in its mix`);
+  }
+});
+
+test('the base arm rotates through many directions from level 8', () => {
+  const bases = new Set();
+  for (let seed = 1; seed <= 500; seed++) bases.add(generateProblem3(8, seed).base);
+  assert.ok(bases.size > 12);
+});
+
+test('boss rounds sit on level 10 and cycle through ordinary then newest kinds', () => {
+  assert.equal(isBossRoundLevel3(10), true);
+  assert.equal(isBossRoundLevel3(9), false);
+  const kinds = bossRoundKinds3(10);
+  assert.equal(kinds.length, 3);
+  for (const k of kinds) {
+    for (let seed = 1; seed <= 200; seed++) {
+      const p = generateProblem3(10, seed, k);
+      if (k.kinds) assert.ok(k.kinds.includes(p.kind));
+    }
+  }
+  assert.throws(() => bossRoundKinds3(9), RangeError);
+  assert.throws(() => bossRoundKinds3(20), /not implemented/);
+});
+
+test('pickAngleOptions refuses to invent options it cannot space', () => {
+  assert.throws(() => pickAngleOptions(90, [90, 100], 20, lcg(1)), /Not enough/);
+  const ok = pickAngleOptions(90, [0, 45, 135, 180], 20, lcg(1));
+  assert.equal(ok.length, 3);
+  assert.ok(ok.every(o => gap(o, 90) > 40));
+});
