@@ -100,3 +100,13 @@ test('a throwing or rejecting driver never breaks the caller', async () => {
   await Promise.resolve();
   await Promise.resolve();
 });
+
+test('pulse buzzes for the given time, clamped, and obeys the same switches as every other event', () => {
+  const calls = [];
+  const h = createHaptics({ vibrate: p => calls.push(p) });
+  h.pulse(12); h.pulse(0); h.pulse(500); h.pulse('x');
+  assert.deepEqual(calls, [[12], [1], [60], [1]]);
+  h.setEnabled(false);
+  assert.equal(h.pulse(20), false);
+  assert.equal(calls.length, 4);
+});

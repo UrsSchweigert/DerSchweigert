@@ -4004,14 +4004,35 @@ body:not(.legal-body) {
 }
 #angle-pad[hidden] { display: none; }
 #angle-pad .angle-pad-svg { width: 100%; height: 100%; display: block; overflow: visible; }
-#angle-pad .pad-disc { fill: #12261d; stroke: #5fd08e; stroke-width: 1.6; }
-#angle-pad.live .pad-disc { fill: #17332a; }
-#angle-pad .pad-ring { fill: none; stroke: #5fd08e; stroke-opacity: .25; stroke-width: .6; stroke-dasharray: 2 2; }
+#angle-pad .pad-disc { fill: url(#pad-sheen); stroke: #5fd08e; stroke-width: 1.4; }
+#angle-pad.live .pad-disc { stroke: #8be8b4; }
+#angle-pad .pad-grain { pointer-events: none; opacity: .75; mix-blend-mode: multiply; }
+#angle-pad .pad-ticks line { stroke: #d9c27a; stroke-opacity: .55; stroke-width: .7; stroke-linecap: round; }
+#angle-pad .pad-ring { fill: none; stroke: #5fd08e; stroke-opacity: .3; stroke-width: .6; stroke-dasharray: 2 2; }
+#angle-pad .pad-corners { fill: none; stroke: url(#pad-gold); stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; pointer-events: none;
+  filter: drop-shadow(0 .4px .5px rgba(0, 0, 0, .55)); }
+#angle-pad .pad-corners circle { fill: url(#pad-gold); stroke: none; }
+#angle-pad .pad-corners .gem { fill: url(#pad-gold); stroke-width: .5; }
+#angle-pad .pad-corners .curl { stroke-width: .8; stroke-opacity: .8; }
 #angle-pad .pad-base { stroke: #f4efe1; stroke-width: 2.4; stroke-linecap: round; }
 #angle-pad .pad-ghost { stroke: #f2b84b; stroke-width: 1.6; stroke-linecap: round; stroke-dasharray: 2 2; }
-#angle-pad .pad-stroke { fill: none; stroke: #ff5d4d; stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; }
+/* The drawn cut: a white core in a blue glow, wrapped in a spiked outline. All three grow with --pad-power (0 to 1,
+ * set from the stroke's length), so a long, confident cut looks stronger than a hesitant one. */
+#angle-pad .pad-spikes { fill: rgba(106, 168, 255, calc(.35 + var(--pad-power, 0) * .4)); stroke: #bfe0ff; stroke-width: .35; stroke-linejoin: miter; stroke-miterlimit: 6; pointer-events: none; }
+#angle-pad .pad-glow { fill: none; stroke: #4f8cff; stroke-opacity: .85; stroke-width: calc(3.2px + var(--pad-power, 0) * 1.6px); stroke-linecap: round; stroke-linejoin: round;
+  filter: drop-shadow(0 0 calc(1px + var(--pad-power, 0) * 3px) #6aa8ff); pointer-events: none; }
+#angle-pad .pad-stroke { fill: none; stroke: #fff; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+#angle-pad .pad-spark { pointer-events: none; }
 #angle-pad .pad-vertex { fill: #f4efe1; }
-#angle-pad .pad-label { fill: #f4efe1; fill-opacity: .55; font: 700 9px system-ui, sans-serif; text-anchor: middle; transform: translate(0, 18px); pointer-events: none; }
+/* The centre breathes, inviting the first touch. */
+#angle-pad .pad-halo { fill: rgba(245, 211, 107, .28); transform-origin: 50px 50px; transform-box: view-box; }
+@media (prefers-reduced-motion: no-preference) {
+  #angle-pad.live .pad-halo { animation: pad-pulse 1.6s ease-in-out infinite; }
+  #angle-pad.live .pad-vertex { animation: pad-core 1.6s ease-in-out infinite; transform-origin: 50px 50px; transform-box: view-box; }
+}
+@keyframes pad-pulse { 0%, 100% { transform: scale(.8); opacity: .35; } 50% { transform: scale(2.1); opacity: .05; } }
+@keyframes pad-core { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.35); } }
+#angle-pad .pad-label { fill: #f4efe1; fill-opacity: .6; font: 700 9px system-ui, sans-serif; text-anchor: middle; transform: translate(0, 18px); pointer-events: none; }
 #angle-pad.hit .pad-disc { stroke: #7dff9b; stroke-width: 3; }
 #angle-pad.miss .pad-disc { stroke: #ff5d4d; stroke-width: 3; }
 #angle-pad:focus-visible { outline: 3px solid #f2b84b; }
