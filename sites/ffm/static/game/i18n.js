@@ -132,6 +132,10 @@ const DICTIONARY = {
     de: 'Level {level}: {score} Punkte (bester Stand, Level noch nicht geschafft)',
   },
   'personalDevelopment.completed': { en: '{completed} of {total} levels completed', de: '{completed} von {total} Leveln geschafft' },
+  'personalDevelopment.campaignBest': {
+    en: 'Best score: {score} points (reached in level {level})',
+    de: 'Bestwert: {score} Punkte (erreicht in Level {level})',
+  },
   'personalDevelopment.noProgress': {
     en: 'Nothing here yet — clear a level to start your history.',
     de: 'Noch kein Eintrag – schaffe ein Level, um deinen Verlauf zu starten.',
@@ -493,6 +497,10 @@ const DICTIONARY = {
   'angle.pad.far': { en: 'Start in the middle', de: 'Starte in der Mitte' },
   'angle.rotate': { en: 'Turn your phone upright to draw', de: 'Dreh dein Handy aufrecht, um zu zeichnen' },
   'campaign.list.label': { en: 'Campaigns', de: 'Abenteuer' },
+  'campaign.page.practiceNote': {
+    en: 'Practice sessions always use Campaign I.',
+    de: 'Übungseinheiten nutzen immer Abenteuer I.',
+  },
   'campaign.switch.eyebrow3': { en: 'Campaign III', de: 'Abenteuer III' },
   'campaign.switch.title3': { en: 'Angles', de: 'Winkel' },
   'campaign.switch.toAngles': { en: 'Switch to Angles', de: 'Zu Winkel wechseln' },

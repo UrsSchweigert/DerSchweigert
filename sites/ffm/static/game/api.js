@@ -353,11 +353,13 @@ export const api = {
     return data;
   },
 
-  async postHighScore(score, level) {
+  // `campaign` names a client-side campaign (2, 3); Campaign I sends the body it always did,
+  // so its record is addressed exactly as before.
+  async postHighScore(score, level, campaign) {
     const res = await this._fetch('/high-score', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ score, level })
+      body: JSON.stringify(campaign > 1 ? { score, level, campaign } : { score, level })
     });
     return res.json();
   },
@@ -371,14 +373,16 @@ export const api = {
     return res.json();
   },
 
-  async getLeaderboard(firstGradeYear) {
-    const path = firstGradeYear ? '/leaderboard?first_grade_year=' + firstGradeYear : '/leaderboard';
-    const res = await this._fetch(path);
+  async getLeaderboard(firstGradeYear, campaign) {
+    const query = [];
+    if (firstGradeYear) query.push('first_grade_year=' + firstGradeYear);
+    if (campaign > 1) query.push('campaign=' + campaign);
+    const res = await this._fetch(query.length ? '/leaderboard?' + query.join('&') : '/leaderboard');
     return res.json();
   },
 
-  async getScoreHistory() {
-    const res = await this._fetch('/profile/score-history');
+  async getScoreHistory(campaign) {
+    const res = await this._fetch(campaign > 1 ? '/profile/score-history?campaign=' + campaign : '/profile/score-history');
     return res.json();
   },
 

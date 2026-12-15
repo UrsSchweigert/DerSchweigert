@@ -337,6 +337,7 @@ test('switching campaign clears the pick and re-renders the Levels page', () => 
     campaignSelection: () => ({ set() {} }),
     renderLocalCampaign: () => calls.push('app'), renderLevelJumpOptions: () => calls.push('web'),
     updateTitleStartingLevel: () => calls.push('title'),
+    renderPersonalDevelopment: () => calls.push('progress'),
   };
   vm.createContext(Object.assign(context, campaignGlobals));
   vm.runInContext(choose, context);
@@ -346,7 +347,7 @@ test('switching campaign clears the pick and re-renders the Levels page', () => 
   context.refreshLevelGrid();
   context.platform.isApp = false;
   context.refreshLevelGrid();
-  assert.deepEqual(calls, ['app', 'web']);
+  assert.deepEqual(calls, ['app', 'progress', 'web'], 'the app also redraws the progress page for the campaign');
   grid.value = '5';
   context.chooseCampaign(2);
   assert.equal(grid.value, '5', 're-choosing the same campaign keeps the pick');

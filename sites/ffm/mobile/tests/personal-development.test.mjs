@@ -129,6 +129,7 @@ test('the panel renders per-level best, the chart and the completed overview', a
     personalScoreHistoryChart: {},
     personalCompletedOverview: { textContent: '' },
     TOTAL_LEVELS: 60,
+    selectedCampaign: 1,
     highScoreTrend,
     t: (key, vars) => {
       if (key === 'personalDevelopment.perLevelBest') return `Level ${vars.level}: ${vars.score} points`;
