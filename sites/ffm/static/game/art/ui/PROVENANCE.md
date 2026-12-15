@@ -1,7 +1,8 @@
 # Campaign pennants: provenance
 
 Three pennants (crimson I "Arithmetic", violet II "Genius", teal III "Angles") for the campaign switch and the
-title-screen picture. They replace the young and ancient dragon pairs of the first switch (retired, files removed).
+title-screen picture. They replace the young and ancient dragon pairs of the first switch. The dragon files stay because the promo page's
+Campaign I and II sections still show them; the apps no longer bundle them.
 They are the promo page's flags (`static/promo/art/ui/flag-*.webp`, generated with `fal-ai/nano-banana-pro`, see
 `static/promo/art/PROVENANCE.md`) resized to 120 px wide with Lanczos, lossless WebP. The numerals are live text.
 
