@@ -372,6 +372,7 @@ const clearSource = main.match(/function triggerLevelClear\(\) \{[\s\S]*?\n\}/)?
 function levelClearContext({ level, campaign = 1, shapes = false, finish = async () => 'ended' }) {
   const element = () => ({ style: { setProperty() {} }, disabled: false, textContent: '' });
   const events = [];
+  const banked = [];
   const context = {
     state: { level, score: 900, difficulty: 'easy', campaign, isShapesMode: shapes },
     setAnswerInputVisible() {},
@@ -383,6 +384,7 @@ function levelClearContext({ level, campaign = 1, shapes = false, finish = async
     createCompletionId: () => 'completion-1',
     createLevelCompletion: () => async () => { if (!events.includes('saved')) events.push('saved'); return null; },
     campaign2Progress: () => ({ markCleared() {} }), campaignProgress: () => ({ markCleared() {} }),
+    banked, bankCampaignScore(st, opts) { banked.push({ score: st.score, server: opts?.server ?? true }); return Promise.resolve(); },
     TOTAL_LEVELS: 60, TOTAL_LEVELS_2: 40,
     platform: { isApp: true, isLoggedIn: false },
     t: (key) => key,
@@ -424,6 +426,7 @@ test('no finish for Campaign II, shapes mode, or any level before the last', asy
   await campaign2.context.triggerLevelClear();
   await campaign2.context.btnNextLevel.onclick();
   assert.deepEqual(campaign2.events, ['gameOver:true'], 'Campaign II ends without the story');
+  assert.deepEqual(campaign2.context.banked, [{ score: 900, server: false }], 'its score is kept on the device the moment the level is cleared');
 
   const shapes = levelClearContext({ level: 60, shapes: true });
   await shapes.context.triggerLevelClear();

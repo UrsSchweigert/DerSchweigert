@@ -184,6 +184,8 @@
       </section>
       <section data-title-page="leaderboard" class="title-page" hidden>
       <section id="leaderboard-section" class="splash-leaderboard" aria-live="polite">
+        <!-- Which campaign the scores below belong to (main.js renderCampaignList fills every .campaign-list). -->
+        <div class="campaign-list campaign-list--page" role="radiogroup" data-i18n-aria-label="campaign.list.label" aria-label="Campaigns" hidden></div>
         <div class="leaderboard-header">
           <h2 class="leaderboard-title" data-i18n="leaderboard.title">Leaderboard</h2>
           <select id="leaderboard-year-filter" class="leaderboard-filter">
@@ -222,6 +224,8 @@
       <section data-title-page="progress" class="title-page" hidden>
       <section id="personal-development" class="splash-leaderboard" aria-live="polite" style="display:none">
         <h2 class="leaderboard-title" data-i18n="personalDevelopment.title">My progress</h2>
+        <div class="campaign-list campaign-list--page" role="radiogroup" data-i18n-aria-label="campaign.list.label" aria-label="Campaigns" hidden></div>
+        <p id="campaign-practice-note" class="leaderboard-note" data-i18n="campaign.page.practiceNote" hidden>Practice sessions always use Campaign I.</p>
         <p class="player-identity" hidden><span data-i18n="profiles.progressForLabel">Progress for</span> <strong id="progress-player-name"></strong></p>
         <p id="personal-development-error" class="screen-status error-msg" role="status"></p>
         <ol id="personal-best-list" class="leaderboard-list"></ol>
@@ -273,6 +277,7 @@
       </nav>
       </section>
       <section data-title-page="history" class="title-page" hidden>
+        <div class="campaign-list campaign-list--page" role="radiogroup" data-i18n-aria-label="campaign.list.label" aria-label="Campaigns" hidden></div>
         <div id="personal-score-history-chart" class="score-history-chart" style="display:none"></div>
         <p id="personal-completed-overview" class="leaderboard-personal-best"></p>
         <button type="button" class="diff-btn practice-back" id="score-history-back" data-title-target="progress" data-i18n="scoreHistory.back">Back to practice</button>

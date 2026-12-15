@@ -232,10 +232,41 @@ test('the first free Campaign II levels open without the subscription or purchas
 test('the switch lists every released campaign as a radio row, the played one checked', () => {
   assert.match(html, /<div class="campaign-list" id="campaign-list" role="radiogroup"/);
   const render = main.slice(main.indexOf('function renderCampaignList()'), main.indexOf('async function renderCampaignSwitch()'));
-  assert.match(render, /enabledCampaignIds\(\)\.map\(id =>/);
+  assert.match(render, /enabledCampaignIds\(\)/);
+  assert.match(render, /ids\.map\(id =>/);
   assert.match(render, /setAttribute\('aria-checked', String\(id === selectedCampaign\)\)/);
   assert.match(render, /chooseCampaign\(id\);\s*renderCampaignSwitch\(\);/);
-  assert.match(main, /renderCampaignList\(\);\s*set\('genius-eyebrow'/, 'the list is redrawn with the switch');
+  const switchBody = main.slice(main.indexOf('async function renderCampaignSwitch()'), main.indexOf('function renderTitleDifficulties()'));
+  assert.equal(switchBody.match(/renderCampaignList\(\);/g).length, 2, 'the lists are redrawn with the switch, shown or hidden');
+});
+
+test('the leaderboard, history and progress pages carry the same campaign list', () => {
+  for (const page of ['leaderboard-section', 'data-title-page="history"', 'id="personal-development"']) {
+    const at = html.indexOf(page);
+    assert.ok(at > 0, page);
+    assert.match(html.slice(at, at + 1200), /class="campaign-list campaign-list--page" role="radiogroup"/, `${page} has the list`);
+  }
+  const render = main.slice(main.indexOf('function renderCampaignList()'), main.indexOf('async function renderCampaignSwitch()'));
+  assert.match(render, /querySelectorAll\('\.campaign-list'\)/, 'every list is filled, not only the Play page one');
+  assert.match(render, /list\.hidden = !offered \|\| ids\.length < 2/, 'a single campaign or a hidden switch shows no choice');
+  assert.match(render, /if \(onPage\) refreshProfileAndLeaderboard\(\)/, 'a pick on a page loads that campaign\'s scores');
+});
+
+test('the pages ask for the selected campaign and Campaign I requests keep their old shape', () => {
+  assert.match(main, /const campaignScoreArgs = \(\) => \(selectedCampaign > 1 \? \[selectedCampaign\] : \[\]\);/);
+  assert.match(main, /platform\.getLeaderboard\(\.\.\.\(campaign > 1 \? \[undefined, campaign\] : \[\]\)\)/);
+  assert.match(main, /platform\.getScoreHistory\(\.\.\.campaignScoreArgs\(\)\)/);
+  assert.match(main, /high_score: profile\.high_scores\?\.\[selectedCampaign\] \?\? null/);
+});
+
+test('a client-side score is kept on the device and posted for the campaign, at every place a run ends', () => {
+  const bank = main.slice(main.indexOf('async function bankCampaignScore'), main.indexOf('// Campaign 2 is part of the web subscription'));
+  assert.match(bank, /campaignBest\(st\.campaign\)\.record\(st\.score, st\.level\)/, 'the device best comes first');
+  assert.match(bank, /platform\.postHighScore\(st\.score, st\.level, st\.campaign\)/);
+  assert.match(bank, /catch \{/, 'a refused or failed post never breaks the run');
+  assert.ok(bank.indexOf('.record(') < bank.indexOf('postHighScore'));
+  const uses = main.match(/bankCampaignScore\(/g).length;
+  assert.ok(uses >= 5, `pause, level clear, save and return, and game over all bank the score (${uses})`);
 });
 
 test('no caption under the switch, and the Genius purchase note appears only under Genius', () => {

@@ -97,6 +97,7 @@ import { createCampaign2Progress } from './campaign2/progress.js';
 import { campaignEntry, campaignIdOf, enabledCampaignIds, isClientSide, totalLevelsOf, usesExactAnswers, abilityLevelOf } from './campaigns/index.js';
 import { createCampaignSelection, campaignDragon, campaignDragonSrc } from './campaign2/selection.js';
 import { campaignSwitchVisible } from './campaign2/access.js';
+import { createCampaignBest } from './campaigns/best-score.js';
 import { expressionHtml } from './campaign2/math-render.js';
 import { runestoneDataUri } from './runestone.js';
 import { createLevelNumerals } from './level-numerals.js';
@@ -618,6 +619,19 @@ function campaign2Progress() {
 // The device-local progress of a client-side campaign (the Levels page, the title line, run start, level clear).
 function campaignProgress(campaign = selectedCampaign) {
   return campaign === 2 ? campaign2Progress() : campaignEntry(campaign).progress({ playerId: campaign2PlayerId() });
+}
+// The best score per client-side campaign. It is kept on this device first (a score is never lost to
+// a network failure or a locked level), and a logged-in web player's also goes to the account, which
+// keeps one record per campaign. Neither ever lowers a stored best. Campaign I is not handled here.
+function campaignBest(campaign = selectedCampaign) {
+  return createCampaignBest({ playerId: campaign2PlayerId(), campaign });
+}
+async function bankCampaignScore(st, { server = true } = {}) {
+  if (practiceRun || st.isShapesMode || !isClientSide(st)) return;
+  campaignBest(st.campaign).record(st.score, st.level);
+  if (!server || platform.isApp || !platform.isLoggedIn) return;
+  // A locked level answers 402/403 without throwing; the device record above already has the score.
+  try { await platform.postHighScore(st.score, st.level, st.campaign); } catch { /* offline: kept locally */ }
 }
 // Campaign 2 is part of the web subscription; the apps sell it as one more in-app product.
 // Each client-side campaign decides for itself (registry `access`); this only gathers what the platform knows.
@@ -1682,8 +1696,23 @@ function entriesForSelectedFilter(data) {
   return group ? group.entries : [];
 }
 
+// A client-side campaign has no per-level scores or history on the device, only its best score
+// and how many levels are cleared; Campaign I's list and chart below are untouched.
+function renderCampaignDevelopment() {
+  const best = campaignBest(selectedCampaign).get();
+  personalBestList.innerHTML = `<li>${best
+    ? t('personalDevelopment.campaignBest', { score: best.score, level: best.level ?? '–' })
+    : t('personalDevelopment.noProgress')}</li>`;
+  renderScoreHistory(null, personalScoreHistoryChart);
+  personalCompletedOverview.textContent = t('personalDevelopment.completed', {
+    completed: campaignProgress(selectedCampaign).progress().cleared.length,
+    total: totalLevelsOf(selectedCampaign),
+  });
+}
+
 function renderPersonalDevelopment(state) {
   if (!personalDevelopment) return;
+  if (selectedCampaign !== 1) { renderCampaignDevelopment(); return; }
   const best = state?.best || [];
   const completed = state?.completed || [];
 
@@ -2421,10 +2450,19 @@ function renderWebHistoryPage() {
     return;
   }
   renderScoreHistory(webScoreHistory, personalScoreHistoryChart);
-  renderPersonalBest(currentProfile, personalCompletedOverview);
+  renderPersonalBest(profileForCampaign(currentProfile), personalCompletedOverview);
+}
+
+// The campaign argument of the score routes: nothing for Campaign I, so its requests stay as they were.
+const campaignScoreArgs = () => (selectedCampaign > 1 ? [selectedCampaign] : []);
+// The profile as the pages should show it: its high score is the selected campaign's.
+function profileForCampaign(profile) {
+  if (!profile || selectedCampaign === 1) return profile;
+  return { ...profile, high_score: profile.high_scores?.[selectedCampaign] ?? null };
 }
 
 async function refreshProfileAndLeaderboard() {
+  const campaign = selectedCampaign;   // a quick switch must not paint the earlier campaign's answer late
   if (await platform.getAccountAvailability() === 'none') {
     leaderboardSection.style.display = 'none';
     personalDevelopment.style.display = '';
@@ -2435,7 +2473,8 @@ async function refreshProfileAndLeaderboard() {
   personalDevelopment.style.display = 'none';
 
   try {
-    currentLeaderboard = await platform.getLeaderboard();
+    currentLeaderboard = await platform.getLeaderboard(...(campaign > 1 ? [undefined, campaign] : []));
+    if (campaign !== selectedCampaign) return;
     syncLeaderboardFilterOptions(currentLeaderboard.grouped_entries || []);
     renderLeaderboard(entriesForSelectedFilter(currentLeaderboard));
   } catch {
@@ -2458,7 +2497,8 @@ async function refreshProfileAndLeaderboard() {
 
   try {
     currentProfile = await platform.getProfile();
-    renderPersonalBest(currentProfile, leaderboardPersonalBest);
+    if (campaign !== selectedCampaign) return;
+    renderPersonalBest(profileForCampaign(currentProfile), leaderboardPersonalBest);
     renderLevelJumpOptions(currentProfile);
     const year = currentProfile?.user?.first_grade_year;
     if (year === null || year === undefined) {
@@ -2476,7 +2516,9 @@ async function refreshProfileAndLeaderboard() {
   }
 
   try {
-    webScoreHistory = await platform.getScoreHistory();
+    const history = await platform.getScoreHistory(...campaignScoreArgs());
+    if (campaign !== selectedCampaign) return;
+    webScoreHistory = history;
     renderScoreHistory(webScoreHistory, scoreHistoryChart);
   } catch {
     webScoreHistory = null;
@@ -2568,8 +2610,10 @@ function chooseCampaign(campaign) {
 // Re-render the Levels page for the campaign now selected (60 levels or 40).
 function refreshLevelGrid() {
   if (platform.isApp) {
-    if (currentPersonalDevelopment) renderLocalCampaign(currentPersonalDevelopment.completed);
-    else updateTitleStartingLevel();
+    if (currentPersonalDevelopment) {
+      renderLocalCampaign(currentPersonalDevelopment.completed);
+      renderPersonalDevelopment(currentPersonalDevelopment);   // the progress page follows the campaign too
+    } else updateTitleStartingLevel();
   } else {
     renderLevelJumpOptions(currentProfile);
   }
@@ -2603,9 +2647,19 @@ function refreshLevelGrid() {
 // One row per released campaign, the played one marked with a filled dot. A row picks that campaign
 // directly (the dragon button above still goes round them in turn).
 function renderCampaignList() {
-  const list = document.getElementById('campaign-list');
-  if (!list) return;
-  list.replaceChildren(...enabledCampaignIds().map(id => {
+  const ids = enabledCampaignIds();
+  const offered = campaignSwitchVisible({ platform: platform.isApp ? 'app' : 'web', loggedIn: Boolean(platform.isLoggedIn) });
+  for (const list of document.querySelectorAll('.campaign-list')) {
+    const onPage = list.classList.contains('campaign-list--page');
+    // The pages show the choice only where the Play page does, and not for a single campaign.
+    if (onPage) list.hidden = !offered || ids.length < 2;
+    fillCampaignList(list, ids, onPage);
+  }
+  const note = document.getElementById('campaign-practice-note');
+  if (note) note.hidden = !offered || ids.length < 2 || selectedCampaign === 1;
+}
+function fillCampaignList(list, ids, onPage) {
+  list.replaceChildren(...ids.map(id => {
     const row = document.createElement('button');
     row.type = 'button';
     row.className = 'campaign-list-row';
@@ -2623,6 +2677,8 @@ function renderCampaignList() {
       if (levelStarting || pendingSkillIntro) return;
       chooseCampaign(id);
       renderCampaignSwitch();
+      // A page's scores belong to the campaign chosen above them: load that campaign's.
+      if (onPage) refreshProfileAndLeaderboard().catch(() => {});
     });
     return row;
   }));
@@ -2640,14 +2696,15 @@ async function renderCampaignSwitch() {
   if (!visible) {
     wrap.hidden = true;
     if (selectedCampaign !== 1) chooseCampaign(1);   // a stale selection never hides the way back
+    renderCampaignList();
   } else {
+    renderCampaignList();
     wrap.hidden = false;
     const inTwo = selectedCampaign !== 1;   // playing a client-side campaign
     const set = (id, key) => {
       const el = document.getElementById(id);
       if (el) { el.dataset.i18n = key; el.textContent = t(key); }
     };
-    renderCampaignList();
     set('genius-eyebrow', `campaign.switch.eyebrow${selectedCampaign}`);
     set('genius-title', `campaign.switch.title${selectedCampaign}`);
     // The list below names every campaign and marks the played one, so the line under the button says nothing
@@ -4287,7 +4344,7 @@ btnPauseSave.addEventListener('click', async () => {
   try {
     if (completedLevelSave) await completedLevelSave();
     if (isClientSide(state)) {
-      // Client-side campaigns keep no server or profile score yet, so there is nothing to bank.
+      await bankCampaignScore(state);   // Campaign II and III: device best, and the account's on the web
     } else if (platform.isApp) {
       // Bank the reached score only: recordPartialAttempt keeps the level
       // unfinished and leaves completed/continuation untouched.
@@ -5354,7 +5411,10 @@ function triggerLevelClear() {
   const completedIndex = completedLevelNum - 1;   // 0-based LevelConfig index
   const campaign2 = isClientSide(state);   // no server or profile record; progress is device-local
   // Campaign 2 progress stays on this device; it has no server or profile record yet.
-  if (campaign2) campaignProgress(state.campaign).markCleared(completedLevelNum);
+  if (campaign2) {
+    campaignProgress(state.campaign).markCleared(completedLevelNum);
+    bankCampaignScore(state, { server: false });   // the device best is kept at once; the account's follows on save
+  }
   if (!practiceRun && !campaign2 && !completedLevelSave && (platform.isApp || platform.isLoggedIn)) {
     completedLevelSave = createLevelCompletion(platform, {
       level: completedLevelNum, score: state.score - levelStartScore,
@@ -5425,6 +5485,7 @@ function triggerLevelClear() {
   btnSaveScoreReturnTitle.onclick = () => finishCompletion(async () => {
     if (typeof speedrunTimer !== 'undefined') speedrunTimer.abandon();
     if (!practiceRun && !campaign2 && !platform.isApp && platform.isLoggedIn) await platform.postHighScore(state.score, state.level);
+    if (campaign2) await bankCampaignScore(state);
     await refreshProfileAndLeaderboard();
     levelClearOverlay.style.display = 'none';
     if (typeof levelClearPreview !== 'undefined' && levelClearPreview) levelClearPreview.style.display = 'none';
@@ -5488,6 +5549,8 @@ function triggerGameOver(won = false) {
     platform.postHighScore(state.score, state.level).then(() => {
       refreshProfileAndLeaderboard();
     }).catch(() => {});
+  } else if (isClientSide(state)) {
+    bankCampaignScore(state).then(() => refreshProfileAndLeaderboard()).catch(() => {});
   }
   gameOverScore.textContent = practiceRun?.endless ? t('overlay.shapesTryAgain')
     : practiceRun?.kind === 'basics'
