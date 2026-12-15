@@ -4378,7 +4378,7 @@ function resumeGame() {
   pauseOverlay.style.display = 'none';
   audio.resumeBGM();
   if (activeFiend && !inputDisabled) {
-    input.enable(getCurrentInputMode());
+    input.enable(activeFiend.problem?.inputMode ?? getCurrentInputMode());
   }
   syncKeepAwake();
   kickGameLoop();
@@ -4400,7 +4400,7 @@ function resumeFromHelp() {
   paused = false;
   audio.resumeBGM();
   if (activeFiend && !inputDisabled) {
-    input.enable(getCurrentInputMode());
+    input.enable(activeFiend.problem?.inputMode ?? getCurrentInputMode());
   }
   syncKeepAwake();
   kickGameLoop();
@@ -5020,7 +5020,8 @@ function activatePendingProblem() {
   const { fiend, preserveTimer } = pendingProblemActivation;
   pendingProblemActivation = null;
   lastCastAbility = null;
-  const mode = getCurrentInputMode();
+  // A problem may name its own way of answering (Angles mixes drawing and tapping on one level).
+  const mode = fiend.problem?.inputMode ?? getCurrentInputMode();
   // A requeued fiend comes back with a freshly computed base speed; if it was
   // slowed before it retreated, the active spike re-applies the slow on top.
   // `spikeSlowOnReturn` is what onFiendRetreated() left behind, because the
@@ -5798,6 +5799,10 @@ function gameLoop(ts) {
     if (f.problem && f.x < FIEND_ENTRY_TRIGGER_X && !f.isDead && f.state !== 'death') {
       if (f.problem.displayMode === 'shapes' && f.state !== 'reveal') {
         renderer.drawShapeBubble(f.x, f.y - 20 * LOGICAL_PX, f.problem.shapeType, f.problem.count, f === activeFiend);
+      } else if (f.problem.displayMode === 'triangle' && f.state !== 'reveal') {
+        renderer.drawTriangleBubble(f.x, f.y - 20 * LOGICAL_PX, {
+          text: f.problem.question, shape: f.problem.shape, highlight: f.problem.highlight,
+        }, f === activeFiend);
       } else if (f.problem.displayMode === 'angle' && f.state !== 'reveal') {
         // Angles: a cut shows only its base arm (the child draws the other); the rest show both.
         renderer.drawAngleBubble(f.x, f.y - 20 * LOGICAL_PX, {

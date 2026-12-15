@@ -11,11 +11,15 @@
 // Option sizes keep a gap of more than twice the level's tolerance from the answer, so a
 // correct swipe can never also match a wrong option.
 import { lcg } from '../levels.js';
+import { SIDES as SIDE_NAMES } from './triangle-draw.js';
 
 export const TOTAL_LEVELS_3 = 30;
-export const IMPLEMENTED_LEVELS_3 = 18;
+export const IMPLEMENTED_LEVELS_3 = 20;
 
 /** Question kinds the drawing pad can answer: a cut to a size, a partner angle, a clockwise cut. */
+/** Kinds answered by tapping a word: naming a side of a right triangle. */
+export const TAP_KINDS_3 = Object.freeze(['side']);
+
 export const PAD_KINDS_3 = Object.freeze(['construct', 'complement', 'supplement', 'clockwise', 'triangle', 'isosceles', 'exterior']);
 export const OPTION_COUNT_3 = 4;
 export const BOSS_ROUND_LEVELS_3 = Object.freeze([10, 20, 30]);
@@ -54,6 +58,8 @@ const MIX = {
   15: { construct: 3, complement: 2, supplement: 2, clockwise: 2 },
   // Act 4: angles of a triangle. The child draws the angle that is asked for.
   16: { triangle: 1 }, 17: { isosceles: 1 }, 18: { exterior: 1 },
+  // 19 names the sides of a right triangle (tap a word); 20 is the act boss.
+  19: { side: 1 }, 20: { triangle: 1, isosceles: 1, exterior: 1, side: 2 },
 };
 
 export const ANGLE_CLASSES = Object.freeze(['acute', 'right', 'obtuse', 'straight', 'reflex']);
@@ -82,6 +88,8 @@ export const isBossRoundLevel3 = level => BOSS_ROUND_LEVELS_3.includes(level);
 export function bossRoundKinds3(level) {
   if (!isBossRoundLevel3(level)) throw new RangeError(`Level ${level} has no boss round`);
   if (level === 10) return [{}, { kinds: ['measure'] }, { kinds: ['construct'] }];
+  // Level 20: an angle sum, then a side to name, then the hardest angle (the exterior one).
+  if (level === 20) return [{ kinds: ['triangle', 'isosceles'] }, { kinds: ['side'] }, { kinds: ['exterior'] }];
   throw new RangeError(`Level ${level} is not implemented yet`);
 }
 
@@ -229,6 +237,23 @@ function drawTriangle(kind, level, rng, avoid) {
   };
 }
 
+/**
+ * Name the highlighted side of a right triangle, relative to the marked angle. The triangle is
+ * turned and mirrored so no side is always "the bottom". Answers are words, tapped.
+ */
+const TRIANGLE_LEGS = Object.freeze([[3, 2], [4, 3], [2, 3], [3, 4], [5, 2]]);
+function drawSide(level, rng) {
+  const highlight = SIDE_NAMES[rng.nextInt(0, SIDE_NAMES.length - 1)];
+  const shape = {
+    rot: 15 * rng.nextInt(0, 23), mirror: rng.nextInt(0, 1) === 1,
+    legs: TRIANGLE_LEGS[rng.nextInt(0, TRIANGLE_LEGS.length - 1)],
+  };
+  return {
+    kind: 'side', inputMode: 'multiple-choice', displayMode: 'triangle', shape, highlight, base: 0,
+    answer: highlight, distractors: SIDE_NAMES.filter(s => s !== highlight),
+  };
+}
+
 function drawSized(kind, level, rng, avoid) {
   const act1 = level <= 5;
   const pool = kind === 'construct' ? cutPool3(level) : act1 ? BENCHMARKS : TENS;
@@ -254,6 +279,7 @@ export function generateProblem3(level, seed, options = {}) {
   const rng = lcg(seed);
   const kind = pickKind(MIX[level], options.kinds, rng);
   const body = kind === 'name' ? drawName(level, rng, options.avoidTarget)
+    : kind === 'side' ? drawSide(level, rng)
     : kind === 'complement' || kind === 'supplement' || kind === 'clockwise' ? drawPartner(kind, level, rng, options.avoidTarget)
       : kind === 'triangle' || kind === 'isosceles' || kind === 'exterior' ? drawTriangle(kind, level, rng, options.avoidTarget)
       : drawSized(kind, level, rng, options.avoidTarget);

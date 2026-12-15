@@ -11,7 +11,7 @@ import { FREE_LEVELS_2 } from '../levels.js';
 import { campaign2Access } from '../campaign2/access.js';
 import { createCampaign2Progress } from '../campaign2/progress.js';
 import { generateGameProblem3 } from '../campaign3/problem.js';
-import { bossRoundKinds3, isBossRoundLevel3, PAD_KINDS_3, TOTAL_LEVELS_3 } from '../campaign3/levels.js';
+import { bossRoundKinds3, isBossRoundLevel3, PAD_KINDS_3, TAP_KINDS_3, TOTAL_LEVELS_3 } from '../campaign3/levels.js';
 import { getCampaign3LevelConfig, ABILITY_LEVEL_3 } from '../campaign3/config.js';
 import { campaign3Access, FREE_LEVELS_3 } from '../campaign3/access.js';
 import { angleOptionsHtml } from '../campaign3/angle-draw.js';
@@ -25,8 +25,12 @@ let lastTarget3 = null;
 let lastLevel3 = null;
 function nextProblem3(cfg, seed, kind) {
   if (cfg.level !== lastLevel3) { lastLevel3 = cfg.level; lastTarget3 = null; }
-  const problem = generateGameProblem3(cfg.level, seed, { ...kind, kinds: PAD_KINDS_3, avoidTarget: lastTarget3 });
-  lastTarget3 = problem.target;
+  // Every question is drawn or tapped (name and measure have no drawn answer yet). A boss fiend's own kinds
+  // narrow that; kinds the campaign does not ask are dropped, and nothing left means anything it asks.
+  const asked = (kind?.kinds ?? []).filter(k => PAD_KINDS_3.includes(k) || TAP_KINDS_3.includes(k));
+  const kinds = asked.length ? asked : [...PAD_KINDS_3, ...TAP_KINDS_3];
+  const problem = generateGameProblem3(cfg.level, seed, { ...kind, kinds, avoidTarget: lastTarget3 });
+  if (typeof problem.target === 'number') lastTarget3 = problem.target;
   return problem;
 }
 

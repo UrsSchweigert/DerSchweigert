@@ -52,6 +52,7 @@ test('options HTML is parallel to the options, for every kind, over many seeds',
       assert.equal(new Set(html).size, html.length, 'every button looks different');
       html.forEach((h, i) => {
         if (p.kind === 'name') assert.equal(h, `T(angle.class.${p.options[i]})`);
+        else if (p.kind === 'side') assert.equal(h, `T(trig.side.${p.options[i]})`);
         else if (p.kind === 'measure') assert.equal(h, `${p.options[i]}°`);
         else assert.match(h, new RegExp(`aria-label="${p.options[i]}°"`));
       });

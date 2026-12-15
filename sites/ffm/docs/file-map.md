@@ -48,7 +48,9 @@ penalty. Arrow keys and Enter are the keyboard fallback. `campaign3/orientation.
 portrait where the browser allows it and otherwise sets `html.draw-mode`, which makes a sideways
 phone show `#rotate-hint`. Every Angles question is drawn for now (`campaigns/index.js` passes
 `PAD_KINDS_3`: cuts, complement and supplement partners with a dashed "wall" arm, clockwise cuts); the tap-to-name and tap-to-measure kinds return when they get a drawn
-answer. Not built yet: the slash effect, the big-monster dial, skill intros.
+answer. `campaign3/triangle-draw.js` draws the right triangle for the "name the gold side" questions
+(`displayMode: 'triangle'`, answered by tapping a word; a problem's own `inputMode` overrides the
+level's, so one level can mix drawing and tapping). Not built yet: the slash effect, the big-monster dial, skill intros.
 
 ### Change a practice mode or add one
 
