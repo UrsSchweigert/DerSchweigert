@@ -4,13 +4,13 @@ import { readFileSync } from 'node:fs';
 import './index.js';
 import { registerCampaign, campaignEntry, campaignIdOf, enabledCampaignIds, isClientSide,
   totalLevelsOf, usesExactAnswers, abilityLevelOf } from './registry.js';
-import { anglesEnabled, trigEnabled, ANGLES_ENABLED, TRIG_ENABLED, ANGLES_IN_APP } from './flags.js';
+import { anglesEnabled, trigEnabled, ANGLES_ENABLED, TRIG_ENABLED } from './flags.js';
 import { createCampaignSelection } from '../campaign2/selection.js';
 import { TOTAL_LEVELS } from '../levels.js';
 import { TOTAL_LEVELS_2 } from '../campaign2/campaign2-levels.js';
 
 test('Campaign I and II are described as before the registry existed', () => {
-  assert.deepEqual(enabledCampaignIds(), [1, 2]);
+  assert.deepEqual(enabledCampaignIds(), [1, 2, 3]);
   assert.equal(totalLevelsOf(1), TOTAL_LEVELS);
   assert.equal(totalLevelsOf({ campaign: 2 }), TOTAL_LEVELS_2);
   assert.equal(isClientSide(1), false);
@@ -40,28 +40,24 @@ test('a flagged campaign is only offered when its flag is open', () => {
   assert.ok(enabledCampaignIds({ force: true }).includes(90));
 });
 
-test('Angles and Trigonometry stay off for players and open with their query', () => {
-  assert.equal(ANGLES_ENABLED, false, 'release flag must stay false until the campaign ships');
+test('Angles is released everywhere; Trigonometry stays off and opens with its query', () => {
+  assert.equal(ANGLES_ENABLED, true, 'Angles shipped on the web and in the apps');
   assert.equal(TRIG_ENABLED, false, 'release flag must stay false until the campaign ships');
-  assert.equal(anglesEnabled({ search: '' }), false);
-  assert.equal(anglesEnabled({ search: '?angles=1' }), true);
-  assert.equal(anglesEnabled({ search: '?angles=0' }), false);
-  assert.equal(anglesEnabled({ search: '?trig=1' }), false);
+  assert.equal(anglesEnabled({ search: '' }), true);
+  assert.equal(anglesEnabled({ search: '?angles=0' }), true, 'no query switches a shipped campaign off');
+  assert.equal(trigEnabled({ search: '' }), false);
   assert.equal(trigEnabled({ search: '?trig=1' }), true);
   assert.equal(trigEnabled({ search: '?angles=1' }), false);
   assert.equal(trigEnabled({ force: true }), true);
-});
-
-test('the apps offer Angles for testing; the web does not', () => {
-  const before = globalThis.document;
-  try {
-    globalThis.document = { documentElement: { dataset: { platform: 'app' } } };
-    assert.equal(anglesEnabled({ search: '' }), ANGLES_IN_APP);
-    assert.equal(trigEnabled({ search: '' }), false, 'Trigonometry is not part of this');
-    globalThis.document = { documentElement: { dataset: { platform: 'web' } } };
-    assert.equal(anglesEnabled({ search: '' }), false);
-  } finally {
-    if (before === undefined) delete globalThis.document; else globalThis.document = before;
+  for (const platform of ['web', 'app']) {
+    const before = globalThis.document;
+    try {
+      globalThis.document = { documentElement: { dataset: { platform } } };
+      assert.equal(anglesEnabled({ search: '' }), true, `${platform} offers Angles`);
+      assert.equal(trigEnabled({ search: '' }), false, `${platform} does not offer Trigonometry`);
+    } finally {
+      if (before === undefined) delete globalThis.document; else globalThis.document = before;
+    }
   }
 });
 
@@ -85,10 +81,10 @@ test('main.js no longer branches on the campaign number for rules the registry o
   assert.doesNotMatch(main, /state\.campaign === 2 \? TOTAL_LEVELS_2/);
 });
 
-test('Campaign III is registered but offered only through its flag', async () => {
-  assert.deepEqual(enabledCampaignIds(), [1, 2]);
+test('Campaign III is released; Trigonometry is not', async () => {
+  assert.deepEqual(enabledCampaignIds(), [1, 2, 3]);
   assert.deepEqual(enabledCampaignIds({ search: '?angles=1' }), [1, 2, 3]);
-  assert.deepEqual(enabledCampaignIds({ search: '?trig=1' }), [1, 2], 'the Trig flag does not open Angles');
+  assert.deepEqual(enabledCampaignIds({ search: '?trig=1' }), [1, 2, 3], 'Trigonometry is not registered yet, so its flag opens nothing');
   const entry = campaignEntry(3);
   assert.equal(entry.id, 3);
   assert.equal(entry.clientSide, true);
