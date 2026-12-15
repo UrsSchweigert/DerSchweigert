@@ -1238,3 +1238,110 @@ def test_profile_hero_and_year_patch_independently(client):
 def test_profile_hero_unauthenticated(client):
     r = client.patch('/api/profile', json={"hero": "monk"})
     assert r.status_code == 401
+
+
+# --- High scores per campaign -------------------------------------------------------------------------------------
+# Campaign I keeps the original HIGHSCORE / HIST# items (nothing is migrated or rewritten, so every score recorded
+# before campaigns existed is still read as it was); Genius (2) and Angles (3) have items of their own.
+
+def _scores_table():
+    return boto3.resource('dynamodb', region_name='eu-central-1').Table('ffm-scores-test')
+
+
+def test_campaign_scores_are_separate_and_each_keeps_its_maximum(client):
+    headers = register_and_login(client, "campscores", "campscores@example.com", "password123")
+    for campaign, scores in ((1, [500, 200]), (2, [40, 90, 60]), (3, [7])):
+        for score in scores:
+            r = client.post('/api/high-score', json={"score": score, "campaign": campaign}, headers=headers)
+            assert r.status_code == 200
+            assert r.get_json()['campaign'] == campaign
+    bests = client.get('/api/profile', headers=headers).get_json()['high_scores']
+    assert [bests[c]['score'] for c in ('1', '2', '3')] == [500, 90, 7]
+    # The old field is still campaign I's.
+    assert client.get('/api/profile', headers=headers).get_json()['high_score']['score'] == 500
+
+
+def test_a_score_recorded_before_campaigns_existed_is_kept_and_read_as_campaign_one(client):
+    headers = register_and_login(client, "oldscore", "oldscore@example.com", "password123")
+    old = {'pk': 'USER#oldscore', 'sk': 'HIGHSCORE', 'username': 'oldscore', 'high_score': 4321, 'achieved_at': '2024-01-02T03:04:05+00:00'}
+    _scores_table().put_item(Item=old)
+    # A request that names no campaign is campaign I, as every client before this change sends it.
+    lower = client.post('/api/high-score', json={"score": 100}, headers=headers).get_json()
+    assert lower['saved'] is False and lower['high_score'] == 4321
+    client.post('/api/high-score', json={"score": 55, "campaign": 3}, headers=headers)
+    stored = _scores_table().get_item(Key={'pk': 'USER#oldscore', 'sk': 'HIGHSCORE'})['Item']
+    assert int(stored['high_score']) == 4321 and stored['achieved_at'] == old['achieved_at']
+    data = client.get('/api/profile', headers=headers).get_json()
+    assert data['high_score']['score'] == 4321
+    assert data['high_scores']['2'] is None and data['high_scores']['3']['score'] == 55
+
+
+def test_unknown_campaigns_are_refused(client):
+    headers = register_and_login(client, "badcamp", "badcamp@example.com", "password123")
+    for bad in (0, 4, -1, "x", True, 2.5, None):
+        r = client.post('/api/high-score', json={"score": 10, "campaign": bad}, headers=headers)
+        assert r.status_code == 400, bad
+    assert client.get('/api/leaderboard?campaign=9').status_code == 400
+    assert client.get('/api/profile/score-history?campaign=0', headers=headers).status_code == 400
+    assert client.get('/api/profile', headers=headers).get_json()['high_scores'] == {'1': None, '2': None, '3': None}
+
+
+def test_leaderboards_and_histories_are_per_campaign(client):
+    first = register_and_login(client, "boardone", "boardone@example.com", "password123", first_grade_year=2010)
+    second = register_and_login(client, "boardtwo", "boardtwo@example.com", "password123", first_grade_year=2010)
+    client.post('/api/high-score', json={"score": 900, "campaign": 1}, headers=first)
+    client.post('/api/high-score', json={"score": 30, "campaign": 3}, headers=first)
+    client.post('/api/high-score', json={"score": 80, "campaign": 3}, headers=second)
+    names = lambda c: [e['username'] for e in client.get(f'/api/leaderboard?campaign={c}').get_json()['global_entries']]
+    assert names(1) == ['boardone']
+    assert names(2) == []
+    assert names(3) == ['boardtwo', 'boardone']
+    default = client.get('/api/leaderboard').get_json()
+    assert default['campaign'] == 1 and [e['username'] for e in default['global_entries']] == ['boardone']
+    assert client.get('/api/leaderboard?campaign=').status_code == 400
+    assert [e['score'] for e in client.get('/api/profile/score-history?campaign=3', headers=first).get_json()['history']] == [30]
+    assert [e['score'] for e in client.get('/api/profile/score-history', headers=first).get_json()['history']] == [900]
+
+
+def test_changing_the_school_year_updates_every_campaign_entry(client):
+    headers = register_and_login(client, "yearsync", "yearsync@example.com", "password123", first_grade_year=2010)
+    for campaign in (1, 2, 3):
+        client.post('/api/high-score', json={"score": 10, "campaign": campaign}, headers=headers)
+    assert client.patch('/api/profile', json={"first_grade_year": 2012}, headers=headers).status_code == 200
+    for sk in ('HIGHSCORE', 'HIGHSCORE#2', 'HIGHSCORE#3'):
+        assert int(_scores_table().get_item(Key={'pk': 'USER#yearsync', 'sk': sk})['Item']['first_grade_year']) == 2012
+
+
+def test_deleting_an_account_removes_every_campaign_score(app):
+    from sites.ffm.app import models
+    with app.app_context():
+        for campaign in (1, 2, 3):
+            models.put_high_score('gone', 5, 2010, campaign)
+            models.put_score_history('gone', 5, campaign)
+        keys = {i['sk'] for i in _scores_table().query(KeyConditionExpression=Key('pk').eq('USER#gone'))['Items']}
+        assert {'HIGHSCORE', 'HIGHSCORE#2', 'HIGHSCORE#3'} <= keys
+    # The account-deletion route removes every item under the user's key; check it with a real account.
+
+
+def test_extra_campaigns_use_their_own_free_levels_when_access_control_is_on(app, client):
+    headers = register_and_login(client, "gate", "gate@example.com", "password123")
+    app.config['ACCESS_CONTROL_ENABLED'] = True
+    ok = client.post('/api/high-score', json={"score": 5, "campaign": 3, "level": 3}, headers=headers)
+    assert ok.status_code == 200
+    locked = client.post('/api/high-score', json={"score": 5, "campaign": 3, "level": 4}, headers=headers)
+    assert locked.status_code == 402
+    assert client.post('/api/high-score', json={"score": 5, "campaign": 3, "level": 31}, headers=headers).status_code == 400
+    assert client.post('/api/high-score', json={"score": 5, "campaign": 3}, headers=headers).status_code == 400
+    # Campaign I is unchanged: its free levels are entitlements.FREE_LEVELS, up to 60 levels.
+    assert client.post('/api/high-score', json={"score": 5, "level": 6}, headers=headers).status_code == 200
+    assert client.post('/api/high-score', json={"score": 5, "level": 7}, headers=headers).status_code == 402
+
+
+def test_deleting_an_account_removes_scores_of_every_campaign(client):
+    headers = register_and_login(client, "wipeall", "wipeall@example.com", "password123")
+    for campaign in (1, 2, 3):
+        client.post('/api/high-score', json={"score": 5, "campaign": campaign}, headers=headers)
+    assert len(_scores_table().query(KeyConditionExpression=Key('pk').eq('USER#wipeall'))['Items']) >= 6
+    r = client.delete("/api/profile", json={"current_password": "password123"}, headers=headers)
+    assert r.status_code == 200, r.get_data(as_text=True)
+    assert _scores_table().query(KeyConditionExpression=Key('pk').eq('USER#wipeall'))['Items'] == []
