@@ -133,18 +133,24 @@ const TENS = range(10, 180, 10);
 /** The base arm: fixed at 0° early, then any multiple of 15° from level 8 so "up" is not learned as 90°. */
 const baseFor = (level, rng) => (level >= 8 ? 15 * rng.nextInt(0, 23) : 0);
 
-function drawName(level, rng) {
-  const target = BENCHMARKS[rng.nextInt(0, BENCHMARKS.length - 1)];
+// Never the angle just asked: the pools are small (four on the first levels), so a repeat is common without this.
+const pickTarget = (pool, avoid, rng) => {
+  const choices = pool.filter(v => v !== avoid);
+  return choices[rng.nextInt(0, choices.length - 1)];
+};
+
+function drawName(level, rng, avoid) {
+  const target = pickTarget(BENCHMARKS, avoid, rng);
   const answer = angleClass(target);
   const others = ANGLE_CLASSES.filter(c => c !== answer);
   const distractors = shuffle(others, rng).slice(0, OPTION_COUNT_3 - 1);
   return { kind: 'name', inputMode: 'multiple-choice', base: 0, target, answer, distractors };
 }
 
-function drawSized(kind, level, rng) {
+function drawSized(kind, level, rng, avoid) {
   const act1 = level <= 5;
   const pool = act1 ? BENCHMARKS : TENS;
-  const target = pool[rng.nextInt(0, pool.length - 1)];
+  const target = pickTarget(pool, avoid, rng);
   const tol = toleranceForLevel3(level);
   const sizes = pickAngleOptions(target, act1 ? [...BENCHMARKS, 0] : TENS, tol, rng);
   return {
@@ -158,13 +164,14 @@ function drawSized(kind, level, rng) {
  *
  * @param {number} level - 1-based Campaign 3 level (acts 1-2 only so far).
  * @param {number} seed
- * @param {{kinds?: string[]}} [options] - restrict the question type (boss rounds)
+ * @param {{kinds?: string[], avoidTarget?: number}} [options] - kinds restricts the question type (boss rounds);
+ *   avoidTarget is an angle that must not come up (the one asked last)
  */
 export function generateProblem3(level, seed, options = {}) {
   assertImplemented(level);
   const rng = lcg(seed);
   const kind = pickKind(MIX[level], options.kinds, rng);
-  const body = kind === 'name' ? drawName(level, rng) : drawSized(kind, level, rng);
+  const body = kind === 'name' ? drawName(level, rng, options.avoidTarget) : drawSized(kind, level, rng, options.avoidTarget);
   const { distractors, ...rest } = body;
   return {
     level, displayMode: 'angle', direction: 'ccw', tol: toleranceForLevel3(level), bonus: 0,

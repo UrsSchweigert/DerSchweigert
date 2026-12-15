@@ -85,3 +85,30 @@ test('a refused lock is not an error (desktop, ordinary tab)', async () => {
   assert.doesNotThrow(() => lock.sync(false));
   assert.doesNotThrow(() => createOrientationLock({ doc: null, orientation: null }).sync(true));
 });
+
+test('the same angle is never asked twice in a row, on any level', () => {
+  const { problemFor } = campaignEntry(3);
+  for (let level = 1; level <= 10; level++) {
+    let last = null;
+    for (let i = 0; i < 200; i++) {
+      const p = problemFor({ level }, i * 104729 + 7, {});
+      assert.notEqual(p.target, last, `level ${level}, question ${i}`);
+      last = p.target;
+    }
+  }
+});
+
+test('the generator avoids a given angle and stays a pure function of its seed', async () => {
+  const { generateProblem3 } = await import('./levels.js');
+  for (let seed = 1; seed < 300; seed++) {
+    for (const avoid of [45, 90, 135, 180]) assert.notEqual(generateProblem3(1, seed, { avoidTarget: avoid }).target, avoid);
+  }
+  assert.deepEqual(generateProblem3(3, 42, {}), generateProblem3(3, 42, {}));
+});
+
+test('level 1 still reaches all four angles', () => {
+  const { problemFor } = campaignEntry(3);
+  const seen = new Set();
+  for (let i = 0; i < 100; i++) seen.add(problemFor({ level: 1 }, i * 7919 + 3, {}).target);
+  assert.deepEqual([...seen].sort((a, b) => a - b), [45, 90, 135, 180]);
+});
