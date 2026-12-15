@@ -11,6 +11,7 @@
 // Option sizes keep a gap of more than twice the level's tolerance from the answer, so a
 // correct swipe can never also match a wrong option.
 import { lcg } from '../levels.js';
+import { t } from '../i18n.js';
 import { radianText } from './radians.js';
 import { SIDES as SIDE_NAMES } from './triangle-draw.js';
 import { val, surd, valKey, vMul } from '../campaign2/exact.js';
@@ -226,14 +227,14 @@ function drawPartner(kind, level, rng, avoid) {
 function drawTriangle(kind, level, rng, avoid) {
   const options = [];
   if (kind === 'isosceles') {
-    for (const apex of range(20, 140, 20)) options.push({ target: (180 - apex) / 2, given: [apex], text: `Base angle for apex ${apex}°` });
+    for (const apex of range(20, 140, 20)) options.push({ target: (180 - apex) / 2, given: [apex], text: t('c3.q.baseApex', { a: apex }) });
   } else {
     for (const a of range(20, 100, 10)) {
       for (const b of range(20, 100, 10)) {
         if (b < a) continue;
         const target = kind === 'triangle' ? 180 - a - b : a + b;
         if (target < 20 || target > 170) continue;
-        options.push({ target, given: [a, b], text: `${kind === 'triangle' ? 'Third of' : 'Outside of'} ${a}° and ${b}°` });
+        options.push({ target, given: [a, b], text: t(kind === 'triangle' ? 'c3.q.third' : 'c3.q.outside', { a, b }) });
       }
     }
   }
@@ -273,8 +274,8 @@ function drawRatio(level, rng) {
   for (const x of sides) for (const y of sides) if (x !== y) all.push(ratioKey(x, y));
   const distractors = shuffle([...new Set(all)].filter(k => k !== answer), rng).slice(0, OPTION_COUNT_3 - 1);
   const text = level === 21
-    ? `${FN_NAME[fn]}: ${fn === 'cos' ? 'adj' : 'opp'} ${fn === 'cos' ? adj : opp}, hyp ${h}`
-    : `${FN_NAME[fn]} of sides ${sides.join(' ')}`;
+    ? t('c3.q.ratioSides', { fn: FN_NAME[fn], want: t(fn === 'cos' ? 'c3.s.adj' : 'c3.s.opp'), x: fn === 'cos' ? adj : opp, have: t('c3.s.hyp'), h })
+    : t('c3.q.ratioOf', { fn: FN_NAME[fn], sides: sides.join(' ') });
   return {
     kind: 'ratio', inputMode: 'multiple-choice', displayMode: 'triangle', shape: { rot: 15 * rng.nextInt(0, 23), mirror: rng.nextInt(0, 1) === 1, legs: [adj, opp] },
     highlight: null, base: 0, text, answer, distractors,
@@ -302,11 +303,11 @@ function drawSpecial(level, rng, avoid) {
 function drawSolve(level, rng) {
   const k = rng.nextInt(2, 9);
   const forms = [
-    { text: h => `opp at 30° hyp ${h}`, angle: 30, h: 2 * k, x: k },
-    { text: h => `adj at 60° hyp ${h}`, angle: 60, h: 2 * k, x: k },
-    { text: h => `hyp at 30° opp ${h}`, angle: 30, h: k, x: 2 * k },
-    { text: h => `hyp at 60° adj ${h}`, angle: 60, h: k, x: 2 * k },
-    { text: h => `opp at 45° adj ${h}`, angle: 45, h: k + 2, x: k + 2 },
+    { text: h => t('c3.q.solve', { want: t('c3.s.opp'), a: 30, have: t('c3.s.hyp'), h }), angle: 30, h: 2 * k, x: k },
+    { text: h => t('c3.q.solve', { want: t('c3.s.adj'), a: 60, have: t('c3.s.hyp'), h }), angle: 60, h: 2 * k, x: k },
+    { text: h => t('c3.q.solve', { want: t('c3.s.hyp'), a: 30, have: t('c3.s.opp'), h }), angle: 30, h: k, x: 2 * k },
+    { text: h => t('c3.q.solve', { want: t('c3.s.hyp'), a: 60, have: t('c3.s.adj'), h }), angle: 60, h: k, x: 2 * k },
+    { text: h => t('c3.q.solve', { want: t('c3.s.opp'), a: 45, have: t('c3.s.adj'), h }), angle: 45, h: k + 2, x: k + 2 },
   ];
   const f = forms[rng.nextInt(0, forms.length - 1)];
   const answer = String(f.x);
@@ -318,18 +319,18 @@ function drawSolve(level, rng) {
 // An angle from its ratio, drawn. Exact values, plus the angles of the 3-4-5 and 5-12-13 triangles
 // (to the nearest degree, well inside the level's tolerance).
 const INVERSE = [
-  { text: 'sin is 1/2', label: '1/2', target: 30 }, { text: 'cos is 1/2', label: '1/2', target: 60 },
-  { text: 'tan is 1', label: '1', target: 45 }, { text: 'sin is √2/2', label: '√2/2', target: 45 },
-  { text: 'sin is √3/2', label: '√3/2', target: 60 }, { text: 'cos is √3/2', label: '√3/2', target: 30 },
-  { text: 'sin is 3/5', label: '3/5', target: 37 }, { text: 'cos is 3/5', label: '3/5', target: 53 },
-  { text: 'tan is 3/4', label: '3/4', target: 37 }, { text: 'tan is 4/3', label: '4/3', target: 53 },
+  { fn: 'sin', text: '1/2', label: '1/2', target: 30 }, { fn: 'cos', text: '1/2', label: '1/2', target: 60 },
+  { fn: 'tan', text: '1', label: '1', target: 45 }, { fn: 'sin', text: '√2/2', label: '√2/2', target: 45 },
+  { fn: 'sin', text: '√3/2', label: '√3/2', target: 60 }, { fn: 'cos', text: '√3/2', label: '√3/2', target: 30 },
+  { fn: 'sin', text: '3/5', label: '3/5', target: 37 }, { fn: 'cos', text: '3/5', label: '3/5', target: 53 },
+  { fn: 'tan', text: '3/4', label: '3/4', target: 37 }, { fn: 'tan', text: '4/3', label: '4/3', target: 53 },
 ];
 function drawInverse(level, rng, avoid) {
   const choices = INVERSE.filter(o => avoid === undefined || avoid === null || !sameRay(o.target, avoid));
   const pick = choices[rng.nextInt(0, choices.length - 1)];
   const decoys = pickAngleOptions(pick.target, range(-345, 345, 15), toleranceForLevel3(level), rng);
   return {
-    kind: 'inverse', inputMode: 'swipe', base: baseFor(level, rng), target: pick.target, text: pick.text, label: pick.label,
+    kind: 'inverse', inputMode: 'swipe', base: baseFor(level, rng), target: pick.target, text: t('c3.q.isValue', { fn: pick.fn, v: pick.text }), label: pick.label,
     answer: String(pick.target), distractors: decoys.map(String),
   };
 }
@@ -372,7 +373,7 @@ function drawReference(level, rng, avoid) {
   const decoys = pickAngleOptions(pick.target, range(-345, 345, 15), toleranceForLevel3(level), rng);
   return {
     kind: 'reference', inputMode: 'swipe', base: 0, target: pick.target, given: pick.given, label: `${pick.given}°`,
-    text: `Reference of ${pick.given}°`, answer: String(pick.target), distractors: decoys.map(String),
+    text: t('c3.q.reference', { n: `${pick.given}°` }), answer: String(pick.target), distractors: decoys.map(String),
   };
 }
 
@@ -386,7 +387,7 @@ function drawLocate(level, rng, avoid) {
   const decoys = pickAngleOptions(pick.target, range(-345, 345, 15), toleranceForLevel3(level), rng);
   return {
     kind: 'locate', inputMode: 'swipe', base: 0, target: pick.target, label: key,
-    text: `${FN_NAME[pick.fn]} is ${key} in quadrant ${pick.q}`, answer: String(pick.target), distractors: decoys.map(String),
+    text: t('c3.q.locate', { fn: FN_NAME[pick.fn], v: key, q: pick.q }), answer: String(pick.target), distractors: decoys.map(String),
   };
 }
 
