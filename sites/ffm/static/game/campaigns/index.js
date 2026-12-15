@@ -13,7 +13,7 @@ import { createCampaign2Progress } from '../campaign2/progress.js';
 import { generateGameProblem3 } from '../campaign3/problem.js';
 import { bossRoundKinds3, isBossRoundLevel3, TOTAL_LEVELS_3 } from '../campaign3/levels.js';
 import { getCampaign3LevelConfig, ABILITY_LEVEL_3 } from '../campaign3/config.js';
-import { campaign3Access } from '../campaign3/access.js';
+import { campaign3Access, FREE_LEVELS_3 } from '../campaign3/access.js';
 import { angleOptionsHtml } from '../campaign3/angle-draw.js';
 import { createCampaignProgress } from './progress.js';
 import { anglesEnabled } from './flags.js';
@@ -73,7 +73,7 @@ registerCampaign({
   bossKinds: bossRoundKinds3,
   skillIntro: () => null,
   config: getCampaign3LevelConfig,
-  freeLevels: 5,
+  freeLevels: FREE_LEVELS_3,
   access: campaign3Access,
   progress: ({ playerId }) => createCampaignProgress({
     playerId, total: TOTAL_LEVELS_3, keyPrefix: 'arithmoslayer:campaign3:', label: 'Campaign 3',

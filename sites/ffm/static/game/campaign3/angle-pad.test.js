@@ -126,3 +126,21 @@ test('a negative angle is a clockwise cut, and 0 and 360 are both accepted for a
   assert.equal(judgePadStroke(ray(0), { base: 0, target: 0, tol: 10 }).hit, true);
   assert.equal(judgePadStroke(ray(315), { base: 0, target: -45, tol: 10 }).hit, true);
 });
+
+test('Angles access: web needs the subscription, the app needs the one-time product', async () => {
+  const { campaign3Access, ANGLES_PRODUCT_ID, CAMPAIGN3_ACCESS_IS_PLACEHOLDER } = await import('./access.js');
+  assert.equal(CAMPAIGN3_ACCESS_IS_PLACEHOLDER, false);
+  assert.deepEqual(campaign3Access({ platform: 'web', premiumAccess: true }), { granted: true, reason: 'web_subscription' });
+  assert.deepEqual(campaign3Access({ platform: 'web' }), { granted: false, reason: 'subscription_required' });
+  assert.equal(campaign3Access({ platform: 'web', premiumAccess: false, ownedProductIds: [ANGLES_PRODUCT_ID] }).granted, false, 'a store product does not unlock the web');
+  assert.deepEqual(campaign3Access({ platform: 'app', ownedProductIds: [ANGLES_PRODUCT_ID] }), { granted: true, reason: 'app_purchase' });
+  assert.deepEqual(campaign3Access({ platform: 'app', ownedProductIds: ['arithmoslayer_genius_unlock', 'arithmoslayer_full_unlock'] }), { granted: false, reason: 'app_purchase_required' });
+  assert.equal(campaign3Access({ platform: 'app', premiumAccess: true }).granted, false, 'the web subscription does not unlock the app product');
+  assert.throws(() => campaign3Access({ platform: 'tv' }), RangeError);
+});
+
+test('anyone may try the first three Angles levels, and no more', () => {
+  const entry = campaignEntry(3);
+  assert.equal(entry.freeLevels, 3);
+  assert.equal(entry.config(3).level, 3);
+});
