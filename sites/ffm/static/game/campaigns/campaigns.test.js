@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import './index.js';
 import { registerCampaign, campaignEntry, campaignIdOf, enabledCampaignIds, isClientSide,
   totalLevelsOf, usesExactAnswers, abilityLevelOf } from './registry.js';
-import { anglesEnabled, trigEnabled, ANGLES_ENABLED, TRIG_ENABLED } from './flags.js';
+import { anglesEnabled, trigEnabled, ANGLES_ENABLED, TRIG_ENABLED, ANGLES_IN_APP } from './flags.js';
 import { createCampaignSelection } from '../campaign2/selection.js';
 import { TOTAL_LEVELS } from '../levels.js';
 import { TOTAL_LEVELS_2 } from '../campaign2/campaign2-levels.js';
@@ -50,6 +50,19 @@ test('Angles and Trigonometry stay off for players and open with their query', (
   assert.equal(trigEnabled({ search: '?trig=1' }), true);
   assert.equal(trigEnabled({ search: '?angles=1' }), false);
   assert.equal(trigEnabled({ force: true }), true);
+});
+
+test('the apps offer Angles for testing; the web does not', () => {
+  const before = globalThis.document;
+  try {
+    globalThis.document = { documentElement: { dataset: { platform: 'app' } } };
+    assert.equal(anglesEnabled({ search: '' }), ANGLES_IN_APP);
+    assert.equal(trigEnabled({ search: '' }), false, 'Trigonometry is not part of this');
+    globalThis.document = { documentElement: { dataset: { platform: 'web' } } };
+    assert.equal(anglesEnabled({ search: '' }), false);
+  } finally {
+    if (before === undefined) delete globalThis.document; else globalThis.document = before;
+  }
 });
 
 test('a stored choice of an unreleased campaign reads as Campaign I', () => {
