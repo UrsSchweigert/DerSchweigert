@@ -85,3 +85,40 @@ def test_merging_the_dev_stack_does_not_deploy_any_site():
     dev_case = PROD.index('infra/terraform/sites/ffm-dev/*) ffm_dev=true ;;')
     catch_all = PROD.index('infra/*) ffm=true;')
     assert dev_case < catch_all
+
+
+# --- CloudFront lookup -------------------------------------------------------------------
+# `aws cloudfront list-distributions` returns Aliases.Items as null for a distribution that has
+# no aliases. A bare contains(Aliases.Items, ...) then aborts the whole query, so one unrelated
+# distribution in the account failed the dev deploy after the code was already live.
+
+def _alias_queries(text):
+    # The query is double-quoted in the shell, so backticks are escaped there.
+    return [q.replace('\\`', '`') for q in re.findall(r'--query "(DistributionList\.Items\[\?contains[^"]*)"', text)]
+
+
+def test_every_distribution_lookup_survives_a_distribution_without_aliases():
+    import jmespath
+
+    listing = {'DistributionList': {'Items': [
+        {'Id': 'NOALIAS', 'Aliases': {'Quantity': 0}},
+        {'Id': 'NULLITEMS', 'Aliases': {'Quantity': 0, 'Items': None}},
+        {'Id': 'DEV', 'Aliases': {'Quantity': 1, 'Items': ['ffm-dev.derschweigert.de']}},
+        {'Id': 'PROD', 'Aliases': {'Quantity': 1, 'Items': ['ffm.derschweigert.de']}},
+    ]}}
+    expected = {'ffm-dev.derschweigert.de': 'DEV', 'ffm.derschweigert.de': 'PROD'}
+    found = 0
+    for text in (DEV, PROD):
+        for query in _alias_queries(text):
+            host = re.search(r"'([^']+\.de)'", query).group(1)
+            assert jmespath.search(query, listing) == expected[host], query
+            found += 1
+    assert found == 3, 'dev invalidation, and prod invalidation and wait'
+
+
+def test_a_missing_distribution_stops_the_step_with_a_clear_error():
+    # Without a guard, the text "None" is passed on and the next aws call fails with a confusing error.
+    for text, lookups in ((DEV, 1), (_prod_ffm_job(), 2)):
+        code = _code(text)
+        assert code.count('aws cloudfront list-distributions') == lookups
+        assert code.count('[ "$DIST_ID" = "None" ]') == lookups
