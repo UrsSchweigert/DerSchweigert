@@ -7,6 +7,7 @@
 // an angle. The vertex is the pad's centre: a cut starts there and runs outward.
 import { clientToPad, judgeCut, norm360, strokeToRay } from './angle-geometry.js';
 import { polar } from './angle-draw.js';
+import { createStrokeSession } from './pad-session.js';
 import { strokeLength, strokePower, spikeOutline, buzzesBetween, createSparks, MAX_SPARKS, GOLD_SPARKS, MISS_SPARKS, zigzagPoints } from './pad-fx.js';
 
 export const PAD_SIZE = 100;
@@ -92,6 +93,14 @@ export function createAnglePad({ doc = document, parent, before = null, onStroke
   let active = false;
   let points = [];
   let pointerId = null;
+  // Who is drawing, and whether that finger is still really down (pad-session.js). A phone can drop a pointerup;
+  // the session lets the pad notice and recover instead of staying "mid-stroke" with the line stuck on screen.
+  const session = createStrokeSession();
+  let lastPress = null;
+  let captured = false;
+  let watch = null;
+  const nowMs = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
+  const stopWatch = () => { if (watch !== null) { clearInterval(watch); watch = null; } };
   let problem = { base: 0, target: 0, messages: {} };
   let keyOffset = 0;
   let timer = null;
@@ -153,6 +162,8 @@ export function createAnglePad({ doc = document, parent, before = null, onStroke
 
   function finish(press) {
     root.classList.remove('drawing');
+    stopWatch();
+    session.clear();
     const taken = points;
     points = [];
     pointerId = null;
@@ -181,20 +192,56 @@ export function createAnglePad({ doc = document, parent, before = null, onStroke
     timer = setTimeout(clearFlash, kind === 'miss' ? 1600 : 600);
   }
 
+  // The stroke ended without us hearing it (see pad-session.js): score what was drawn, as a normal lift would.
+  const endLost = () => {
+    if (pointerId === null) return;
+    const press = lastPress ?? { x: 0, y: 0 };
+    finish(press);
+  };
+  // A stroke nobody finishes, or one the page was interrupted in: wipe it, no verdict, no penalty.
+  const discard = () => {
+    stopWatch();
+    session.clear();
+    root.classList.remove('drawing');
+    points = []; pointerId = null; buzzed = 0;
+    paint();
+  };
+  // Only trust the capture state if the capture really took at the start; otherwise "not held" says nothing.
+  const heldNow = () => (captured && pointerId !== null ? root.hasPointerCapture(pointerId) : undefined);
+  const tick = () => {
+    const state = session.check(nowMs(), heldNow());
+    if (state === 'lost') endLost();
+    else if (state === 'idle') discard();
+    else if (state === 'none') stopWatch();
+  };
+
   root.addEventListener('pointerdown', e => {
-    if (!active || pointerId !== null) return;
+    if (!active) return;
+    if (pointerId !== null) {
+      // An earlier stroke is still "open". If its finger is gone (or it sat idle), drop it and take this touch;
+      // if it is really still drawing, a second finger is ignored as before.
+      const state = session.check(nowMs(), heldNow());
+      if (state === 'live') return;
+      discard();
+    }
     e.preventDefault?.();
     pointerId = e.pointerId;
+    session.begin(e.pointerId, nowMs());
+    lastPress = { x: e.clientX, y: e.clientY };
     try { root.setPointerCapture?.(e.pointerId); } catch { /* a synthetic pointer cannot be captured */ }
+    captured = typeof root.hasPointerCapture === 'function' && root.hasPointerCapture(e.pointerId) === true;
     setHint('');
     root.classList.add('drawing');
     points = [toPad(e)];
     buzzed = 0;
     paint();
     grow();
+    stopWatch();
+    watch = setInterval(tick, 400);
   });
   root.addEventListener('pointermove', e => {
-    if (pointerId === null || e.pointerId !== pointerId) return;
+    if (!session.move(e.pointerId, nowMs())) return;
+    lastPress = { x: e.clientX, y: e.clientY };
     points.push(toPad(e));
     paint();
     grow();
@@ -207,8 +254,18 @@ export function createAnglePad({ doc = document, parent, before = null, onStroke
   });
   root.addEventListener('pointercancel', e => {
     if (e.pointerId !== pointerId) return;
-    points = []; pointerId = null; paint();
+    discard();
   });
+  // Capture released with no pointerup/pointercancel: the finger is gone. A normal lift fires this after the
+  // pointerup (pointerId is already null by then), so only the lost case gets through.
+  root.addEventListener('lostpointercapture', e => {
+    if (pointerId === null || e.pointerId !== pointerId) return;
+    endLost();
+  });
+  // Leaving the page mid-stroke (app switch, call, control centre) must not leave a half stroke behind.
+  globalThis.addEventListener?.('pagehide', discard);
+  globalThis.addEventListener?.('blur', discard);
+  globalThis.document?.addEventListener?.('visibilitychange', () => { if (globalThis.document.hidden) discard(); });
 
   // No pointer? Arrow keys turn a ghost ray from the base arm (Shift = 1° steps), Enter cuts.
   root.addEventListener('keydown', e => {
@@ -240,6 +297,7 @@ export function createAnglePad({ doc = document, parent, before = null, onStroke
       problem = { base, target, messages, result };
       keyOffset = 0;
       root.classList.remove('drawing');
+      stopWatch(); session.clear();
       points = []; pointerId = null; buzzed = 0; head = null; sparks.clear(); drawSparks();
       root.style.setProperty('--pad-power', '0');
       paint();
@@ -257,9 +315,9 @@ export function createAnglePad({ doc = document, parent, before = null, onStroke
     setActive(on) {
       active = Boolean(on);
       root.classList.toggle('live', active);
-      if (!active) { root.classList.remove('drawing'); points = []; pointerId = null; paint(); }
+      if (!active) { stopWatch(); session.clear(); root.classList.remove('drawing'); points = []; pointerId = null; paint(); }
     },
-    hide() { active = false; root.hidden = true; clearTimeout(timer); clearFlash(); },
+    hide() { active = false; stopWatch(); session.clear(); root.hidden = true; clearTimeout(timer); clearFlash(); },
     reject(reason) { setHint(problem.messages?.[reason] ?? ''); },
   };
 }
