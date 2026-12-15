@@ -36,10 +36,10 @@ test('angle classes', () => {
 });
 
 test('levels beyond the implemented acts are refused, not guessed', () => {
-  assert.equal(IMPLEMENTED_LEVELS_3, 15);
-  assert.throws(() => generateProblem3(16, 1), /not implemented/);
+  assert.equal(IMPLEMENTED_LEVELS_3, 18);
+  assert.throws(() => generateProblem3(19, 1), /not implemented/);
   assert.throws(() => generateProblem3(0, 1), RangeError);
-  assert.throws(() => levelKinds3(16), /not implemented/);
+  assert.throws(() => levelKinds3(19), /not implemented/);
 });
 
 test('questions are deterministic for a seed', () => {
@@ -166,4 +166,34 @@ test('act 3 asks in plain English in the bubble', () => {
   }
   const cw = generateGameProblem3(15, 3, { kinds: ['clockwise'] });
   assert.match(cw.question, /^CUT \d+° CLOCKWISE$/);
+});
+
+test('act 4 (16-18): triangle questions have the right answers and show their givens, not the answer', () => {
+  const seen = new Set();
+  for (let level = 16; level <= 18; level++) {
+    for (let seed = 1; seed <= 2000; seed++) {
+      const p = generateProblem3(level, seed, { kinds: PAD_KINDS_3 });
+      seen.add(`${level}:${p.kind}`);
+      assert.equal(p.inputMode, 'swipe');
+      assert.equal(p.answer, String(p.target));
+      assert.equal(p.label, p.given.map(g => `${g}°`).join(' '));
+      assert.ok(p.target >= 20 && p.target <= 170 && p.target % 10 === 0, `${p.kind} ${p.target}`);
+      if (p.kind === 'triangle') {
+        const [a, b] = p.given;
+        assert.equal(a + b + p.target, 180, 'the three angles of a triangle add to 180');
+      }
+      if (p.kind === 'isosceles') {
+        const [apex] = p.given;
+        assert.equal(apex + 2 * p.target, 180, 'apex and two equal base angles add to 180');
+      }
+      if (p.kind === 'exterior') {
+        const [a, b] = p.given;
+        assert.equal(a + b, p.target, 'the exterior angle is the sum of the two far inner angles');
+      }
+    }
+  }
+  assert.deepEqual([...seen].sort(), ['16:triangle', '17:isosceles', '18:exterior']);
+  assert.match(generateGameProblem3(16, 5).question, /^THIRD OF \d+° AND \d+°$/);
+  assert.match(generateGameProblem3(17, 5).question, /^BASE ANGLE FOR APEX \d+°$/);
+  assert.match(generateGameProblem3(18, 5).question, /^OUTSIDE OF \d+° AND \d+°$/);
 });

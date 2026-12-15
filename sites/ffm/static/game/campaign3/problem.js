@@ -12,6 +12,9 @@ export function generateGameProblem3(level, seed, options = {}) {
     complement: `COMPLEMENT OF ${p.given}°`,
     supplement: `SUPPLEMENT OF ${p.given}°`,
     clockwise: `CUT ${p.given}° CLOCKWISE`,
+    triangle: p.text,
+    isosceles: p.text,
+    exterior: p.text,
     name: 'WHAT KIND?',
     measure: 'HOW WIDE?',
   };

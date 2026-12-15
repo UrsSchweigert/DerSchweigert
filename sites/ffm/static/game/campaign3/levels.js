@@ -13,10 +13,10 @@
 import { lcg } from '../levels.js';
 
 export const TOTAL_LEVELS_3 = 30;
-export const IMPLEMENTED_LEVELS_3 = 15;
+export const IMPLEMENTED_LEVELS_3 = 18;
 
 /** Question kinds the drawing pad can answer: a cut to a size, a partner angle, a clockwise cut. */
-export const PAD_KINDS_3 = Object.freeze(['construct', 'complement', 'supplement', 'clockwise']);
+export const PAD_KINDS_3 = Object.freeze(['construct', 'complement', 'supplement', 'clockwise', 'triangle', 'isosceles', 'exterior']);
 export const OPTION_COUNT_3 = 4;
 export const BOSS_ROUND_LEVELS_3 = Object.freeze([10, 20, 30]);
 export const BOSS_ROUND_HITS_3 = 3;
@@ -52,6 +52,8 @@ const MIX = {
   // that adds clockwise cuts.
   11: { construct: 1 }, 12: { construct: 1 }, 13: { complement: 1 }, 14: { supplement: 1 },
   15: { construct: 3, complement: 2, supplement: 2, clockwise: 2 },
+  // Act 4: angles of a triangle. The child draws the angle that is asked for.
+  16: { triangle: 1 }, 17: { isosceles: 1 }, 18: { exterior: 1 },
 };
 
 export const ANGLE_CLASSES = Object.freeze(['acute', 'right', 'obtuse', 'straight', 'reflex']);
@@ -190,9 +192,40 @@ function drawPartner(kind, level, rng, avoid) {
   const tol = toleranceForLevel3(level);
   const decoys = pickAngleOptions(target, range(-345, 345, 15), tol, rng);
   return {
-    kind, inputMode: 'swipe', base, target, given, answer: String(target), distractors: decoys.map(String),
+    kind, inputMode: 'swipe', base, target, given, label: `${given}°`, answer: String(target), distractors: decoys.map(String),
     // The wall arm: `given` degrees clockwise from the base arm (a clockwise cut has none).
     ...(kind === 'clockwise' ? {} : { wall: (((base - given) % 360) + 360) % 360 }),
+  };
+}
+
+/**
+ * Triangle questions: the numbers are named in the bubble and shown on the pad, and the child draws
+ * the angle that is asked for. triangle: the third angle of a triangle (180 less the two given).
+ * isosceles: a base angle, from the apex angle. exterior: the angle outside, the sum of the two far
+ * inner angles. Every size is a multiple of 10 so the answer is a clean cut.
+ */
+function drawTriangle(kind, level, rng, avoid) {
+  const options = [];
+  if (kind === 'isosceles') {
+    for (const apex of range(20, 140, 20)) options.push({ target: (180 - apex) / 2, given: [apex], text: `BASE ANGLE FOR APEX ${apex}°` });
+  } else {
+    for (const a of range(20, 100, 10)) {
+      for (const b of range(20, 100, 10)) {
+        if (b < a) continue;
+        const target = kind === 'triangle' ? 180 - a - b : a + b;
+        if (target < 20 || target > 170) continue;
+        options.push({ target, given: [a, b], text: `${kind === 'triangle' ? 'THIRD OF' : 'OUTSIDE OF'} ${a}° AND ${b}°` });
+      }
+    }
+  }
+  const choices = options.filter(o => avoid === undefined || avoid === null || !sameRay(o.target, avoid));
+  const pick = choices[rng.nextInt(0, choices.length - 1)];
+  const tol = toleranceForLevel3(level);
+  const decoys = pickAngleOptions(pick.target, range(-345, 345, 15), tol, rng);
+  return {
+    kind, inputMode: 'swipe', base: baseFor(level, rng), target: pick.target, given: pick.given,
+    label: pick.given.map(g => `${g}°`).join(' '), text: pick.text,
+    answer: String(pick.target), distractors: decoys.map(String),
   };
 }
 
@@ -211,7 +244,7 @@ function drawSized(kind, level, rng, avoid) {
 /**
  * One Campaign 3 question.
  *
- * @param {number} level - 1-based Campaign 3 level (acts 1-3 so far).
+ * @param {number} level - 1-based Campaign 3 level (acts 1-3, and levels 16-18, so far).
  * @param {number} seed
  * @param {{kinds?: string[], avoidTarget?: number}} [options] - kinds restricts the question type (boss rounds);
  *   avoidTarget is an angle that must not come up (the one asked last)
@@ -222,6 +255,7 @@ export function generateProblem3(level, seed, options = {}) {
   const kind = pickKind(MIX[level], options.kinds, rng);
   const body = kind === 'name' ? drawName(level, rng, options.avoidTarget)
     : kind === 'complement' || kind === 'supplement' || kind === 'clockwise' ? drawPartner(kind, level, rng, options.avoidTarget)
+      : kind === 'triangle' || kind === 'isosceles' || kind === 'exterior' ? drawTriangle(kind, level, rng, options.avoidTarget)
       : drawSized(kind, level, rng, options.avoidTarget);
   const { distractors, ...rest } = body;
   return {
