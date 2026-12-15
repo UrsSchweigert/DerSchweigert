@@ -3838,23 +3838,19 @@ body:not(.legal-body) {
 .m2-log { margin-right: 0.15em; }
 
 /* The campaign switch (Players page in the app, account profile on the web) and the
- * Campaign II picture on the title screen. They wear the menu colours: a forest panel
- * inside the thick-and-thin brass frame of the level numerals. A pair of dragons frames
- * the button, one curled around each end: a young dragon while it names Campaign I, an
- * ancient one for Campaign II (data-dragon, swapped by main.js; art in game/art/ui/). The
- * text is the game's own: the heading monospace for the campaign name, the UI face for the
- * small lines.
+ * picture of the campaign being played on the title screen. They wear the menu colours: a forest
+ * panel inside the thick-and-thin brass frame of the level numerals. Three pennants (I, II, III)
+ * hang off the frame's left edge, overlapping, the one being played on top (data-campaign, set by
+ * main.js; art in game/art/ui/); beside them the text is the game's own: the heading monospace for
+ * the campaign name, the UI face for the small lines.
  *
- * Both are one piece of art at one size. Everything is derived from one height, --switch-h,
- * set once for both below: it follows the shorter viewport side (vmin), so the switch on
- * the Players page or in the profile and the picture on the title are the same size on the
- * same screen, and a 320px phone or a short landscape band shrinks both alike. The switch
- * used to have its own height (from its column width, clamp(56px, min(16cqi, 13vh), 80px))
- * and was left with twice the picture's dragons when #594 made the picture smaller. The
- * dragons are that height times --dragon-scale tall, sit half outside the button and
- * overhang above and below; the button reserves exactly that room (side padding so the
- * text clears them, a narrower width so their outer halves stay inside the column,
- * vertical margin for the overhang). */
+ * Both are one piece at one size. Everything is derived from one height, --switch-h, set once for
+ * both below: it follows the shorter viewport side (vmin), so the switch on the Players page or in
+ * the profile and the picture on the title are the same size on the same screen, and a 320px phone
+ * or a short landscape band shrinks both alike. The pennants are that height times --flag-scale
+ * tall and overhang above and below; the button reserves exactly that room (side padding so the
+ * text clears them, a narrower width so the stack stays inside the column, vertical margin for
+ * the overhang). */
 .campaign-switch {
   display: flex;
   flex-direction: column;
@@ -3868,12 +3864,15 @@ body:not(.legal-body) {
 .campaign-switch-btn, .campaign-emblem {
   /* The one size: 75% of the picture's first size, clamp(38px, 9vmin, 60px) (#594). */
   --switch-h: clamp(28.5px, 6.75vmin, 45px);
-  /* Young dragon (Campaign I): 402x480 art, 1.75x the button tall. */
-  --dragon-scale: 1.75;
-  --dragon-aspect: 0.8375;
-  --dragon-w: calc(var(--switch-h) * var(--dragon-scale) * var(--dragon-aspect));
-  /* How far each piece reaches out of the button: 45% of its width. */
-  --dragon-out: calc(var(--dragon-w) * 0.45);
+  /* Three overlapping pennants (about 0.62 as wide as tall), 2.1x the button tall, hang off its left edge. */
+  --flag-scale: 2.1;
+  --flag-h: calc(var(--switch-h) * var(--flag-scale));
+  --flag-w: calc(var(--flag-h) * 0.62);
+  /* Each pennant starts 72% of a pennant's width after the one before it, so they overlap. */
+  --flag-step: calc(var(--flag-w) * 0.72);
+  --flags-w: calc(var(--flag-w) + 2 * var(--flag-step));
+  /* The stack sticks 30% of its width out of the frame, and the frame shifts right by half of that to stay centred. */
+  --flag-out: calc(var(--flags-w) * 0.3);
   position: relative;
   display: flex;
   align-items: center;
@@ -3881,18 +3880,17 @@ body:not(.legal-body) {
   box-sizing: border-box;
   min-width: 0;
   width: auto;
-  max-width: calc(100% - 2 * var(--dragon-out));
+  max-width: calc(100% - var(--flag-out));
   height: var(--switch-h);
   /* The frame is 33px at the least (75% of 44px); the tap area stays 44px (::after). */
   min-height: 33px;
-  /* The overhang room is reserved for the taller pair (--dragon-room), not for the pair on
-   * show: the switch swaps young (1.75x) for ancient (2.1x) dragons, and a margin that
-   * followed --dragon-scale moved everything below the switch by 20px on every tap. */
-  --dragon-room: 2.1;
-  margin-block: calc(var(--switch-h) * (var(--dragon-room) - 1) / 2);
+  /* The pennants overhang above and below the frame; the margin reserves that room. */
+  margin-block: calc(var(--switch-h) * (var(--flag-scale) - 1) / 2);
   margin-inline: auto;
   padding-block: 0;
-  padding-inline: calc(var(--dragon-w) * 0.55);
+  /* The text starts after the part of the stack that sits inside the frame (70%) and a little air. */
+  padding-inline: calc(var(--flags-w) * 0.7 + 6px) 14px;
+  translate: calc(var(--flag-out) * 0.5) 0;
   overflow: visible;
   border: 2px solid var(--brass-light);
   border-radius: 8px;
@@ -3917,28 +3915,59 @@ body:not(.legal-body) {
   height: max(100%, 44px);
   translate: 0 -50%;
 }
-/* Ancient dragon (Campaign II): 354x480 art, 2.1x the button tall. */
-:is(.campaign-switch-btn, .campaign-emblem)[data-dragon="ancient"] {
-  --dragon-scale: 2.1;
-  --dragon-aspect: 0.7375;
-}
 .campaign-switch-btn:hover { border-color: var(--focus-ring); background: radial-gradient(120% 140% at 50% 0%, rgba(228, 197, 119, 0.26), transparent 62%), linear-gradient(145deg, #315641, #19372b); }
 .campaign-switch-btn:active { scale: 0.98; }
 .campaign-switch-btn:focus-visible, .campaign-emblem:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
-/* The pieces are decoration over the frame: absolutely placed, vertically centred, half
- * outside. `translate`, not `transform`: the reduced-motion rule resets transform on every
- * element and would pull the dragons back into the text. */
-.campaign-switch-dragon {
+/* The pennants are decoration over the frame: absolutely placed, vertically centred, hanging 30% out of it.
+ * `translate`, not `transform`: the reduced-motion rule resets transform on every element. The campaign being
+ * played (data-campaign on the button) is raised to the top and lit; the others sit lower and darker behind it.
+ * Nothing animates: a still picture costs a phone nothing. */
+.campaign-flags {
   position: absolute;
+  left: 0;
   top: 50%;
-  height: calc(var(--switch-h) * var(--dragon-scale));
-  width: auto;
-  max-width: none;
+  translate: -30% -50%;
+  width: var(--flags-w);
+  height: var(--flag-h);
   pointer-events: none;
-  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.6));
 }
-.campaign-switch-dragon--left { left: 0; translate: -45% -50%; }
-.campaign-switch-dragon--right { right: 0; translate: 45% -50%; }
+.campaign-flag {
+  position: absolute;
+  top: 0;
+  width: var(--flag-w);
+  z-index: 1;
+  translate: 0 6%;
+  filter: brightness(0.62) saturate(0.8) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.6));
+}
+.campaign-flag img { display: block; width: 100%; height: auto; image-rendering: pixelated; }
+.campaign-flag[data-n="1"] { left: 0; }
+.campaign-flag[data-n="2"] { left: var(--flag-step); }
+.campaign-flag[data-n="3"] { left: calc(2 * var(--flag-step)); }
+.campaign-flag-num {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 30%;
+  text-align: center;
+  font-family: var(--font-prose);
+  font-weight: 700;
+  font-size: calc(var(--flag-w) * 0.3);
+  line-height: 1;
+  color: var(--brass-light);
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.7);
+}
+:is(.campaign-switch-btn, .campaign-emblem)[data-campaign="1"] .campaign-flag[data-n="1"],
+:is(.campaign-switch-btn, .campaign-emblem)[data-campaign="2"] .campaign-flag[data-n="2"],
+:is(.campaign-switch-btn, .campaign-emblem)[data-campaign="3"] .campaign-flag[data-n="3"] {
+  z-index: 3;
+  translate: 0 0;
+  filter: drop-shadow(0 0 5px rgba(228, 197, 119, 0.65)) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.6));
+}
+/* The nearer neighbour of the one on top lies above the farthest. */
+:is(.campaign-switch-btn, .campaign-emblem)[data-campaign="1"] .campaign-flag[data-n="2"],
+:is(.campaign-switch-btn, .campaign-emblem)[data-campaign="2"] .campaign-flag[data-n="1"],
+:is(.campaign-switch-btn, .campaign-emblem)[data-campaign="2"] .campaign-flag[data-n="3"],
+:is(.campaign-switch-btn, .campaign-emblem)[data-campaign="3"] .campaign-flag[data-n="2"] { z-index: 2; }
 .campaign-switch-text {
   position: relative;
   z-index: 1;
@@ -3994,17 +4023,12 @@ body:not(.legal-body) {
   color: var(--brass-light);
   text-shadow: 0 2px 0 rgba(0, 0, 0, 0.55), 0 0 12px rgba(228, 197, 119, 0.35);
 }
-/* Campaign II is the one being played: the dragons glow a little brighter. */
-.campaign-switch-btn[aria-pressed="true"] .campaign-switch-dragon { filter: drop-shadow(0 0 6px rgba(228, 197, 119, 0.7)); }
 .campaign-emblem[hidden] { display: none; }
 /* A phone held sideways has no height to spare (the title's intro column, the Players
- * page): the ancient dragons barely overhang there, so the picture does not push "Choose
- * your difficulty" under the navigation. The switch follows it, so the two stay one size. */
+ * page): the pennants barely overhang there, so the picture does not push "Choose your
+ * difficulty" under the navigation. Switch and picture follow the same rule. */
 @media (orientation: landscape) and (max-height: 460px) {
-  :is(.campaign-switch-btn, .campaign-emblem)[data-dragon="ancient"] { --dragon-scale: 1.3; }
-  /* Here the young pair (1.75x) is the taller one. The picture is always ancient. */
-  .campaign-switch-btn { --dragon-room: 1.75; }
-  .campaign-emblem { --dragon-room: 1.3; }
+  :is(.campaign-switch-btn, .campaign-emblem) { --flag-scale: 1.3; }
 }
 /* end campaign switch */
 .m2-intro-math { font-size: 1.8em; text-align: center; margin: 0.4em 0; }

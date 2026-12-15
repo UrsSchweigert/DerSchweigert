@@ -1,13 +1,13 @@
 // campaign-switch.test.js — the campaign choice belongs to the player, the app keeps the
 // switch on the Players page and the web in the account profile, Campaign II is offered with
-// no level-40 gate, and the title shows the Campaign II picture only to a player who chose it.
+// no level-40 gate, and the title shows the pennants of the campaign being played.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import './campaigns/index.js';
 import { campaignEntry } from './campaigns/registry.js';
 import { FREE_LEVELS_2 } from './levels.js';
-import { createCampaignSelection, SELECTION_KEY_PREFIX, campaignDragon, campaignDragonSrc } from './campaign2/selection.js';
+import { createCampaignSelection, SELECTION_KEY_PREFIX } from './campaign2/selection.js';
 
 const i18n = readFileSync(new URL('./i18n.js', import.meta.url), 'utf8');
 const main = readFileSync(new URL('./main.js', import.meta.url), 'utf8');
@@ -70,17 +70,18 @@ test('Campaign II is offered with no level gate and no reveal flag', () => {
   assert.doesNotMatch(html, /level 40/i, 'no markup comment promises a level-40 reveal');
 });
 
-test('the title shows the Campaign II picture only while it is chosen, and it leads to the switch', () => {
-  assert.match(html, /<button type="button" id="campaign-emblem" class="campaign-emblem" data-title-target="family" data-dragon="ancient" hidden/);
-  assert.match(main, /emblem\.hidden = wrap\.hidden \|\| selectedCampaign === 1;/);
+test('the title shows the pennants of the campaign being played wherever the switch is offered, and it leads to the switch', () => {
+  assert.match(html, /<button type="button" id="campaign-emblem" class="campaign-emblem" data-title-target="family" data-campaign="1" hidden/);
+  assert.match(main, /emblem\.hidden = wrap\.hidden;\s*emblem\.dataset\.campaign = String\(selectedCampaign\);/);
+  for (const key of ['campaign.emblem1', 'campaign.emblem1.web']) assert.match(i18n, new RegExp(`'${key.replace(/\./g, '\\.')}': \\{ en: '[^']+', de: '[^']+' \\}`), key);
   // The web has no Players page: the picture opens the account profile that holds the switch.
   assert.match(main, /emblem\.removeAttribute\('data-title-target'\);[\s\S]{0,400}showAccountTab\(tabAccountProfile, accountProfilePanel\);/);
   assert.match(i18n, /'campaign\.emblem\.web': \{ en: '[^']*profile[^']*', de: '[^']*Profil[^']*' \}/);
 });
 
-test('the switch names the campaign being played, with dragons and in the menu colours', () => {
+test('the switch names the campaign being played, with pennants and in the menu colours', () => {
   assert.match(html, /id="genius-title" data-i18n="campaign\.switch\.title1">Arithmetic</);
-  assert.equal((html.match(/class="campaign-switch-dragon/g) ?? []).length, 4, 'two dragons on the switch, two on the picture');
+  assert.equal((html.match(/class="campaign-flag" data-n=/g) ?? []).length, 6, 'three pennants on the switch, three on the picture');
   for (const key of ['eyebrow1', 'eyebrow2', 'title1', 'title2', 'toGenius', 'toArithmetic', 'try']) {
     assert.match(i18n, new RegExp(`'campaign\\.switch\\.${key}': \\{ en: '[^']+', de: '[^']+' \\}`), key);
   }
@@ -90,43 +91,42 @@ test('the switch names the campaign being played, with dragons and in the menu c
   assert.doesNotMatch(rules.slice(0, rules.indexOf('/* end campaign switch */')), /#7c4dff|#cdb6ff|purple/i);
 });
 
-test('the switch and the picture scale with the space they get, dragons included', () => {
+test('the switch and the picture scale with the space they get, pennants included', () => {
   const rules = css.slice(css.indexOf('.campaign-switch {'), css.indexOf('/* end campaign switch */'));
-  // The dragons' outer halves stay inside the column (the old small-screen overflow).
-  assert.match(rules, /max-width: calc\(100% - 2 \* var\(--dragon-out\)\);/);
-  // The text clears the dragons and fits in the frame, the overhang has its room.
-  assert.match(rules, /padding-inline: calc\(var\(--dragon-w\) \* 0\.55\);/);
-  assert.match(rules, /margin-block: calc\(var\(--switch-h\) \* \(var\(--dragon-room\) - 1\) \/ 2\);/);
-  assert.doesNotMatch(rules, /margin-block: [^;]*--dragon-scale/, 'the room never follows the pair on show');
-  assert.match(rules, /\.campaign-switch-dragon \{[^}]*height: calc\(var\(--switch-h\) \* var\(--dragon-scale\)\);/);
-  // Pieces are placed with translate, never transform (the reduced-motion rule resets transform).
-  assert.match(rules, /\.campaign-switch-dragon--left \{ left: 0; translate: -45% -50%; \}/);
-  assert.match(rules, /\.campaign-switch-dragon--right \{ right: 0; translate: 45% -50%; \}/);
+  // The stack sticks out of the frame by --flag-out; the width leaves room for it.
+  assert.match(rules, /max-width: calc\(100% - var\(--flag-out\)\);/);
+  // The text clears the part of the stack inside the frame, the overhang has its room.
+  assert.match(rules, /padding-inline: calc\(var\(--flags-w\) \* 0\.7 \+ 6px\) 14px;/);
+  assert.match(rules, /margin-block: calc\(var\(--switch-h\) \* \(var\(--flag-scale\) - 1\) \/ 2\);/);
+  assert.match(rules, /--flag-h: calc\(var\(--switch-h\) \* var\(--flag-scale\)\);/);
+  // Pieces are placed with translate, never transform (the reduced-motion rule resets transform); nothing animates.
+  assert.match(rules, /\.campaign-flags \{[^}]*translate: -30% -50%;/);
   assert.doesNotMatch(rules, /(^|[^-])transform:/m);
+  assert.doesNotMatch(rules, /@keyframes|animation:/);
+  // The campaign being played is on top, whichever it is.
+  for (const n of [1, 2, 3]) {
+    assert.match(rules, new RegExp(`\\[data-campaign="${n}"\\] \\.campaign-flag\\[data-n="${n}"\\]`), `pennant ${n} can be raised`);
+  }
+  assert.match(rules, /\.campaign-flag\[data-n="3"\] \{ left: calc\(2 \* var\(--flag-step\)\); \}/);
 });
 
 // The owner asked for the dragon art on the Players page (app) and in the profile (web) to be
 // the same size as the title picture, which #594 made 25% smaller: clamp(38px, 9vmin, 60px)
 // became clamp(28.5px, 6.75vmin, 45px). The switch kept its own clamp(56px, 16cqi, 80px) and
 // so showed dragons twice as tall. Now both read one height and one set of scales.
-test('the switch and the title picture share one size, so their dragons cannot drift apart', () => {
+test('the switch and the title picture share one size, so their pennants cannot drift apart', () => {
   const rules = css.slice(css.indexOf('.campaign-switch {'), css.indexOf('/* end campaign switch */'));
   const shared = rules.match(/\n\.campaign-switch-btn, \.campaign-emblem \{([^}]*)\}/)[1];
   const [, low, fluid, high] = shared.match(/--switch-h: clamp\(([\d.]+)px, ([\d.]+)vmin, ([\d.]+)px\);/).map(Number);
   assert.deepEqual([low, fluid, high], [38 * 0.75, 9 * 0.75, 60 * 0.75]);
   assert.match(shared, new RegExp(`min-height: ${44 * 0.75}px;`));
-  assert.match(shared, /--dragon-scale: 1\.75;/);
-  // --switch-h and the dragon scales are set in the shared rules only: no rule for one of
+  assert.match(shared, /--flag-scale: 2\.1;/);
+  // --switch-h and the pennant scale are set in the shared rules only: no rule for one of
   // the two (a container query, a media query, a per-element override) may set its own.
   assert.equal((css.match(/--switch-h:/g) ?? []).length, 1, 'one --switch-h in the whole stylesheet');
   assert.doesNotMatch(rules, /@container/);
-  for (const [, selector, body] of rules.matchAll(/([^{}\n]+)\{([^{}]*--dragon-scale:[^{}]*)\}/g)) {
-    assert.match(selector.trim(), /^(\.campaign-switch-btn, \.campaign-emblem|:is\(\.campaign-switch-btn, \.campaign-emblem\)\[data-dragon="ancient"\])$/,
-      `${selector.trim()} sets --dragon-scale for only one of the two (${body.trim()})`);
-  }
-  assert.match(rules, /:is\(\.campaign-switch-btn, \.campaign-emblem\)\[data-dragon="ancient"\] \{\s*--dragon-scale: 2\.1;/);
   // The short-landscape scale (the title's intro column) applies to the switch as well.
-  assert.match(rules, /@media \(orientation: landscape\) and \(max-height: 460px\) \{\s*:is\(\.campaign-switch-btn, \.campaign-emblem\)\[data-dragon="ancient"\] \{ --dragon-scale: 1\.3; \}/);
+  assert.match(rules, /@media \(orientation: landscape\) and \(max-height: 460px\) \{\s*:is\(\.campaign-switch-btn, \.campaign-emblem\) \{ --flag-scale: 1\.3; \}/);
   // The text is shared too, with the readable floor: 7px small lines, 11px name.
   assert.match(rules, /\.campaign-switch-eyebrow \{[^}]*font-size: max\(7px, calc\(var\(--switch-h\) \* 0\.2\)\);/);
   assert.match(rules, /\.campaign-switch-title \{[^}]*font-size: max\(11px, calc\(var\(--switch-h\) \* 0\.38\)\);/);
@@ -147,19 +147,14 @@ test('the switch and the title picture share one size, so their dragons cannot d
 // Tapping the switch swaps the young pair (1.75x) for the ancient one (2.1x, 1.3x on a short
 // landscape screen). The overhang room used to follow the pair on show, so the Players page
 // and the profile below the switch jumped by 20px on every tap. The room is the taller pair's.
-test('the switch reserves the same room for both dragon pairs, so a tap moves nothing below it', () => {
+test('the switch and the picture reserve the same room whichever campaign is on top, so a tap moves nothing below', () => {
   const rules = css.slice(css.indexOf('.campaign-switch {'), css.indexOf('/* end campaign switch */'));
-  const num = re => Number(rules.match(re)[1]);
-  const young = num(/\n\.campaign-switch-btn, \.campaign-emblem \{[^}]*--dragon-scale: ([\d.]+);/);
-  const ancient = num(/\[data-dragon="ancient"\] \{\s*--dragon-scale: ([\d.]+);/);
-  const room = num(/\n\.campaign-switch-btn, \.campaign-emblem \{[^}]*--dragon-room: ([\d.]+);/);
-  assert.equal(room, Math.max(young, ancient));
-  const landscape = rules.slice(rules.indexOf('@media (orientation: landscape) and (max-height: 460px)'));
-  const ancientLandscape = num(/max-height: 460px\) \{\s*:is\([^)]*\)\[data-dragon="ancient"\] \{ --dragon-scale: ([\d.]+); \}/);
-  const switchRoom = Number(landscape.match(/\.campaign-switch-btn \{ --dragon-room: ([\d.]+); \}/)[1]);
-  assert.equal(switchRoom, Math.max(young, ancientLandscape));
-  // The title picture is always the ancient pair, so its room stays what it was.
-  assert.equal(Number(landscape.match(/\.campaign-emblem \{ --dragon-room: ([\d.]+); \}/)[1]), ancientLandscape);
+  // One scale for all three pennants: the room follows --flag-scale, never the pennant that is raised.
+  assert.equal((rules.match(/--flag-scale:/g) ?? []).length, 2, 'the default and the short-landscape value');
+  assert.match(rules, /margin-block: calc\(var\(--switch-h\) \* \(var\(--flag-scale\) - 1\) \/ 2\);/);
+  // Raising a pennant moves it inside the stack box, never the box.
+  const raised = rules.slice(rules.indexOf('[data-campaign="1"] .campaign-flag[data-n="1"]'));
+  assert.doesNotMatch(raised.slice(0, raised.indexOf('}')), /(width|height|margin|padding):/);
 });
 
 test('both campaign pieces keep a 44px tap area however small the frame is', () => {
@@ -172,36 +167,19 @@ test('both campaign pieces keep a 44px tap area however small the frame is', () 
   assert.match(rules, /\.campaign-switch-btn, \.campaign-emblem \{[^}]*position: relative;/);
 });
 
-test('the right dragon frames each campaign, and every piece exists', () => {
-  assert.deepEqual(campaignDragon(1), { kind: 'young', width: 402, height: 480 });
-  assert.deepEqual(campaignDragon(2), { kind: 'ancient', width: 354, height: 480 });
-  assert.equal(campaignDragon(undefined).kind, 'young', 'anything but Campaign II is Campaign I');
-  for (const campaign of [1, 2]) {
-    const { kind, width, height } = campaignDragon(campaign);
-    for (const side of ['left', 'right']) {
-      const src = campaignDragonSrc(kind, side);
-      const file = readFileSync(new URL(`../${src}`, import.meta.url));
-      // RIFF....WEBP, and the VP8X canvas size matches the declared width/height.
-      assert.equal(file.toString('latin1', 0, 4), 'RIFF', src);
-      assert.equal(file.toString('latin1', 8, 12), 'WEBP', src);
-      if (file.toString('latin1', 12, 16) === 'VP8X') {
-        assert.equal(file.readUIntLE(24, 3) + 1, width, `${src} width`);
-        assert.equal(file.readUIntLE(27, 3) + 1, height, `${src} height`);
-      }
-    }
+test('every campaign has its pennant, the markup starts in Campaign I and main.js follows the choice', () => {
+  for (const n of [1, 2, 3]) {
+    const file = readFileSync(new URL(`./art/ui/campaign-flag-${n}.webp`, import.meta.url));
+    assert.equal(file.toString('latin1', 0, 4), 'RIFF', `flag ${n}`);
+    assert.equal(file.toString('latin1', 8, 12), 'WEBP', `flag ${n}`);
   }
-  // The markup starts in Campaign I (young) on the switch; the title picture is Campaign II (ancient).
-  const button = html.slice(html.indexOf('id="genius-campaign-btn"'), html.indexOf('</button>', html.indexOf('id="genius-campaign-btn"')));
-  assert.match(html, /id="genius-campaign-btn" class="campaign-switch-btn" data-dragon="young"/);
-  assert.match(button, /src="game\/art\/ui\/campaign-dragon-young-left\.webp" alt="" width="402" height="480"/);
-  assert.match(button, /src="game\/art\/ui\/campaign-dragon-young-right\.webp" alt="" width="402" height="480"/);
-  const emblem = html.slice(html.indexOf('id="campaign-emblem"'), html.indexOf('</button>', html.indexOf('id="campaign-emblem"')));
-  assert.match(emblem, /campaign-dragon-ancient-left\.webp" alt="" width="354" height="480"/);
-  assert.match(emblem, /campaign-dragon-ancient-right\.webp" alt="" width="354" height="480"/);
-  // main.js swaps the pair with the campaign the button names.
-  assert.match(main, /const dragon = campaignDragon\(selectedCampaign\);[\s\S]{0,500}piece\.src = campaignDragonSrc\(dragon\.kind, side\);/);
-  assert.match(css, /\[data-dragon="ancient"\] \{\s*--dragon-scale: 2\.1;\s*--dragon-aspect: 0\.7375;/);
-  assert.doesNotMatch(html, /campaign-switch-dragon--mirror|campaign-switch-dragon" src="game\/intro-replay/);
+  assert.match(html, /id="genius-campaign-btn" class="campaign-switch-btn" data-campaign="1"/);
+  // The Roman numerals are live text on the art, and the pennants are decoration for screen readers.
+  assert.match(html, /<span class="campaign-flag-num">III<\/span>/);
+  assert.match(html, /<span class="campaign-flags" aria-hidden="true">/);
+  assert.match(main, /button\.dataset\.campaign = String\(selectedCampaign\);/);
+  assert.doesNotMatch(main, /campaignDragon/);
+  assert.doesNotMatch(html + css, /campaign-switch-dragon/);
 });
 
 test('the web profile that holds the switch scrolls instead of cutting it off', () => {

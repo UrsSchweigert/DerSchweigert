@@ -95,7 +95,7 @@ import { INTRO_TEXT_2 } from './campaign2/intro-text.js';
 import { INTRO_TEXT_3 } from './campaign3/intro-text.js';
 import { createCampaign2Progress } from './campaign2/progress.js';
 import { campaignEntry, campaignIdOf, enabledCampaignIds, isClientSide, totalLevelsOf, usesExactAnswers, abilityLevelOf } from './campaigns/index.js';
-import { createCampaignSelection, campaignDragon, campaignDragonSrc } from './campaign2/selection.js';
+import { createCampaignSelection } from './campaign2/selection.js';
 import { campaignSwitchVisible } from './campaign2/access.js';
 import { createCampaignBest } from './campaigns/best-score.js';
 import { createCampaignLevelScores } from './campaigns/level-scores.js';
@@ -2665,9 +2665,9 @@ function refreshLevelGrid() {
     }
   }
 }
-// The emblem's spoken label: Campaign II's keys keep their names, later campaigns add a number.
+// The emblem's spoken label: Campaign II's keys keep their names, the others add a number.
 function campaignEmblemKey(campaign, web) {
-  return `campaign.emblem${campaign > 2 ? campaign : ''}${web ? '.web' : ''}`;
+  return `campaign.emblem${campaign === 2 ? '' : campaign}${web ? '.web' : ''}`;
 }
 // One row per released campaign, the played one marked with a filled dot. A row picks that campaign
 // directly (the dragon button above still goes round them in turn).
@@ -2738,18 +2738,6 @@ async function renderCampaignSwitch() {
     if (status) { status.hidden = true; status.textContent = ''; }
     button.setAttribute('aria-pressed', String(inTwo));
     button.dataset.campaign = String(selectedCampaign);
-    // The dragon pair belongs to the campaign the button names: young for I, ancient for II.
-    const dragon = campaignDragon(selectedCampaign);
-    if (button.dataset.dragon !== dragon.kind) {
-      button.dataset.dragon = dragon.kind;
-      for (const side of ['left', 'right']) {
-        const piece = button.querySelector(`.campaign-switch-dragon--${side}`);
-        if (!piece) continue;
-        piece.width = dragon.width;
-        piece.height = dragon.height;
-        piece.src = campaignDragonSrc(dragon.kind, side);
-      }
-    }
     const note = document.getElementById('campaign2-note');
     if (note) {
       // The note describes Genius (fractions, powers, roots); it must not appear under another campaign.
@@ -2757,21 +2745,20 @@ async function renderCampaignSwitch() {
       note.textContent = t(platform.isApp ? 'campaign2.note.app' : 'campaign2.note.web');
     }
   }
-  // The title shows the Campaign II picture only to a player who chose it; the switch itself
-  // is in the player dialog (app) or the profile (web).
+  // The title shows the pennants of the campaign being played wherever the switch is offered;
+  // the switch itself is in the player dialog (app) or the profile (web).
   const emblem = document.getElementById('campaign-emblem');
   if (emblem) {
-    emblem.hidden = wrap.hidden || selectedCampaign === 1;
-    // The picture names the campaign being played (its markup starts as Campaign II).
+    emblem.hidden = wrap.hidden;
+    emblem.dataset.campaign = String(selectedCampaign);
+    // The picture names the campaign being played.
     for (const [selector, key] of [['.campaign-switch-eyebrow', `campaign.switch.eyebrow${selectedCampaign}`], ['.campaign-switch-title', `campaign.switch.title${selectedCampaign}`]]) {
       const el = emblem.querySelector(selector);
-      if (el && selectedCampaign !== 1) { el.dataset.i18n = key; el.textContent = t(key); }
+      if (el) { el.dataset.i18n = key; el.textContent = t(key); }
     }
-    if (selectedCampaign !== 1) {
-      const labelKey = campaignEmblemKey(selectedCampaign, !platform.isApp);
-      emblem.dataset.i18nAriaLabel = labelKey;
-      emblem.setAttribute('aria-label', t(labelKey));
-    }
+    const labelKey = campaignEmblemKey(selectedCampaign, !platform.isApp);
+    emblem.dataset.i18nAriaLabel = labelKey;
+    emblem.setAttribute('aria-label', t(labelKey));
   }
   renderTitleDifficulties();
   // The Levels page follows the campaign too, not only the title line.
