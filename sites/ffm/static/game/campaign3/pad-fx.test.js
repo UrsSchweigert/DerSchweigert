@@ -92,3 +92,14 @@ test('the pad reveals the answer on a miss and the idle pad replaces the answer 
   const main = await readFile(new URL('../main.js', import.meta.url), 'utf8');
   assert.match(main, /cfg\.inputMode === 'swipe'\) input\.showIdlePad/);
 });
+
+test('the pad gives way to a short screen instead of wrapping off the right edge (iPhone SE)', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const css = await readFile(new URL('../../styles.css', import.meta.url), 'utf8');
+  // The portrait answer zone wraps; with a pad in it the zone must not, and the pad must be allowed to shrink.
+  assert.match(css, /#input-zone:has\(> #angle-pad:not\(\[hidden\]\)\) \{ flex-wrap: nowrap; \}/);
+  const rule = /#game-wrap\[data-layout\] #input-zone > #angle-pad \{([^}]*)\}/.exec(css)?.[1] ?? '';
+  assert.match(rule, /flex: 0 1 min\(88vw, 46vh, 420px\)/, 'basis is the old size, shrink is on');
+  assert.match(rule, /min-height: 0/);
+  assert.match(css, /@media \(max-height: 720px\)[\s\S]{0,300}app-encounter-swords \{ display: none !important; \}/);
+});

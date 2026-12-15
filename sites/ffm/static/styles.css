@@ -4057,7 +4057,22 @@ body:not(.legal-body) {
 #angle-pad.miss .pad-disc { stroke: #ff5d4d; stroke-width: 3; }
 #angle-pad:focus-visible { outline: 3px solid #f2b84b; }
 #angle-pad .pad-hint { position: absolute; left: 0; right: 0; bottom: -1.7em; margin: 0; text-align: center; font-size: .85rem; color: #f4efe1; min-height: 1em; pointer-events: none; }
-#game-wrap[data-layout] #input-zone > #angle-pad { flex: 0 0 auto; }
+/* The pad takes what height the swords and the spell row leave, and gives way before it wraps: the zone wraps,
+ * so a pad taller than the free height (an iPhone SE has about 200px) used to start a second column off the
+ * right edge. The bottom margin holds the readout line under the circle. */
+#game-wrap[data-layout] #input-zone:has(> #angle-pad:not([hidden])) { flex-wrap: nowrap; }
+#game-wrap[data-layout] #input-zone > #angle-pad {
+  flex: 0 1 min(88vw, 46vh, 420px);
+  min-height: 0;
+  width: auto;
+  max-width: 88vw;
+  margin-block: auto 1.9em;
+}
+/* On a short phone (an iPhone SE) the decorative sword row would cost the circle 25px of its diameter; the
+ * header's progress bar already says how far through the level the child is. */
+@media (max-height: 720px) {
+  #game-wrap[data-layout="portrait"] #input-zone:has(> #angle-pad:not([hidden])) > .app-encounter-swords { display: none !important; }
+}
 
 /* Drawing needs an upright phone. Where the lock was refused, a sideways phone gets a full-screen
  * request to turn it; desktops (fine pointer) are never asked. */
