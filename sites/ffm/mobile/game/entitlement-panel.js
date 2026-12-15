@@ -11,6 +11,7 @@
 // platform's real gating rule, never from fixed copy.
 
 import {
+  ANGLES_PRODUCT_ID,
   CAMPAIGN2_PRODUCT_ID,
   PURCHASE_OUTCOMES,
   RESTORE_OUTCOMES,
@@ -37,6 +38,9 @@ export const STRINGS = Object.freeze({
   'entitlement.campaign1.title': { en: 'Campaign I: Arithmetic', de: 'Abenteuer I: Rechnen' },
   'entitlement.campaign2.title': { en: 'Campaign II: Genius', de: 'Abenteuer II: Genie' },
   'entitlement.campaign2.owned': { en: 'Campaign II unlocked', de: 'Abenteuer II freigeschaltet' },
+  'entitlement.angles.title': { en: 'Campaign III: Angles and Trigonometry', de: 'Abenteuer III: Winkel und Trigonometrie' },
+  'entitlement.angles.owned': { en: 'Campaign III unlocked', de: 'Abenteuer III freigeschaltet' },
+  'entitlement.angles.offer': { en: 'Thirty levels of angles, triangles and trigonometry: draw every cut with your finger. The first three levels are free to try. A separate one-time purchase; it does not need the full unlock.', de: 'Dreißig Level zu Winkeln, Dreiecken und Trigonometrie: Zeichne jeden Schnitt mit dem Finger. Die ersten drei Level kannst du gratis testen. Ein eigener Einmalkauf; die Vollversion ist dafür nicht nötig.' },
   'entitlement.campaign2.offer': { en: 'Forty more levels of fractions, powers, roots and logarithms. A separate one-time purchase; it does not need the full unlock.', de: 'Vierzig weitere Level mit Brüchen, Potenzen, Wurzeln und Logarithmen. Ein eigener Einmalkauf; die Vollversion ist dafür nicht nötig.' },
 });
 
@@ -136,6 +140,8 @@ export function buildEntitlementMarkup({
   // Campaign II: null when the platform cannot sell it (then the section is left out),
   // else { owned, price }. It never depends on statusKey: the products are independent.
   campaign2 = null,
+  // Campaign III, the same shape and rules as campaign2.
+  angles = null,
 } = {}) {
   const loc = resolveLocale(locale);
   const buy = price
@@ -150,7 +156,7 @@ export function buildEntitlementMarkup({
     `     data-entitlement-outcome="${escapeHtml(outcomeKey)}">`,
   ];
   // Listed next to Campaign II, the full unlock is named as the campaign it opens.
-  if (campaign2) {
+  if (campaign2 || angles) {
     lines.push(`  <h2 class="entitlement-title">${escapeHtml(entitlementText('entitlement.campaign1.title', loc))}</h2>`);
   } else if (!full) {
     lines.push(`  <h2 class="entitlement-title">${escapeHtml(entitlementText('entitlement.title', loc))}</h2>`);
@@ -165,7 +171,7 @@ export function buildEntitlementMarkup({
     ? `    <button type="button" class="diff-btn action-primary" data-entitlement-action="buy"${disabled}>${escapeHtml(buy)}</button>`
     : null;
   const restoreButton = `    <button type="button" class="diff-btn" data-entitlement-action="restore"${disabled}>${escapeHtml(restore)}</button>`;
-  if (!campaign2) {
+  if (!campaign2 && !angles) {
     lines.push('  <div class="entitlement-actions">');
     if (buyButton) lines.push(buyButton);
     lines.push(restoreButton);
@@ -173,23 +179,27 @@ export function buildEntitlementMarkup({
   } else if (buyButton) {
     lines.push('  <div class="entitlement-actions">', buyButton, '  </div>');
   }
-  if (campaign2) {
-    const owned = campaign2.owned === true;
-    const buy2 = campaign2.price
-      ? paywallText('paywall.buy', loc, { price: campaign2.price })
-      : paywallText('paywall.campaign2.buyNoPrice', loc);
-    lines.push(`  <section class="entitlement-product entitlement-campaign2" data-entitlement-campaign2="${owned ? 'owned' : 'offered'}">`);
-    lines.push(`    <h2 class="entitlement-title">${escapeHtml(entitlementText('entitlement.campaign2.title', loc))}</h2>`);
+  const extraSection = (product, extra, action, cssName) => {
+    const owned = extra.owned === true;
+    const buyExtra = extra.price
+      ? paywallText('paywall.buy', loc, { price: extra.price })
+      : paywallText(`paywall.${product}.buyNoPrice`, loc);
+    lines.push(`  <section class="entitlement-product entitlement-${cssName}" data-entitlement-${cssName}="${owned ? 'owned' : 'offered'}">`);
+    lines.push(`    <h2 class="entitlement-title">${escapeHtml(entitlementText(`entitlement.${product}.title`, loc))}</h2>`);
     if (owned) {
-      lines.push(`    <p class="entitlement-status">${escapeHtml(entitlementText('entitlement.campaign2.owned', loc))}</p>`);
+      lines.push(`    <p class="entitlement-status">${escapeHtml(entitlementText(`entitlement.${product}.owned`, loc))}</p>`);
     } else {
-      lines.push(`    <p class="entitlement-unlock">${escapeHtml(entitlementText('entitlement.campaign2.offer', loc))}</p>`);
+      lines.push(`    <p class="entitlement-unlock">${escapeHtml(entitlementText(`entitlement.${product}.offer`, loc))}</p>`);
       lines.push('    <div class="entitlement-actions">');
-      lines.push(`      <button type="button" class="diff-btn action-primary" data-entitlement-action="buyCampaign2"${disabled}>${escapeHtml(buy2)}</button>`);
+      lines.push(`      <button type="button" class="diff-btn action-primary" data-entitlement-action="${action}"${disabled}>${escapeHtml(buyExtra)}</button>`);
       lines.push('    </div>');
     }
     lines.push('  </section>');
-    // One Restore under both products: the store restores every purchase at once.
+  };
+  if (campaign2) extraSection('campaign2', campaign2, 'buyCampaign2', 'campaign2');
+  if (angles) extraSection('angles', angles, 'buyAngles', 'angles');
+  if (campaign2 || angles) {
+    // One Restore under every product: the store restores every purchase at once.
     lines.push('  <div class="entitlement-actions">', restoreButton, '  </div>');
   }
   if (!full || outcomeText) {
@@ -229,7 +239,7 @@ export function createDomEntitlementView({ root } = {}) {
   return {
     render(markup, handlers = {}) {
       root.innerHTML = markup;
-      for (const action of ['buy', 'buyCampaign2', 'restore']) {
+      for (const action of ['buy', 'buyCampaign2', 'buyAngles', 'restore']) {
         root
           .querySelector(`[data-entitlement-action="${action}"]`)
           ?.addEventListener('click', handlers[action]);
@@ -270,6 +280,8 @@ export function createEntitlementPanel({
   onExtrasRestored = () => {},
   // Called after Campaign II was bought here, so the caller can refresh the campaign switch.
   onCampaign2Granted = () => {},
+  // Called after Campaign III was bought here, for the same reason.
+  onAnglesGranted = () => {},
   probe = probeFreeLevels,
 } = {}) {
   if (!platform || typeof platform.getBillingStatus !== 'function') {
@@ -294,7 +306,16 @@ export function createEntitlementPanel({
 
   let status = null;
   let product = null;
+  // Campaign III is offered under the same rule, through the same store.
+  const anglesStore = {
+    productId: ANGLES_PRODUCT_ID,
+    queryProduct: () => store.queryProduct(ANGLES_PRODUCT_ID),
+    purchase: (options = {}) => store.purchase({ ...options, productId: ANGLES_PRODUCT_ID }),
+    restore: (options) => store.restore(options),
+  };
+
   let campaign2 = sellsCampaign2 ? { owned: false, price: null } : null;
+  let angles = sellsCampaign2 ? { owned: false, price: null } : null;
   let freeCount = null;
   let outcome = null;
   let busy = false;
@@ -333,8 +354,9 @@ export function createEntitlementPanel({
       busy,
       showBuy: !premium && statusKey !== 'error',
       campaign2,
+      angles,
     });
-    screen.render(markup, { buy, buyCampaign2, restore });
+    screen.render(markup, { buy, buyCampaign2, buyAngles, restore });
     screen.setBusy(busy);
   }
 
@@ -363,6 +385,7 @@ export function createEntitlementPanel({
       if (destroyed || version !== loadVersion) return null;
       product = queried?.product ?? null;
       await readCampaign2();
+      await readAngles();
       if (destroyed || version !== loadVersion) return null;
       return status;
     } catch {
@@ -386,6 +409,15 @@ export function createEntitlementPanel({
     try { owned = ((await platform.getOwnedProductIds()) ?? []).includes(CAMPAIGN2_PRODUCT_ID); } catch { owned = false; }
     const queried = owned ? null : await campaign2Store.queryProduct().catch(() => ({ product: null }));
     campaign2 = { owned, price: owned ? null : priceLabel(queried?.product) };
+  }
+
+  // Owned and price of Campaign III, read the same way.
+  async function readAngles() {
+    if (!sellsCampaign2) return;
+    let owned = false;
+    try { owned = ((await platform.getOwnedProductIds()) ?? []).includes(ANGLES_PRODUCT_ID); } catch { owned = false; }
+    const queried = owned ? null : await anglesStore.queryProduct().catch(() => ({ product: null }));
+    angles = { owned, price: owned ? null : priceLabel(queried?.product) };
   }
 
   const silentView = () => ({ render() {}, setStatus() {}, setBusy() {}, close() {} });
@@ -415,6 +447,7 @@ export function createEntitlementPanel({
     try { owned = (await platform.getOwnedProductIds()) ?? []; } catch { owned = []; }
     if (owned.length) onExtrasRestored(owned);
     if (campaign2) campaign2 = { ...campaign2, owned: owned.includes(CAMPAIGN2_PRODUCT_ID) || campaign2.owned };
+    if (angles) angles = { ...angles, owned: owned.includes(ANGLES_PRODUCT_ID) || angles.owned };
     return owned;
   }
 
@@ -450,6 +483,37 @@ export function createEntitlementPanel({
     }
   }
 
+  // Campaign III is bought the same way, bound to its own product.
+  async function buyAngles() {
+    if (!sellsCampaign2 || busy || destroyed) return null;
+    busy = true;
+    outcome = null;
+    render();
+    try {
+      const result = await createPaywall({
+        platform,
+        locale: resolveLocale(getLocale()),
+        product: 'angles',
+        purchaseStore: anglesStore,
+        gateUi,
+        view: silentView(),
+        onGranted: () => onAnglesGranted(),
+      }).buy();
+      const mapped = outcomeFromResult(result, 'buy');
+      outcome = result?.granted ? { key: 'paywall.angles.success', error: false } : mapped;
+      if (result?.granted) angles = { ...angles, owned: true };
+      return result;
+    } catch {
+      outcome = { key: 'paywall.error', error: true };
+      return null;
+    } finally {
+      if (!destroyed) {
+        busy = false;
+        render();
+      }
+    }
+  }
+
   async function run(action) {
     if (busy || destroyed) return null;
     busy = true;
@@ -463,6 +527,8 @@ export function createEntitlementPanel({
         const extras = await restoreExtras(result);
         if (extras.includes(CAMPAIGN2_PRODUCT_ID)) {
           outcome = { key: result?.granted ? 'paywall.restoredAll' : 'paywall.campaign2.restored', error: false };
+        } else if (extras.includes(ANGLES_PRODUCT_ID)) {
+          outcome = { key: result?.granted ? 'paywall.restoredAll' : 'paywall.angles.restored', error: false };
         }
       }
       return result;
@@ -504,10 +570,12 @@ export function createEntitlementPanel({
     render,
     buy,
     buyCampaign2,
+    buyAngles,
     restore,
     destroy,
     getStatus: () => status,
     getCampaign2: () => campaign2,
+    getAngles: () => angles,
     getFreeCount: () => freeCount,
     getOutcome: () => outcome,
   };

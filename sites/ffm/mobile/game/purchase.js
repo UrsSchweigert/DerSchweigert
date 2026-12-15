@@ -30,15 +30,12 @@ export const CAMPAIGN2_PRODUCT_ID = 'arithmoslayer_genius_unlock';
 
 /**
  * Campaign 3 (Angles and Trigonometry), a third non-consumable. Keep it equal to ANGLES_PRODUCT_ID
- * in static/game/campaign3/access.js (a test fails if they drift apart). Not in CATALOGUE_IDS yet.
+ * in static/game/campaign3/access.js (a test fails if they drift apart). 
  */
 export const ANGLES_PRODUCT_ID = 'arithmoslayer_angles_unlock';
 
-/**
- * The catalogue ids, in a stable order. ANGLES_PRODUCT_ID joins when the app can sell it: until the
- * product exists in both stores, asking them about it would only produce errors.
- */
-export const CATALOGUE_IDS = Object.freeze([PRODUCT_ID, CAMPAIGN2_PRODUCT_ID]);
+/** The catalogue ids, in a stable order. */
+export const CATALOGUE_IDS = Object.freeze([PRODUCT_ID, CAMPAIGN2_PRODUCT_ID, ANGLES_PRODUCT_ID]);
 
 /** Google Play / StoreKit product type for a one-time purchase. */
 export const PRODUCT_TYPE = 'inapp';

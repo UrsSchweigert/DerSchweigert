@@ -11,7 +11,13 @@ import {
   createPurchaseStore,
   createPurchasesPlugin,
 } from './purchase.js';
-import { CAMPAIGN2_PRODUCT_ID } from './purchase.js';
+import { ANGLES_PRODUCT_ID, CAMPAIGN2_PRODUCT_ID } from './purchase.js';
+
+// The extra non-consumables, by the `product` option: the store id and the i18n key group.
+const EXTRA_PRODUCTS = Object.freeze({
+  campaign2: { id: CAMPAIGN2_PRODUCT_ID, group: 'campaign2' },
+  angles: { id: ANGLES_PRODUCT_ID, group: 'angles' },
+});
 import { DEFAULT_LOCALE, resolveLocale } from './parental-gate.js';
 
 export const STRINGS = Object.freeze({
@@ -24,6 +30,11 @@ export const STRINGS = Object.freeze({
   'paywall.campaign2.description': { en: 'Forty more levels of fractions, powers, roots and logarithms. One purchase, yours to keep.', de: 'Vierzig weitere Level mit Brüchen, Potenzen, Wurzeln und Logarithmen. Ein Kauf, für immer.' },
   'paywall.campaign2.buyNoPrice': { en: 'Buy Campaign II', de: 'Abenteuer II kaufen' },
   'paywall.campaign2.success': { en: 'Purchase complete. Campaign II is unlocked.', de: 'Kauf abgeschlossen. Abenteuer II ist freigeschaltet.' },
+  'paywall.angles.title': { en: 'Unlock Campaign III', de: 'Abenteuer III freischalten' },
+  'paywall.angles.description': { en: 'Thirty levels of angles, triangles and trigonometry: draw every cut with your finger. One purchase, yours to keep.', de: 'Dreißig Level zu Winkeln, Dreiecken und Trigonometrie: Zeichne jeden Schnitt mit dem Finger. Ein Kauf, für immer.' },
+  'paywall.angles.buyNoPrice': { en: 'Buy Campaign III', de: 'Abenteuer III kaufen' },
+  'paywall.angles.success': { en: 'Purchase complete. Campaign III is unlocked.', de: 'Kauf abgeschlossen. Abenteuer III ist freigeschaltet.' },
+  'paywall.angles.restored': { en: 'Purchase restored. Campaign III is unlocked.', de: 'Kauf wiederhergestellt. Abenteuer III ist freigeschaltet.' },
   'paywall.campaign2.restored': { en: 'Purchase restored. Campaign II is unlocked.', de: 'Kauf wiederhergestellt. Abenteuer II ist freigeschaltet.' },
   'paywall.close': { en: 'Not now', de: 'Später' },
   'paywall.success': { en: 'Purchase complete. All levels and hero themes are unlocked.', de: 'Kauf abgeschlossen. Alle Level und Heldenfarben sind freigeschaltet.' },
@@ -65,15 +76,15 @@ export function priceLabel(product) {
  */
 export function buildPaywallMarkup({ locale = DEFAULT_LOCALE, price = null, product = 'full' } = {}) {
   const loc = resolveLocale(locale);
-  const campaign2 = product === 'campaign2';
+  const extra = EXTRA_PRODUCTS[product] ?? null;
   const buy = price
     ? paywallText('paywall.buy', loc, { price })
-    : paywallText(campaign2 ? 'paywall.campaign2.buyNoPrice' : 'paywall.buyNoPrice', loc);
+    : paywallText(extra ? `paywall.${extra.group}.buyNoPrice` : 'paywall.buyNoPrice', loc);
   return [
     '<div class="paywall-card overlay-card" role="dialog" aria-modal="true"',
     '     aria-labelledby="paywall-title" aria-describedby="paywall-description">',
-    `  <h2 id="paywall-title">${escapeHtml(paywallText(campaign2 ? 'paywall.campaign2.title' : 'paywall.title', loc))}</h2>`,
-    `  <p id="paywall-description">${escapeHtml(paywallText(campaign2 ? 'paywall.campaign2.description' : 'paywall.description', loc))}</p>`,
+    `  <h2 id="paywall-title">${escapeHtml(paywallText(extra ? `paywall.${extra.group}.title` : 'paywall.title', loc))}</h2>`,
+    `  <p id="paywall-description">${escapeHtml(paywallText(extra ? `paywall.${extra.group}.description` : 'paywall.description', loc))}</p>`,
     '  <div class="paywall-actions">',
     `    <button type="button" class="diff-btn action-primary" data-paywall-action="buy">${escapeHtml(buy)}</button>`,
     `    <button type="button" class="diff-btn" data-paywall-action="restore">${escapeHtml(paywallText('paywall.restore', loc))}</button>`,
@@ -164,9 +175,9 @@ export function createDomGateUi({ doc = globalThis.document } = {}) {
  * the platform's cached entitlement now says premium_access; the controller
  * refreshes it from the store before calling onGranted, so a refund that lands
  * between purchase and refresh still leaves the level locked.
- * `product: 'campaign2'` sells Campaign II (a second non-consumable) instead of the full unlock;
+ * `product: 'campaign2'` sells Campaign II (a second non-consumable) and `'angles'` Campaign III, instead of the full unlock;
  * it is granted once the platform reports the product as owned.
- * @param {{platform: object, locale?: string, product?: 'full'|'campaign2', onGranted?: Function, purchaseStore?: object, plugin?: object, gateUi?: object, view?: object}} options
+ * @param {{platform: object, locale?: string, product?: 'full'|'campaign2'|'angles', onGranted?: Function, purchaseStore?: object, plugin?: object, gateUi?: object, view?: object}} options
  * @returns {{open: Function, close: Function, buy: Function, restore: Function}}
  */
 export function createPaywall({
@@ -183,13 +194,13 @@ export function createPaywall({
     throw new TypeError('paywall needs a platform with refreshEntitlement');
   }
   const loc = resolveLocale(locale);
-  const campaign2 = product === 'campaign2';
-  if (campaign2 && typeof platform.getOwnedProductIds !== 'function') {
-    throw new TypeError('the Campaign II paywall needs a platform with getOwnedProductIds');
+  const extra = EXTRA_PRODUCTS[product] ?? null;
+  if (extra && typeof platform.getOwnedProductIds !== 'function') {
+    throw new TypeError('an extra-product paywall needs a platform with getOwnedProductIds');
   }
   const store = purchaseStore ?? createPurchaseStore({
     plugin: plugin ?? createPurchasesPlugin(),
-    ...(campaign2 ? { productId: CAMPAIGN2_PRODUCT_ID } : {}),
+    ...(extra ? { productId: extra.id } : {}),
   });
   const ui = gateUi ?? createDomGateUi();
   const screen = view ?? createDomPaywallView();
@@ -213,13 +224,13 @@ export function createPaywall({
     }
   };
   const grant = async (outcome, key) => {
-    const status = campaign2
-      ? await withBusy(async () => ({ premium_access: (await platform.getOwnedProductIds()).includes(CAMPAIGN2_PRODUCT_ID) }))
+    const status = extra
+      ? await withBusy(async () => ({ premium_access: (await platform.getOwnedProductIds()).includes(extra.id) }))
       : await withBusy(() => platform.refreshEntitlement());
     if (!status?.premium_access) {
       return { outcome, granted: false, status, message: message('paywall.error', {}, true) };
     }
-    const doneKey = campaign2 ? key.replace('paywall.', 'paywall.campaign2.') : key;
+    const doneKey = extra ? key.replace('paywall.', `paywall.${extra.group}.`) : key;
     message(doneKey);
     screen.close?.();
     onGranted();
