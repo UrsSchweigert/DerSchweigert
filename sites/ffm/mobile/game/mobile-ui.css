@@ -249,7 +249,8 @@
   color: var(--ivory, #f0f0f0);
 }
 
-.entitlement-panel h2 {
+.entitlement-panel h2,
+.entitlement-panel h3 {
   margin: 0;
 }
 
@@ -257,6 +258,7 @@
  * card (version, what is free, Restore), not running text. */
 .entitlement-panel,
 .entitlement-panel h2,
+.entitlement-panel h3,
 .entitlement-panel p {
   text-align: center;
 }
