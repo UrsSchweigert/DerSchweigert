@@ -8,10 +8,10 @@ export function generateGameProblem3(level, seed, options = {}) {
   const p = generateProblem3(level, seed, options);
   const sized = ['name', 'side', 'ratio', 'special', 'solve', 'inverse', 'quadrant', 'circle', 'reference', 'locate'].includes(p.kind) ? null : `${p.target}°`;
   const questions = {
-    construct: `CUT ${sized}`,
-    complement: `COMPLEMENT OF ${p.given}°`,
-    supplement: `SUPPLEMENT OF ${p.given}°`,
-    clockwise: `CUT ${p.given}° CLOCKWISE`,
+    construct: `Cut ${sized}`,
+    complement: `Complement of ${p.given}°`,
+    supplement: `Supplement of ${p.given}°`,
+    clockwise: `Cut ${p.given}° clockwise`,
     triangle: p.text,
     isosceles: p.text,
     exterior: p.text,
@@ -20,12 +20,12 @@ export function generateGameProblem3(level, seed, options = {}) {
     inverse: p.text,
     reference: p.text,
     locate: p.text,
-    quadrant: `QUADRANT OF ${p.target}°`,
-    circle: `${(p.fn ?? '').toUpperCase()} ${p.target}°`,
-    special: `${(p.fn ?? "").toUpperCase()} ${p.target}°`,
-    name: 'WHAT KIND?',
-    side: 'GOLD SIDE?',
-    measure: 'HOW WIDE?',
+    quadrant: `Quadrant of ${p.target}°`,
+    circle: `${p.fn ?? ''} ${p.target}°`,
+    special: `${p.fn ?? ''} ${p.target}°`,
+    name: 'What kind?',
+    side: 'Gold side?',
+    measure: 'How wide?',
   };
   return {
     ...p,

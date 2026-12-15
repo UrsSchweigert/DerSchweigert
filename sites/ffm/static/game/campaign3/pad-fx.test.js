@@ -1,0 +1,66 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { strokeLength, strokePower, resample, spikeOutline, buzzMs, buzzesBetween, BUZZ_EVERY, createSparks, MAX_SPARKS } from './pad-fx.js';
+
+const line = (n, len) => Array.from({ length: n }, (_, i) => ({ x: 50 + (len * i) / (n - 1), y: 50 }));
+
+test('stroke length and power grow with the line and stop at the rim', () => {
+  assert.equal(strokeLength([]), 0);
+  assert.ok(Math.abs(strokeLength(line(10, 30)) - 30) < 1e-9);
+  assert.equal(strokePower(0), 0);
+  assert.equal(strokePower(20), 0.5);
+  assert.equal(strokePower(400), 1);
+});
+
+test('resampling keeps the ends and spaces the points evenly', () => {
+  const out = resample(line(60, 40), 2);
+  assert.deepEqual(out[0], { x: 50, y: 50 });
+  assert.ok(Math.abs(out[out.length - 1].x - 90) < 0.5);
+  for (let i = 1; i < out.length - 1; i++) assert.ok(Math.abs(Math.hypot(out[i].x - out[i - 1].x, out[i].y - out[i - 1].y) - 2) < 1e-6);
+});
+
+test('the spiked outline is a closed polygon that tapers at both ends, and is empty for a tap', () => {
+  assert.equal(spikeOutline([{ x: 50, y: 50 }]), '');
+  assert.equal(spikeOutline(line(3, 1)), '');
+  const poly = spikeOutline(line(40, 30)).split(' ').map(p => p.split(',').map(Number));
+  assert.ok(poly.length >= 20);
+  assert.ok(poly.every(([x, y]) => Number.isFinite(x) && Number.isFinite(y)));
+  const widest = Math.max(...poly.map(([, y]) => Math.abs(y - 50)));
+  assert.ok(widest > 3 && widest <= 3.8 + 1e-9, `spikes stand off the line: ${widest}`);
+  assert.ok(Math.abs(poly[0][1] - 50) < 1e-9, 'the tail is a point');
+});
+
+test('buzzes get longer as the stroke grows, and each is earned once', () => {
+  assert.ok(buzzMs(0) < buzzMs(0.5) && buzzMs(0.5) < buzzMs(1));
+  assert.equal(buzzMs(2), buzzMs(1));
+  assert.deepEqual(buzzesBetween(0, BUZZ_EVERY - 1), []);
+  const first = buzzesBetween(0, 3 * BUZZ_EVERY);
+  assert.deepEqual(first.map(b => b.at), [BUZZ_EVERY, 2 * BUZZ_EVERY, 3 * BUZZ_EVERY]);
+  assert.ok(first[2].ms > first[0].ms);
+  assert.deepEqual(buzzesBetween(3 * BUZZ_EVERY, 3 * BUZZ_EVERY + 1), [], 'a buzz already given is not given again');
+});
+
+test('sparks fly, fade and are capped', () => {
+  let n = 0.1;
+  const sparks = createSparks(() => (n = (n * 7.3 + 0.13) % 1));
+  sparks.emit(50, 50, 500, 1);
+  assert.equal(sparks.live.length, MAX_SPARKS);
+  for (let i = 0; i < 40; i++) sparks.step(0.05);
+  assert.equal(sparks.live.length, 0, 'every spark dies within a second');
+  sparks.emit(50, 50, 5, 0);
+  sparks.clear();
+  assert.equal(sparks.live.length, 0);
+});
+
+test('the pad is wired to the effects: layers, corners, sparks pool, buzz and a reduced-motion check', async () => {
+  const { readFileSync } = await import('node:fs');
+  const src = readFileSync(new URL('./angle-pad.js', import.meta.url), 'utf8');
+  for (const cls of ['pad-grain', 'pad-ticks', 'pad-corners', 'pad-spikes', 'pad-glow', 'pad-stroke', 'pad-sparks', 'pad-halo']) {
+    assert.ok(src.includes(`class="${cls}"`), cls);
+  }
+  assert.match(src, /globalThis\.ffmHaptics\?\.pulse\?\.\(ms\)/);
+  assert.match(src, /prefers-reduced-motion: reduce/);
+  const css = readFileSync(new URL('../../styles.css', import.meta.url), 'utf8');
+  assert.match(css, /@media \(prefers-reduced-motion: no-preference\) \{\s*#angle-pad\.live \.pad-halo \{ animation: pad-pulse/);
+  assert.match(css, /--pad-power/);
+});

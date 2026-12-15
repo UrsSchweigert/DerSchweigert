@@ -51,7 +51,7 @@ test('level 19 names sides in every orientation, and level 20 is a boss of angle
     assert.equal(p.answer, p.highlight);
     highlights.add(p.highlight);
     rots.add(p.shape.rot);
-    assert.equal(generateGameProblem3(19, seed).question, 'GOLD SIDE?');
+    assert.equal(generateGameProblem3(19, seed).question, 'Gold side?');
     assert.equal(generateGameProblem3(19, seed).revealText, p.answer.toUpperCase());
   }
   assert.deepEqual([...highlights].sort(), ['adjacent', 'hypotenuse', 'opposite']);

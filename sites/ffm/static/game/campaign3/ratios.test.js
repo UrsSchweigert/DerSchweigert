@@ -23,15 +23,15 @@ test('ratio: the key is the reduced fraction of the sides the picture marks', ()
       const hyp = Math.hypot(adj, opp);
       assert.ok(Number.isInteger(hyp), 'a whole-number triple');
       const fn = p.text.slice(0, 3);
-      const want = { SIN: opp / hyp, COS: adj / hyp, TAN: opp / adj }[fn];
+      const want = { sin: opp / hyp, cos: adj / hyp, tan: opp / adj }[fn];
       assert.ok(Math.abs(num(p.answer) - want) < 1e-9, `${p.text} ${p.answer}`);
-      if (level === 21) assert.notEqual(fn, 'TAN');
+      if (level === 21) assert.notEqual(fn, 'tan');
     }
   }
 });
 
 test('special: sin, cos and tan of 30, 45 and 60 are exact', () => {
-  const fns = { SIN: Math.sin, COS: Math.cos, TAN: Math.tan };
+  const fns = { sin: Math.sin, cos: Math.cos, tan: Math.tan };
   for (const seed of SEEDS) {
     const p = generateGameProblem3(23, seed);
     const [fn, angle] = p.question.split(' ');
@@ -42,11 +42,11 @@ test('special: sin, cos and tan of 30, 45 and 60 are exact', () => {
 test('solve: the answer follows from the angle and the given side', () => {
   for (const seed of SEEDS) {
     const p = generateGameProblem3(24, seed);
-    const m = /^(OPP|ADJ|HYP) AT (\d+)° (OPP|ADJ|HYP) (\d+)$/.exec(p.question);
+    const m = /^(opp|adj|hyp) at (\d+)° (opp|adj|hyp) (\d+)$/.exec(p.question);
     assert.ok(m, p.question);
     const [, want, a, have, g] = m;
     const t = Number(a) * Math.PI / 180;
-    const ratio = { OPP: Math.sin(t), ADJ: Math.cos(t), HYP: 1 }; // each side as a part of the hypotenuse
+    const ratio = { opp: Math.sin(t), adj: Math.cos(t), hyp: 1 }; // each side as a part of the hypotenuse
     const result = Number(g) * ratio[want] / ratio[have];
     assert.ok(Math.abs(result - Number(p.answer)) < 1e-9, `${p.question} = ${p.answer}`);
     assert.equal(p.inputMode, 'multiple-choice');
@@ -62,7 +62,7 @@ test('inverse: a drawn angle whose ratio matches the question, within the level 
     const [fn, , value] = p.question.split(' ');
     const want = value.includes('√') ? num(value) : value.includes('/') ? value.split('/').reduce((a, b) => a / b) : Number(value);
     const t = p.target * Math.PI / 180;
-    const got = { SIN: Math.sin(t), COS: Math.cos(t), TAN: Math.tan(t) }[fn];
+    const got = { sin: Math.sin(t), cos: Math.cos(t), tan: Math.tan(t) }[fn];
     assert.ok(Math.abs(got - want) < 0.02, p.question);
     assert.equal(p.inputMode, 'swipe');
   }

@@ -56,6 +56,11 @@ export function createHaptics({ vibrate, enabled = true, reducedMotion = false }
       state.reducedMotion = !!value;
       return state.reducedMotion;
     },
+    /** One buzz of `ms` milliseconds (clamped to 1-60): the drawing pad's growing line. */
+    pulse(ms) {
+      const n = Math.round(Number(ms));
+      return fire([Math.max(1, Math.min(60, Number.isFinite(n) ? n : 1))]);
+    },
     impact() {
       return fire(HAPTIC_PATTERNS.impact);
     },

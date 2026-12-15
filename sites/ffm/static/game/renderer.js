@@ -39,6 +39,35 @@ export const PIXEL_FONT = {
   '7':['11111','00001','00010','00100','01000','01000','01000'],
   '8':['01110','10001','10001','01110','10001','10001','01110'],
   '9':['01110','10001','10001','01111','00001','00010','01100'],
+  // Lower case and sentence punctuation: drawn only where a caller asks to keep the case (Angles bubbles).
+  'a':['00000','00000','01110','00001','01111','10001','01111'],
+  'b':['10000','10000','10110','11001','10001','11001','10110'],
+  'c':['00000','00000','01110','10000','10000','10001','01110'],
+  'd':['00001','00001','01101','10011','10001','10011','01101'],
+  'e':['00000','00000','01110','10001','11111','10000','01110'],
+  'f':['00110','01001','01000','11100','01000','01000','01000'],
+  'g':['00000','01111','10001','10001','01111','00001','01110'],
+  'h':['10000','10000','10110','11001','10001','10001','10001'],
+  'i':['00100','00000','01100','00100','00100','00100','01110'],
+  'j':['00010','00000','00110','00010','00010','10010','01100'],
+  'k':['10000','10000','10010','10100','11000','10100','10010'],
+  'l':['01100','00100','00100','00100','00100','00100','01110'],
+  'm':['00000','00000','11010','10101','10101','10101','10101'],
+  'n':['00000','00000','10110','11001','10001','10001','10001'],
+  'o':['00000','00000','01110','10001','10001','10001','01110'],
+  'p':['00000','00000','11110','10001','11110','10000','10000'],
+  'q':['00000','00000','01101','10011','01111','00001','00001'],
+  'r':['00000','00000','10110','11001','10000','10000','10000'],
+  's':['00000','00000','01110','10000','01110','00001','11110'],
+  't':['01000','01000','11100','01000','01000','01001','00110'],
+  'u':['00000','00000','10001','10001','10001','10011','01101'],
+  'v':['00000','00000','10001','10001','10001','01010','00100'],
+  'w':['00000','00000','10001','10101','10101','10101','01010'],
+  'x':['00000','00000','10001','01010','00100','01010','10001'],
+  'y':['00000','10001','10001','10001','01111','00001','01110'],
+  'z':['00000','00000','11111','00010','00100','01000','11111'],
+  ',':['00000','00000','00000','00000','00110','00100','01000'],
+  ':':['00000','00110','00110','00000','00110','00110','00000'],
   '+':['00000','00100','00100','11111','00100','00100','00000'],
   // Campaign II maths (fractions, powers, roots, logarithms). Without these the
   // bubble drew "1/4 = ?/8" as "1 4 = ? 8": a missing glyph falls back to space.
@@ -330,13 +359,13 @@ export class Renderer {
    */
   drawTriangleBubble(x, y, { text = '', shape = {}, highlight = null } = {}, isActive = true) {
     const ctx=this.ctx,P=LOGICAL_PX;
-    const art=88,padX=12,padY=8,tW=measurePixelText(text);
+    const art=88,padX=12,padY=8,tW=measurePixelText(text,1,true);
     const bW=Math.max(tW,art*1.5)+padX*2,bH=7*P+padY*2+art+6;
     let bx=~~(x-bW/2);bx=Math.max(4,Math.min(CANVAS_W-bW-4,bx));
     const by=~~(y-bH-20);
     this._drawBubbleChrome(bx,by,bW,bH,isActive);
     const ink=isActive?'#1020a0':'#303030';
-    if(text)this._text(text,bx+(bW-tW)/2,by+padY+4,ink);
+    if(text)this._text(text,bx+(bW-tW)/2,by+padY+4,ink,1,true);
     const cx=bx+bW/2,cy=by+padY+7*P+6+art/2;
     const d=triangleDrawing({rot:shape.rot,mirror:shape.mirror,legs:shape.legs,cx,cy,size:art});
     ctx.lineCap='round';ctx.lineJoin='round';
@@ -360,13 +389,13 @@ export class Renderer {
    */
   drawAngleBubble(x, y, { text = '', base = 0, target = 0, showRay = true } = {}, isActive = true) {
     const ctx=this.ctx,P=LOGICAL_PX;
-    const art=68,padX=12,padY=8,tW=measurePixelText(text);
+    const art=68,padX=12,padY=8,tW=measurePixelText(text,1,true);
     const bW=Math.max(tW,art*1.5)+padX*2,bH=7*P+padY*2+art+6;
     let bx=~~(x-bW/2);bx=Math.max(4,Math.min(CANVAS_W-bW-4,bx));
     const by=~~(y-bH-20);
     this._drawBubbleChrome(bx,by,bW,bH,isActive);
     const ink=isActive?'#1020a0':'#303030';
-    if(text)this._text(text,bx+(bW-tW)/2,by+padY+4,ink);
+    if(text)this._text(text,bx+(bW-tW)/2,by+padY+4,ink,1,true);
     const cx=bx+bW/2,cy=by+padY+7*P+6+art/2;
     const d=angleDrawing({base,target,cx,cy,len:art/2,arcR:art/4});
     ctx.lineCap='round';
@@ -512,10 +541,10 @@ export class Renderer {
     return `rgb(${r},${g},${bl})`;
   }
 
-  _text(text, x, y, colour, scale=1) {
+  _text(text, x, y, colour, scale=1, keepCase=false) {
     const ctx=this.ctx;ctx.fillStyle=colour;
     let cx=x;
-    for(const g of pixelGlyphs(text)){
+    for(const g of pixelGlyphs(text,keepCase)){
       // Superscripts and subscripts (2³, log₂) are the same glyphs, smaller,
       // raised to the cap line or dropped to the baseline.
       const s=scale*(g.mode==='normal'?1:SMALL_SCALE);
@@ -543,13 +572,13 @@ const ALIASES = { '−': '-', '∛': '³√' };
  * normal, superscript or subscript character. A character the font has no glyph for is a
  * space, so every character of a question has to be covered (see renderer tests).
  */
-export function pixelGlyphs(text) {
+export function pixelGlyphs(text, keepCase = false) {
   const out = [];
   for (const raw of String(text)) {
     for (const ch of ALIASES[raw] ?? raw) {
       const mode = SUPERSCRIPTS[ch] ? 'sup' : SUBSCRIPTS[ch] ? 'sub' : 'normal';
       const base = SUPERSCRIPTS[ch] ?? SUBSCRIPTS[ch] ?? ch;
-      const rows = PIXEL_FONT[base.toUpperCase()] || PIXEL_FONT[base] || null;
+      const rows = (keepCase ? PIXEL_FONT[base] : null) || PIXEL_FONT[base.toUpperCase()] || PIXEL_FONT[base] || null;
       out.push({ ch: base, mode, rows: rows ?? PIXEL_FONT[' '], known: rows !== null });
     }
   }
@@ -557,6 +586,6 @@ export function pixelGlyphs(text) {
 }
 
 /** Width in logical pixels of `text` drawn by _text at `scale`. */
-export function measurePixelText(text, scale = 1) {
-  return pixelGlyphs(text).reduce((w, g) => w + 6 * LOGICAL_PX * scale * (g.mode === 'normal' ? 1 : SMALL_SCALE), 0);
+export function measurePixelText(text, scale = 1, keepCase = false) {
+  return pixelGlyphs(text, keepCase).reduce((w, g) => w + 6 * LOGICAL_PX * scale * (g.mode === 'normal' ? 1 : SMALL_SCALE), 0);
 }

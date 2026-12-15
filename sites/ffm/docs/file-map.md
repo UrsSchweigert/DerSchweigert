@@ -54,7 +54,8 @@ level's, so one level can mix drawing and tapping). Act 5 (levels 21-25, `levels
 `drawSpecial`, `drawSolve`, `drawInverse`) answers with Campaign II's exact keys (`"3/5"`, `"√3/2"`, rendered by
 `campaign2/math-render.js` `answerHtml` in `angle-draw.js`); `inverse` (an angle from its ratio) is drawn on the
 pad. Act 6 (levels 26-30: `drawQuadrant`, `drawCircle`, `drawReference`, `drawLocate`, boss on 30) covers the unit circle;
-the drawn ones are `reference` and `locate`. Not built yet: the slash effect, the big-monster dial, skill intros.
+the drawn ones are `reference` and `locate`. The pad's look and feel lives in `campaign3/pad-fx.js` (spiked outline, spark particles, buzz timing; pure and tested) and
+`angle-pad.js` (stone texture, gold corners, pulsing centre, `haptics.pulse`). Not built yet: the slash effect, the big-monster dial, skill intros.
 
 ### Change a practice mode or add one
 

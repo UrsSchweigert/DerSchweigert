@@ -2634,7 +2634,6 @@ async function renderCampaignSwitch() {
   } else {
     wrap.hidden = false;
     const inTwo = selectedCampaign !== 1;   // playing a client-side campaign
-    const target = nextCampaignId(selectedCampaign);
     const set = (id, key) => {
       const el = document.getElementById(id);
       if (el) { el.dataset.i18n = key; el.textContent = t(key); }
@@ -2642,10 +2641,17 @@ async function renderCampaignSwitch() {
     renderCampaignList();
     set('genius-eyebrow', `campaign.switch.eyebrow${selectedCampaign}`);
     set('genius-title', `campaign.switch.title${selectedCampaign}`);
-    // The status line names where the button goes next: Arithmetic, Genius (or its free taste), Angles.
-    set('genius-status', target === 1 ? 'campaign.switch.toArithmetic'
-      : target === 2 ? (access.granted ? 'campaign.switch.toGenius' : 'campaign.switch.try')
-        : `campaign.switch.to${campaignEntry(target).switchName}`);
+    // The list below names every campaign and marks the played one, so the line under the button no
+    // longer says where a tap goes. It is kept for the one thing the list cannot say: how much of a
+    // locked campaign is free to try.
+    const status = document.getElementById('genius-status');
+    const free = campaignEntry(selectedCampaign).freeLevels;
+    const invite = !selectedAccess.granted && selectedCampaign !== 1 && free > 0;
+    if (status) {
+      status.hidden = !invite;
+      status.dataset.i18n = 'campaign.switch.free';
+      status.textContent = invite ? t('campaign.switch.free').replace('{n}', String(free)) : '';
+    }
     button.setAttribute('aria-pressed', String(inTwo));
     button.dataset.campaign = String(selectedCampaign);
     // The dragon pair belongs to the campaign the button names: young for I, ancient for II.
