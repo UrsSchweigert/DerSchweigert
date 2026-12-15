@@ -15,6 +15,7 @@ import { bossRoundKinds3, isBossRoundLevel3, PAD_KINDS_3, TAP_KINDS_3, TOTAL_LEV
 import { getCampaign3LevelConfig, ABILITY_LEVEL_3 } from '../campaign3/config.js';
 import { campaign3Access, FREE_LEVELS_3 } from '../campaign3/access.js';
 import { angleOptionsHtml } from '../campaign3/angle-draw.js';
+import { getSkillIntro3 } from '../campaign3/intro-text.js';
 import { createCampaignProgress } from './progress.js';
 import { anglesEnabled } from './flags.js';
 
@@ -75,7 +76,7 @@ registerCampaign({
   problemFor: (cfg, seed, kind) => nextProblem3(cfg, seed, kind),
   bossRound: isBossRoundLevel3,
   bossKinds: bossRoundKinds3,
-  skillIntro: () => null,
+  skillIntro: getSkillIntro3,
   config: getCampaign3LevelConfig,
   freeLevels: FREE_LEVELS_3,
   access: campaign3Access,

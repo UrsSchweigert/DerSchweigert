@@ -60,6 +60,7 @@ export function angleOptionsHtml(problem, t) {
     if (problem.kind === 'name') return esc(t(`angle.class.${option}`));
     if (['ratio', 'special', 'solve', 'circle'].includes(problem.kind)) return answerHtml(option);
     if (problem.kind === 'quadrant') return esc(['', 'I', 'II', 'III', 'IV'][Number(option)]);
+    if (problem.kind === 'compare') return esc(option);
     if (problem.kind === 'side') return esc(t(`trig.side.${option}`));
     const degrees = Number(option);
     if (!Number.isInteger(degrees)) throw new TypeError(`Not an angle option: ${option}`);

@@ -92,6 +92,7 @@ import {
   writeBasicsTables,
 } from './basics-results.js';
 import { INTRO_TEXT_2 } from './campaign2/intro-text.js';
+import { INTRO_TEXT_3 } from './campaign3/intro-text.js';
 import { createCampaign2Progress } from './campaign2/progress.js';
 import { campaignEntry, campaignIdOf, enabledCampaignIds, isClientSide, totalLevelsOf, usesExactAnswers, abilityLevelOf } from './campaigns/index.js';
 import { createCampaignSelection, campaignDragon, campaignDragonSrc } from './campaign2/selection.js';
@@ -2290,6 +2291,14 @@ function renderSkillIntro() {
       note.textContent = text(example.localizationKey);
       skillIntroExample.appendChild(note);
     }
+    return;
+  }
+  if (activeSkillIntro.localizationKey?.startsWith('c3Intro.')) {
+    // Campaign 3: plain text, German or English.
+    const text = key => INTRO_TEXT_3[key]?.[getLocale()] ?? INTRO_TEXT_3[key]?.en ?? '';
+    if (skillIntroTitle) skillIntroTitle.textContent = t('practice.intro.title', { level: activeSkillIntro.level });
+    if (skillIntroBody) skillIntroBody.textContent = text(explanation.localizationKey);
+    if (skillIntroExample) skillIntroExample.textContent = text(example.localizationKey);
     return;
   }
   const values = {
@@ -5086,6 +5095,7 @@ function activatePendingProblem() {
     const p = fiend.problem;
     input.setPad({
       base: p.base, target: p.target, wall: p.wall ?? null, label: p.label ?? null, hint: p.target < 0 ? t('angle.pad.negative') : '', ariaLabel: `${t('angle.pad.label')} ${p.target}°`,
+      result: p.conversion ?? '',
       messages: { short: t('angle.pad.short'), curved: t('angle.pad.curved'), 'far-from-vertex': t('angle.pad.far') },
     });
   }
