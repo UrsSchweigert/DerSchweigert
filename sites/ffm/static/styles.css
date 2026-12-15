@@ -4094,14 +4094,14 @@ body:not(.legal-body) {
   }
   #game-wrap[data-layout="portrait"] #input-zone:has(> #angle-pad:not([hidden])) > .app-encounter-swords > .app-encounter-sword {
     grid-column: 1;
-    justify-self: end;
+    justify-self: center;
     width: min(30px, 100%);
     height: 12px;
     flex: none;
   }
   #game-wrap[data-layout="portrait"] #input-zone:has(> #angle-pad:not([hidden])) > .app-encounter-swords > .app-encounter-sword:nth-child(even) {
     grid-column: 3;
-    justify-self: start;
+    justify-self: center;
   }
   /* Mirrored on the silhouette, not the slot: the fill pop animates the slot's own transform. */
   #game-wrap[data-layout="portrait"] #input-zone:has(> #angle-pad:not([hidden])) > .app-encounter-swords > .app-encounter-sword:nth-child(even)::before {
