@@ -180,14 +180,6 @@ const DICTIONARY = {
     en: 'Thank you for trying Arithmo Slayer – mental arithmetic as brain training, at your own pace.',
     de: 'Danke, dass du Arithmo Slayer ausprobierst – Kopfrechnen als Gehirntraining, im eigenen Tempo.',
   },
-  'notice.unlock': {
-    en: 'One purchase unlocks levels {from}–{total} and all hero themes – no subscription, no recurring charges.',
-    de: 'Ein einmaliger Kauf schaltet danach Level {from}–{total} und alle Heldenfarben frei – ohne Abo, ohne laufende Kosten.',
-  },
-  'notice.unlockAll': {
-    en: 'One purchase unlocks the remaining levels and all hero themes – no subscription, no recurring charges.',
-    de: 'Ein einmaliger Kauf schaltet alle Level und alle Heldenfarben frei – ohne Abo, ohne laufende Kosten.',
-  },
   // What changed in this release; bump NOTICE_RELEASE (mobile/game/first-open-notice.js) with the copy.
   'notice.new.title': { en: 'New in version {version}', de: 'Neu in Version {version}' },
   'notice.new.scores': {

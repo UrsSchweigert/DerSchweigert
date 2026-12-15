@@ -21,7 +21,7 @@
 // dialog, and Escape closes it like the continue button.
 
 import { DEFAULT_LOCALE, resolveLocale } from './parental-gate.js';
-import { freeContentText, probeFreeLevels } from './entitlement-panel.js';
+import { probeFreeLevels } from './entitlement-panel.js';
 import { createPreferencesBackend } from './progress-store.js';
 
 /** Device-wide key holding the acknowledgement; never per player. */
@@ -103,11 +103,9 @@ export function createNoticeStore(backend) {
 }
 
 /**
- * Accessible notice markup: thanks, purpose, a short plea to try, then the
- * one-time unlock, then what is new in this release. All copy comes from the i18n dictionary through
- * `translate`; the free-level sentence reuses the shared gating-derived
- * helper, and the unlock range starts right after it, so the notice cannot
- * claim something the game does not serve.
+ * Accessible notice markup: thanks, then what is new in this release. It
+ * deliberately carries no purchase or free-level copy (that lives in the
+ * entitlement panel). All copy comes from the i18n dictionary through `translate`.
  * @param {{locale?: string, translate: Function, freeCount?: number,
  *   totalLevels?: number|null, practiceKinds?: string[]}} options
  * @returns {string} dialog markup for the caller to insert
@@ -121,24 +119,11 @@ export function buildNoticeMarkup({
 } = {}) {
   const loc = resolveLocale(locale);
   const tr = typeof translate === 'function' ? translate : (key) => key;
-  const total = Number.isInteger(totalLevels) && totalLevels > 0 ? totalLevels : null;
-  const free = Number.isInteger(freeCount) && freeCount > 0 ? freeCount : 0;
   const lines = [
     '<div class="overlay-card first-open-notice-card">',
     `  <h2 id="first-open-notice-title">${escapeHtml(tr('notice.title'))}</h2>`,
     `  <p class="notice-thanks">${escapeHtml(tr('notice.thanks'))}</p>`,
   ];
-  if (free > 0 && total && free < total) {
-    lines.push(`  <p class="notice-unlock">${escapeHtml(
-      `${freeContentText(free, total, loc)} ${tr('notice.unlock', { from: free + 1, total })}`,
-    )}</p>`);
-  } else if (free > 0) {
-    // Everything is unlocked: there is no range left to explain.
-    lines.push(`  <p class="notice-unlock">${escapeHtml(freeContentText(free, total, loc))}</p>`);
-  } else {
-    // The gating could not be probed: claim no free range rather than none at all.
-    lines.push(`  <p class="notice-unlock">${escapeHtml(tr('notice.unlockAll'))}</p>`);
-  }
   lines.push(
     '  <section class="notice-new" aria-labelledby="first-open-notice-new">',
     `    <h3 id="first-open-notice-new">${escapeHtml(tr('notice.new.title', { version: NOTICE_RELEASE }))}</h3>`,

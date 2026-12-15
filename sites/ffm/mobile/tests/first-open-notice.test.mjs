@@ -15,7 +15,6 @@ import {
   NOTICE_KEY, NOTICE_RELEASE, NOTICE_SCHEMA_VERSION, REOPEN_GUARD_MS, buildNoticeMarkup,
   createFirstOpenNotice, createNoticeStore,
 } from '../game/first-open-notice.js';
-import { freeContentText } from '../game/entitlement-panel.js';
 import { PROGRESS_KEYS } from '../game/progress-store.js';
 import { PRACTICE_KINDS } from '../../static/game/practice-session.js';
 import { _resetForTests, setLocale, t } from '../../static/game/i18n.js';
@@ -92,13 +91,11 @@ test('notice copy is short, kind and never implies a subscription or a purchase'
 
   assert.match(english, /Thank you!/);
   assert.match(english, /Thank you for trying Arithmo Slayer – mental arithmetic as brain training, at your own pace\./);
-  assert.match(english, /Levels 1–6 are free to play\./);
-  assert.match(english, /unlocks levels 7–60 and all hero themes – no subscription, no recurring charges/);
+  assert.doesNotMatch(english, /purchase|free to play|subscription/i, 'no purchase section');
+  assert.doesNotMatch(german, /Kauf|kostenlos|Abo/, 'no purchase section');
   assert.match(english, /Continue/);
   assert.match(german, /Danke!/);
   assert.match(german, /Danke, dass du Arithmo Slayer ausprobierst – Kopfrechnen als Gehirntraining, im eigenen Tempo\./);
-  assert.match(german, /Level 1–6 sind kostenlos spielbar\./);
-  assert.match(german, /Level 7–60 und alle Heldenfarben frei – ohne Abo, ohne laufende Kosten/);
   assert.match(german, /Weiter/);
 
   for (const text of [english, german]) {
@@ -152,36 +149,6 @@ test('an upgrade shows the notice once more, a fresh acknowledgement for this re
   assert.equal(JSON.parse(earlier.data.get(NOTICE_KEY)).release, NOTICE_RELEASE);
   // ...and only once: the next launch on 1.2 stays quiet.
   assert.equal(await notice({ backend: earlier }).controller.maybeShow(), false);
-});
-
-test('the free-level range and the unlock come from the real gating', async () => {
-  assert.deepEqual([...PRACTICE_KINDS].sort(),
-    ['assisted', 'basics', 'elite', 'recovery', 'shapes', 'short', 'targeted'],
-    'the practice modes are still the seven the free-level copy was written for');
-
-  const two = notice({ platform: fakePlatform({ freeLevels: 2 }) });
-  assert.equal(await two.controller.maybeShow(), true);
-  assert.match(two.view.markup, new RegExp(freeContentText(2, 60, 'en')));
-  assert.match(two.view.markup, /levels 3–60/);
-  assert.equal(two.controller.getFreeCount(), 2);
-
-  const five = notice({ platform: fakePlatform({ freeLevels: 5 }) });
-  await five.controller.maybeShow();
-  assert.match(five.view.markup, new RegExp(freeContentText(5, 60, 'en')));
-  assert.match(five.view.markup, /levels 6–60/,
-    'the unlock range starts right after the last free level');
-  assert.equal(five.controller.getFreeCount(), 5);
-
-  // A fully unlocked device has no range to explain.
-  const all = notice({ platform: fakePlatform({ freeLevels: 60 }) });
-  await all.controller.maybeShow();
-  assert.match(all.view.markup, new RegExp(freeContentText(60, 60, 'en')));
-  assert.doesNotMatch(all.view.markup, /levels 61|notice-unlock">[^<]*One purchase/);
-
-  // A probe that fails never scares the player with "no level is free".
-  const unknown = buildNoticeMarkup({ locale: 'en', translate: t, freeCount: 0, totalLevels: 60 });
-  assert.doesNotMatch(unknown, /No level is free to play\./);
-  assert.match(unknown, /unlocks the remaining levels/);
 });
 
 test('the acknowledgement is device-wide and survives restarts and profile switches', async () => {
