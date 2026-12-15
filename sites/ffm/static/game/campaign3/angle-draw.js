@@ -58,7 +58,8 @@ export function angleOptionSvg(base, target) {
 export function angleOptionsHtml(problem, t) {
   return problem.options.map(option => {
     if (problem.kind === 'name') return esc(t(`angle.class.${option}`));
-    if (['ratio', 'special', 'solve'].includes(problem.kind)) return answerHtml(option);
+    if (['ratio', 'special', 'solve', 'circle'].includes(problem.kind)) return answerHtml(option);
+    if (problem.kind === 'quadrant') return esc(['', 'I', 'II', 'III', 'IV'][Number(option)]);
     if (problem.kind === 'side') return esc(t(`trig.side.${option}`));
     const degrees = Number(option);
     if (!Number.isInteger(degrees)) throw new TypeError(`Not an angle option: ${option}`);

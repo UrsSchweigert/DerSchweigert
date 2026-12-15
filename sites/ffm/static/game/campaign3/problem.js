@@ -6,7 +6,7 @@ import { generateProblem3 } from './levels.js';
 
 export function generateGameProblem3(level, seed, options = {}) {
   const p = generateProblem3(level, seed, options);
-  const sized = ['name', 'side', 'ratio', 'special', 'solve', 'inverse'].includes(p.kind) ? null : `${p.target}°`;
+  const sized = ['name', 'side', 'ratio', 'special', 'solve', 'inverse', 'quadrant', 'circle', 'reference', 'locate'].includes(p.kind) ? null : `${p.target}°`;
   const questions = {
     construct: `CUT ${sized}`,
     complement: `COMPLEMENT OF ${p.given}°`,
@@ -18,6 +18,10 @@ export function generateGameProblem3(level, seed, options = {}) {
     ratio: p.text,
     solve: p.text,
     inverse: p.text,
+    reference: p.text,
+    locate: p.text,
+    quadrant: `QUADRANT OF ${p.target}°`,
+    circle: `${(p.fn ?? '').toUpperCase()} ${p.target}°`,
     special: `${(p.fn ?? "").toUpperCase()} ${p.target}°`,
     name: 'WHAT KIND?',
     side: 'GOLD SIDE?',

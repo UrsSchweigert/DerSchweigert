@@ -53,7 +53,8 @@ answer. `campaign3/triangle-draw.js` draws the right triangle for the "name the 
 level's, so one level can mix drawing and tapping). Act 5 (levels 21-25, `levels.js` `drawRatio`,
 `drawSpecial`, `drawSolve`, `drawInverse`) answers with Campaign II's exact keys (`"3/5"`, `"√3/2"`, rendered by
 `campaign2/math-render.js` `answerHtml` in `angle-draw.js`); `inverse` (an angle from its ratio) is drawn on the
-pad. Not built yet: act 6 (levels 26-30), the slash effect, the big-monster dial, skill intros.
+pad. Act 6 (levels 26-30: `drawQuadrant`, `drawCircle`, `drawReference`, `drawLocate`, boss on 30) covers the unit circle;
+the drawn ones are `reference` and `locate`. Not built yet: the slash effect, the big-monster dial, skill intros.
 
 ### Change a practice mode or add one
 

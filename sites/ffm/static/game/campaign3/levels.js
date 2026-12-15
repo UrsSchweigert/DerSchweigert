@@ -12,16 +12,16 @@
 // correct swipe can never also match a wrong option.
 import { lcg } from '../levels.js';
 import { SIDES as SIDE_NAMES } from './triangle-draw.js';
-import { val, surd, valKey } from '../campaign2/exact.js';
+import { val, surd, valKey, vMul } from '../campaign2/exact.js';
 
 export const TOTAL_LEVELS_3 = 30;
-export const IMPLEMENTED_LEVELS_3 = 25;
+export const IMPLEMENTED_LEVELS_3 = 30;
 
 /** Question kinds the drawing pad can answer: a cut to a size, a partner angle, a clockwise cut. */
 /** Kinds answered by tapping a word: naming a side of a right triangle. */
-export const TAP_KINDS_3 = Object.freeze(['side', 'ratio', 'special', 'solve']);
+export const TAP_KINDS_3 = Object.freeze(['side', 'ratio', 'special', 'solve', 'quadrant', 'circle']);
 
-export const PAD_KINDS_3 = Object.freeze(['construct', 'complement', 'supplement', 'clockwise', 'triangle', 'isosceles', 'exterior', 'inverse']);
+export const PAD_KINDS_3 = Object.freeze(['construct', 'complement', 'supplement', 'clockwise', 'triangle', 'isosceles', 'exterior', 'inverse', 'reference', 'locate']);
 export const OPTION_COUNT_3 = 4;
 export const BOSS_ROUND_LEVELS_3 = Object.freeze([10, 20, 30]);
 export const BOSS_ROUND_HITS_3 = 3;
@@ -65,6 +65,10 @@ const MIX = {
   // 30/45/60, finding a side, and finding an angle from its ratio (drawn). 25 reviews them all.
   21: { ratio: 1 }, 22: { ratio: 1 }, 23: { special: 1 }, 24: { solve: 1 },
   25: { ratio: 1, special: 1, solve: 1, inverse: 2 },
+  // Act 6: the turning blade. Quadrants, exact sin and cos all the way round, reference angles, then
+  // finding the angle that has a given sin or cos in a given quadrant. 30 is the boss.
+  26: { quadrant: 1 }, 27: { circle: 1 }, 28: { reference: 1 }, 29: { locate: 1 },
+  30: { quadrant: 1, circle: 2, reference: 2, locate: 2 },
 };
 
 export const ANGLE_CLASSES = Object.freeze(['acute', 'right', 'obtuse', 'straight', 'reflex']);
@@ -95,6 +99,8 @@ export function bossRoundKinds3(level) {
   if (level === 10) return [{}, { kinds: ['measure'] }, { kinds: ['construct'] }];
   // Level 20: an angle sum, then a side to name, then the hardest angle (the exterior one).
   if (level === 20) return [{ kinds: ['triangle', 'isosceles'] }, { kinds: ['side'] }, { kinds: ['exterior'] }];
+  // Level 30: where the blade points, its exact value, then the two drawn questions.
+  if (level === 30) return [{ kinds: ['quadrant', 'circle'] }, { kinds: ['reference'] }, { kinds: ['locate'] }];
   throw new RangeError(`Level ${level} is not implemented yet`);
 }
 
@@ -328,6 +334,62 @@ function drawInverse(level, rng, avoid) {
   };
 }
 
+// Act 6. A quadrant is 1-4, counter-clockwise from the top right; angles on an axis belong to none.
+const quadrantOf = a => { const n = ((a % 360) + 360) % 360; return n < 90 ? 1 : n < 180 ? 2 : n < 270 ? 3 : 4; };
+const OFF_AXIS = range(-350, 350, 10).filter(a => a % 90 !== 0);
+
+function drawQuadrant(level, rng, avoid) {
+  const pool = OFF_AXIS.filter(a => avoid === undefined || avoid === null || !sameRay(a, avoid));
+  const target = pool[rng.nextInt(0, pool.length - 1)];
+  const answer = String(quadrantOf(target));
+  return { kind: 'quadrant', inputMode: 'multiple-choice', base: 0, target, answer, distractors: ['1', '2', '3', '4'].filter(q => q !== answer) };
+}
+
+// sin is positive above the x axis (quadrants 1-2), cos to the right of the y axis (1 and 4).
+const REF = [30, 45, 60];
+const signOf = (fn, q) => ((fn === 'sin' ? q <= 2 : q === 1 || q === 4) ? 1 : -1);
+const angleIn = (q, r) => (q === 1 ? r : q === 2 ? 180 - r : q === 3 ? 180 + r : 360 - r);
+const circleValue = (fn, q, r) => valKey(vMul(SPECIAL[fn][r], val(signOf(fn, q))));
+const CIRCLE_KEYS = [...new Set(REF.flatMap(r => ['sin', 'cos'].flatMap(fn => [1, 2, 3, 4].map(q => circleValue(fn, q, r)))))];
+
+function drawCircle(level, rng, avoid) {
+  const fn = ['sin', 'cos'][rng.nextInt(0, 1)];
+  const combos = [];
+  for (const r of REF) for (const q of [1, 2, 3, 4]) if (avoid === undefined || avoid === null || !sameRay(angleIn(q, r), avoid)) combos.push([q, r]);
+  const [q, r] = combos[rng.nextInt(0, combos.length - 1)];
+  const answer = circleValue(fn, q, r);
+  const distractors = shuffle(CIRCLE_KEYS.filter(k => k !== answer), rng).slice(0, OPTION_COUNT_3 - 1);
+  return { kind: 'circle', inputMode: 'multiple-choice', base: 0, target: angleIn(q, r), fn, answer, distractors };
+}
+
+// The reference angle: the acute angle a turn makes with the x axis. Drawn, so the child has to see it.
+function drawReference(level, rng, avoid) {
+  const options = range(100, 350, 10).filter(a => a % 90 !== 0).map(a => {
+    const q = quadrantOf(a);
+    return { given: a, target: q === 2 ? 180 - a : q === 3 ? a - 180 : 360 - a };
+  }).filter(o => avoid === undefined || avoid === null || !sameRay(o.target, avoid));
+  const pick = options[rng.nextInt(0, options.length - 1)];
+  const decoys = pickAngleOptions(pick.target, range(-345, 345, 15), toleranceForLevel3(level), rng);
+  return {
+    kind: 'reference', inputMode: 'swipe', base: 0, target: pick.target, given: pick.given, label: `${pick.given}°`,
+    text: `REFERENCE OF ${pick.given}°`, answer: String(pick.target), distractors: decoys.map(String),
+  };
+}
+
+// The angle with a given sin or cos in a given quadrant, drawn from the base arm (a full turn is allowed).
+function drawLocate(level, rng, avoid) {
+  const all = [];
+  for (const fn of ['sin', 'cos']) for (const r of REF) for (const q of [1, 2, 3, 4]) all.push({ fn, r, q, target: angleIn(q, r) });
+  const choices = all.filter(o => avoid === undefined || avoid === null || !sameRay(o.target, avoid));
+  const pick = choices[rng.nextInt(0, choices.length - 1)];
+  const key = circleValue(pick.fn, pick.q, pick.r);
+  const decoys = pickAngleOptions(pick.target, range(-345, 345, 15), toleranceForLevel3(level), rng);
+  return {
+    kind: 'locate', inputMode: 'swipe', base: 0, target: pick.target, label: key,
+    text: `${FN_NAME[pick.fn]} IS ${key} IN QUADRANT ${pick.q}`, answer: String(pick.target), distractors: decoys.map(String),
+  };
+}
+
 /**
  * Name the highlighted side of a right triangle, relative to the marked angle. The triangle is
  * turned and mirrored so no side is always "the bottom". Answers are words, tapped.
@@ -371,6 +433,10 @@ export function generateProblem3(level, seed, options = {}) {
   const kind = pickKind(MIX[level], options.kinds, rng);
   const body = kind === 'name' ? drawName(level, rng, options.avoidTarget)
     : kind === 'side' ? drawSide(level, rng)
+    : kind === 'quadrant' ? drawQuadrant(level, rng, options.avoidTarget)
+    : kind === 'circle' ? drawCircle(level, rng, options.avoidTarget)
+    : kind === 'reference' ? drawReference(level, rng, options.avoidTarget)
+    : kind === 'locate' ? drawLocate(level, rng, options.avoidTarget)
     : kind === 'ratio' ? drawRatio(level, rng)
     : kind === 'special' ? drawSpecial(level, rng, options.avoidTarget)
     : kind === 'solve' ? drawSolve(level, rng)
