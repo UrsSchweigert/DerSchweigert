@@ -24,6 +24,7 @@ import { DEFAULT_LOCALE, resolveLocale } from './parental-gate.js';
 /** Panel copy, keyed like the game's i18n dictionary. */
 export const STRINGS = Object.freeze({
   'entitlement.title': { en: 'Your version', de: 'Deine Version' },
+  'entitlement.purchases': { en: 'Your purchases', de: 'Deine Käufe' },
   'entitlement.status.full': { en: 'All levels unlocked', de: 'Alle Level freigeschaltet' },
   'entitlement.status.free': { en: 'Free version.', de: 'Kostenlose Version.' },
   'entitlement.status.offline': { en: 'Offline: showing the last saved purchase status.', de: 'Offline: Zuletzt gespeicherter Kaufstatus wird angezeigt.' },
@@ -156,8 +157,10 @@ export function buildEntitlementMarkup({
     `     data-entitlement-outcome="${escapeHtml(outcomeKey)}">`,
   ];
   // Listed next to Campaign II, the full unlock is named as the campaign it opens.
+  // The list covers every campaign whatever the player has selected, so a heading says so before the first campaign name.
   if (campaign2 || angles) {
-    lines.push(`  <h2 class="entitlement-title">${escapeHtml(entitlementText('entitlement.campaign1.title', loc))}</h2>`);
+    lines.push(`  <h2 class="entitlement-heading">${escapeHtml(entitlementText('entitlement.purchases', loc))}</h2>`);
+    lines.push(`  <h3 class="entitlement-title">${escapeHtml(entitlementText('entitlement.campaign1.title', loc))}</h3>`);
   } else if (!full) {
     lines.push(`  <h2 class="entitlement-title">${escapeHtml(entitlementText('entitlement.title', loc))}</h2>`);
   }
@@ -185,7 +188,7 @@ export function buildEntitlementMarkup({
       ? paywallText('paywall.buy', loc, { price: extra.price })
       : paywallText(`paywall.${product}.buyNoPrice`, loc);
     lines.push(`  <section class="entitlement-product entitlement-${cssName}" data-entitlement-${cssName}="${owned ? 'owned' : 'offered'}">`);
-    lines.push(`    <h2 class="entitlement-title">${escapeHtml(entitlementText(`entitlement.${product}.title`, loc))}</h2>`);
+    lines.push(`    <h3 class="entitlement-title">${escapeHtml(entitlementText(`entitlement.${product}.title`, loc))}</h3>`);
     if (owned) {
       lines.push(`    <p class="entitlement-status">${escapeHtml(entitlementText(`entitlement.${product}.owned`, loc))}</p>`);
     } else {

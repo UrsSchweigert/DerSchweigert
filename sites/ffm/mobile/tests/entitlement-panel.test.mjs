@@ -430,3 +430,13 @@ test('Restore marks Campaign II as owned in the list, also without the full unlo
   assert.equal(panel.getOutcome().key, 'paywall.campaign2.restored');
   assert.match(view.markup, /data-entitlement-campaign2="owned"/);
 });
+
+test('the purchase list is headed "Your purchases" before the first campaign name, in both languages', () => {
+  for (const [locale, heading] of [['en', 'Your purchases'], ['de', 'Deine Käufe']]) {
+    const html = buildEntitlementMarkup({ locale, campaign2: { owned: false }, angles: { owned: false } });
+    assert.ok(html.indexOf(`>${heading}</h2>`) > 0, locale);
+    assert.ok(html.indexOf(heading) < html.indexOf(entitlementText('entitlement.campaign1.title', locale)), locale);
+    assert.equal((html.match(/<h3 /g) || []).length, 3, 'campaign titles sit under the heading');
+  }
+  assert.ok(!buildEntitlementMarkup({ campaign2: null, angles: null }).includes('Your purchases'));
+});
