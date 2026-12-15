@@ -3868,8 +3868,8 @@ body:not(.legal-body) {
   --flag-scale: 2.1;
   --flag-h: calc(var(--switch-h) * var(--flag-scale));
   --flag-w: calc(var(--flag-h) * 0.62);
-  /* Each pennant starts 72% of a pennant's width after the one before it, so they overlap. */
-  --flag-step: calc(var(--flag-w) * 0.72);
+  /* Each pennant starts 40% of a pennant's width after the one before it, so they overlap heavily: three campaigns are there, but they should not shout it. */
+  --flag-step: calc(var(--flag-w) * 0.4);
   --flags-w: calc(var(--flag-w) + 2 * var(--flag-step));
   /* The stack sticks 30% of its width out of the frame, and the frame shifts right by half of that to stay centred. */
   --flag-out: calc(var(--flags-w) * 0.3);
@@ -3961,6 +3961,9 @@ body:not(.legal-body) {
 :is(.campaign-switch-btn, .campaign-emblem)[data-campaign="3"] .campaign-flag[data-n="3"] {
   z-index: 3;
   translate: 0 0;
+  /* A bit bigger than the two behind it: with them tucked close, size is what says which one is being played. */
+  scale: 1.15;
+  transform-origin: 50% 50%;
   filter: drop-shadow(0 0 5px rgba(228, 197, 119, 0.65)) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.6));
 }
 /* The nearer neighbour of the one on top lies above the farthest. */
