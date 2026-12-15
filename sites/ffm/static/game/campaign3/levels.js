@@ -11,6 +11,7 @@
 // Option sizes keep a gap of more than twice the level's tolerance from the answer, so a
 // correct swipe can never also match a wrong option.
 import { lcg } from '../levels.js';
+import { radianText } from './radians.js';
 import { SIDES as SIDE_NAMES } from './triangle-draw.js';
 import { val, surd, valKey, vMul } from '../campaign2/exact.js';
 
@@ -19,7 +20,7 @@ export const IMPLEMENTED_LEVELS_3 = 30;
 
 /** Question kinds the drawing pad can answer: a cut to a size, a partner angle, a clockwise cut. */
 /** Kinds answered by tapping a word: naming a side of a right triangle. */
-export const TAP_KINDS_3 = Object.freeze(['side', 'ratio', 'special', 'solve', 'quadrant', 'circle']);
+export const TAP_KINDS_3 = Object.freeze(['side', 'ratio', 'special', 'solve', 'quadrant', 'circle', 'compare']);
 
 export const PAD_KINDS_3 = Object.freeze(['construct', 'complement', 'supplement', 'clockwise', 'triangle', 'isosceles', 'exterior', 'inverse', 'reference', 'locate']);
 export const OPTION_COUNT_3 = 4;
@@ -60,15 +61,15 @@ const MIX = {
   // Act 4: angles of a triangle. The child draws the angle that is asked for.
   16: { triangle: 1 }, 17: { isosceles: 1 }, 18: { exterior: 1 },
   // 19 names the sides of a right triangle (tap a word); 20 is the act boss.
-  19: { side: 1 }, 20: { triangle: 1, isosceles: 1, exterior: 1, side: 2 },
+  19: { side: 1 }, 20: { triangle: 1, isosceles: 1, exterior: 1, side: 1, compare: 1 },
   // Act 5: ratios. Sin and cos of a 3-4-5 triangle, then tan and the other triples, the exact values of
   // 30/45/60, finding a side, and finding an angle from its ratio (drawn). 25 reviews them all.
   21: { ratio: 1 }, 22: { ratio: 1 }, 23: { special: 1 }, 24: { solve: 1 },
-  25: { ratio: 1, special: 1, solve: 1, inverse: 2 },
+  25: { ratio: 1, special: 1, solve: 1, inverse: 2, compare: 1 },
   // Act 6: the turning blade. Quadrants, exact sin and cos all the way round, reference angles, then
   // finding the angle that has a given sin or cos in a given quadrant. 30 is the boss.
   26: { quadrant: 1 }, 27: { circle: 1 }, 28: { reference: 1 }, 29: { locate: 1 },
-  30: { quadrant: 1, circle: 2, reference: 2, locate: 2 },
+  30: { quadrant: 1, circle: 2, reference: 2, locate: 2, compare: 1 },
 };
 
 export const ANGLE_CLASSES = Object.freeze(['acute', 'right', 'obtuse', 'straight', 'reflex']);
@@ -98,9 +99,9 @@ export function bossRoundKinds3(level) {
   if (!isBossRoundLevel3(level)) throw new RangeError(`Level ${level} has no boss round`);
   if (level === 10) return [{}, { kinds: ['measure'] }, { kinds: ['construct'] }];
   // Level 20: an angle sum, then a side to name, then the hardest angle (the exterior one).
-  if (level === 20) return [{ kinds: ['triangle', 'isosceles'] }, { kinds: ['side'] }, { kinds: ['exterior'] }];
+  if (level === 20) return [{ kinds: ['triangle', 'isosceles'] }, { kinds: ['side', 'compare'] }, { kinds: ['exterior'] }];
   // Level 30: where the blade points, its exact value, then the two drawn questions.
-  if (level === 30) return [{ kinds: ['quadrant', 'circle'] }, { kinds: ['reference'] }, { kinds: ['locate'] }];
+  if (level === 30) return [{ kinds: ['quadrant', 'circle', 'compare'] }, { kinds: ['reference'] }, { kinds: ['locate'] }];
   throw new RangeError(`Level ${level} is not implemented yet`);
 }
 
@@ -407,6 +408,26 @@ function drawSide(level, rng) {
   };
 }
 
+/**
+ * Which is bigger: an angle in radians or one in degrees? The only question that sets the two units side
+ * by side, so the child must convert to compare. The two always differ by at least 15 degrees.
+ */
+const COMPARE_RADIANS = Object.freeze([15, 30, 45, 60, 90, 120, 135, 150, 180, 225, 270]);
+function drawCompare(level, rng) {
+  const rad = COMPARE_RADIANS[rng.nextInt(0, COMPARE_RADIANS.length - 1)];
+  // Candidates, not a retry loop: the generator's low bits alternate, so a rejected draw could repeat forever.
+  const near = [];
+  for (let delta = 15; delta <= 60; delta += 5) for (const d of [rad - delta, rad + delta]) if (d >= 10 && d <= 360) near.push(d);
+  const deg = near[rng.nextInt(0, near.length - 1)];
+  const radText = radianText(rad, 12);
+  const degText = `${deg}°`;
+  const radBigger = rad > deg;
+  return {
+    kind: 'compare', inputMode: 'multiple-choice', displayMode: 'text', base: 0, rad, deg,
+    answer: radBigger ? radText : degText, distractors: [radBigger ? degText : radText],
+  };
+}
+
 function drawSized(kind, level, rng, avoid) {
   const act1 = level <= 5;
   const pool = kind === 'construct' ? cutPool3(level) : act1 ? BENCHMARKS : TENS;
@@ -433,6 +454,7 @@ export function generateProblem3(level, seed, options = {}) {
   const kind = pickKind(MIX[level], options.kinds, rng);
   const body = kind === 'name' ? drawName(level, rng, options.avoidTarget)
     : kind === 'side' ? drawSide(level, rng)
+    : kind === 'compare' ? drawCompare(level, rng)
     : kind === 'quadrant' ? drawQuadrant(level, rng, options.avoidTarget)
     : kind === 'circle' ? drawCircle(level, rng, options.avoidTarget)
     : kind === 'reference' ? drawReference(level, rng, options.avoidTarget)

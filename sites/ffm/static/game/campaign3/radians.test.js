@@ -66,3 +66,53 @@ test('a plain cut names its target in radians on the pad and in the correction',
 test('radians: false keeps every question in degrees', () => {
   for (let seed = 1; seed < 500; seed++) assert.ok(!generateGameProblem3(30, seed, { radians: false }).question.includes('π'));
 });
+
+import { generateProblem3, bossRoundKinds3, TAP_KINDS_3 } from './levels.js';
+import { getSkillIntro3, INTRO_TEXT_3 } from './intro-text.js';
+import { angleOptionsHtml } from './angle-draw.js';
+
+test('level 11 has the radians intro, in English and German, and no other level does', () => {
+  const intro = getSkillIntro3(11);
+  assert.equal(intro.level, 11);
+  for (const stage of intro.stages) for (const lang of ['en', 'de']) assert.ok(INTRO_TEXT_3[stage.localizationKey][lang].includes('π'));
+  for (let l = 1; l <= 30; l++) if (l !== 11) assert.equal(getSkillIntro3(l), null, `level ${l}`);
+  assert.throws(() => getSkillIntro3(31), RangeError);
+});
+
+test('compare: which is bigger, a radian angle or a degree angle, always a clear difference', () => {
+  assert.ok(TAP_KINDS_3.includes('compare'));
+  for (let seed = 1; seed <= 2000; seed++) {
+    const p = generateProblem3(20, seed, { kinds: ['compare'] });
+    assert.equal(p.kind, 'compare');
+    assert.equal(p.options.length, 2);
+    assert.ok(Math.abs(p.rad - p.deg) >= 15);
+    const bigger = p.rad > p.deg ? radianText(p.rad, 12) : `${p.deg}°`;
+    assert.equal(p.answer, bigger);
+    assert.deepEqual(angleOptionsHtml(p, k => k).length, 2);
+  }
+  const game = generateGameProblem3(30, 5, { kinds: ['compare'] });
+  assert.equal(game.question, 'Which is bigger?');
+});
+
+test('compare turns up in the level 20 and 30 boss rounds and in level 25', () => {
+  assert.ok(bossRoundKinds3(20).some(k => k.kinds?.includes('compare')));
+  assert.ok(bossRoundKinds3(30).some(k => k.kinds?.includes('compare')));
+  const kinds = new Set();
+  for (let s = 1; s < 800; s++) kinds.add(generateProblem3(25, s).kind);
+  assert.ok(kinds.has('compare'));
+});
+
+test('from level 11 a drawn question shows both units for the cut it names, hit or miss', () => {
+  let seen = 0;
+  for (let seed = 1; seed <= 300; seed++) {
+    const early = generateGameProblem3(8, seed);
+    assert.equal(early.conversion, undefined, 'no readout before level 11');
+    const p = generateGameProblem3(12, seed);
+    if (p.conversion) {
+      seen++;
+      assert.match(p.conversion, /^-?\d*π(\/\d+)? = -?\d+°$/);
+      assert.equal(p.conversion, `${radianText(p.target)} = ${p.target}°`);
+    }
+  }
+  assert.ok(seen > 250, 'level 12 cuts are multiples of 15, so nearly all have a readout');
+});

@@ -160,6 +160,8 @@ export function createAnglePad({ doc = document, parent, before = null, onStroke
     // A hit bursts gold from where the cut ended; a miss scatters red embers, nearly as many, so it reads as a result too.
     if (kind === 'hit') burst(head, 26, 1, GOLD_SPARKS); else burst(head, 22, 0.8, MISS_SPARKS);
     // The stroke stays visible while the fiend reacts; the next problem's show() wipes it.
+    // From level 11 the answer in both units (π/3 = 60°) stays under the pad, whether the cut hit or missed.
+    if (problem.result) setHint(problem.result);
     // A miss also shows where the cut belonged (a faded red zigzag), and holds it a little longer to be read.
     if (kind === 'miss' && Number.isFinite(problem.target)) {
       answerLine.setAttribute('points', zigzagPoints({ x: 50, y: 50 }, rayEnd(norm360(problem.base + problem.target))));
@@ -219,10 +221,10 @@ export function createAnglePad({ doc = document, parent, before = null, onStroke
   return {
     el: root,
     /** Show a fresh question: its base arm and size, ready for a cut. `ariaLabel` names the task for screen readers. */
-    show({ base = 0, target, wall = null, label: labelText = null, messages = {}, ariaLabel = '', hint: startHint = '' }) {
+    show({ base = 0, target, wall = null, label: labelText = null, messages = {}, ariaLabel = '', hint: startHint = '', result = '' }) {
       clearTimeout(timer);
       clearFlash();
-      problem = { base, target, messages };
+      problem = { base, target, messages, result };
       keyOffset = 0;
       points = []; pointerId = null; buzzed = 0; head = null; sparks.clear(); drawSparks();
       root.style.setProperty('--pad-power', '0');

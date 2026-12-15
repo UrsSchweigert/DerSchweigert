@@ -15,7 +15,7 @@ test('act 6 kinds per level, and a boss that ends on the drawn questions', () =>
   assert.deepEqual(levelKinds3(27), ['circle']);
   assert.deepEqual(levelKinds3(28), ['reference']);
   assert.deepEqual(levelKinds3(29), ['locate']);
-  assert.deepEqual(bossRoundKinds3(30).map(k => k.kinds), [['quadrant', 'circle'], ['reference'], ['locate']]);
+  assert.deepEqual(bossRoundKinds3(30).map(k => k.kinds), [['quadrant', 'circle', 'compare'], ['reference'], ['locate']]);
 });
 
 test('quadrant: never an axis, and the answer is the quadrant of the angle', () => {

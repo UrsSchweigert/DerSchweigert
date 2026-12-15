@@ -55,16 +55,20 @@ test('over 10,000 seeds per level: one correct option, distinct options, legal v
     for (let seed = 1; seed <= 10000; seed++) {
       const p = generateProblem3(level, seed);
       kinds.add(p.kind);
-      assert.equal(p.displayMode, p.kind === 'side' || p.kind === 'ratio' ? 'triangle' : 'angle');
+      assert.equal(p.displayMode, p.kind === 'side' || p.kind === 'ratio' ? 'triangle' : p.kind === 'compare' ? 'text' : 'angle');
       assert.equal(p.tol, tol);
       // A side question has three words to choose from; everything else has four options.
-      const count = p.kind === 'side' ? 3 : OPTION_COUNT_3;
+      const count = p.kind === 'side' ? 3 : p.kind === 'compare' ? 2 : OPTION_COUNT_3;
       assert.equal(p.options.length, count, `level ${level} seed ${seed}`);
       assert.equal(new Set(p.options).size, count);
       assert.equal(p.options.filter(o => o === p.answer).length, 1);
       assert.ok(levelKinds3(level).includes(p.kind));
       if (p.kind === 'side') {
         assert.deepEqual([...p.options].sort(), ['adjacent', 'hypotenuse', 'opposite']);
+        assert.equal(p.inputMode, 'multiple-choice');
+        continue;
+      }
+      if (p.kind === 'compare') {
         assert.equal(p.inputMode, 'multiple-choice');
         continue;
       }

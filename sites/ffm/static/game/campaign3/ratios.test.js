@@ -12,7 +12,7 @@ test('act 5 asks ratios, exact values and sides, then reviews them with drawn in
   assert.deepEqual(levelKinds3(21), ['ratio']);
   assert.deepEqual(levelKinds3(23), ['special']);
   assert.deepEqual(levelKinds3(24), ['solve']);
-  assert.deepEqual(levelKinds3(25).sort(), ['inverse', 'ratio', 'solve', 'special']);
+  assert.deepEqual(levelKinds3(25).sort(), ['compare', 'inverse', 'ratio', 'solve', 'special']);
 });
 
 test('ratio: the key is the reduced fraction of the sides the picture marks', () => {
