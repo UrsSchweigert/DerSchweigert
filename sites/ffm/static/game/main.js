@@ -2641,17 +2641,10 @@ async function renderCampaignSwitch() {
     renderCampaignList();
     set('genius-eyebrow', `campaign.switch.eyebrow${selectedCampaign}`);
     set('genius-title', `campaign.switch.title${selectedCampaign}`);
-    // The list below names every campaign and marks the played one, so the line under the button no
-    // longer says where a tap goes. It is kept for the one thing the list cannot say: how much of a
-    // locked campaign is free to try.
+    // The list below names every campaign and marks the played one, so the line under the button says nothing
+    // more. The element stays (the button points at it with aria-describedby) but is never shown.
     const status = document.getElementById('genius-status');
-    const free = campaignEntry(selectedCampaign).freeLevels;
-    const invite = !selectedAccess.granted && selectedCampaign !== 1 && free > 0;
-    if (status) {
-      status.hidden = !invite;
-      status.dataset.i18n = 'campaign.switch.free';
-      status.textContent = invite ? t('campaign.switch.free').replace('{n}', String(free)) : '';
-    }
+    if (status) { status.hidden = true; status.textContent = ''; }
     button.setAttribute('aria-pressed', String(inTwo));
     button.dataset.campaign = String(selectedCampaign);
     // The dragon pair belongs to the campaign the button names: young for I, ancient for II.
@@ -2668,7 +2661,8 @@ async function renderCampaignSwitch() {
     }
     const note = document.getElementById('campaign2-note');
     if (note) {
-      note.hidden = selectedAccess.granted || !inTwo;
+      // The note describes Genius (fractions, powers, roots); it must not appear under another campaign.
+      note.hidden = selectedAccess.granted || selectedCampaign !== 2;
       note.textContent = t(platform.isApp ? 'campaign2.note.app' : 'campaign2.note.web');
     }
   }

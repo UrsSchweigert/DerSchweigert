@@ -498,7 +498,6 @@ const DICTIONARY = {
   'campaign.switch.toAngles': { en: 'Switch to Angles', de: 'Zu Winkel wechseln' },
   'campaign.switch.toGenius': { en: 'Switch to Genius', de: 'Zu Genie wechseln' },
   'campaign.switch.toArithmetic': { en: 'Switch to Arithmetic', de: 'Zu Rechnen wechseln' },
-  'campaign.switch.free': { en: 'First {n} levels free to try', de: 'Die ersten {n} Level gratis testen' },
   'campaign.switch.try': { en: 'Try Genius: 3 levels free', de: 'Genie testen: 3 Level gratis' },
   'campaign.emblem': { en: 'Campaign II: Genius. Change it on the Players page.', de: 'Abenteuer II: Genie. Wechsle es auf der Spieler-Seite.' },
   'campaign.emblem.web': { en: 'Campaign II: Genius. Change it in your profile.', de: 'Abenteuer II: Genie. Wechsle es in deinem Profil.' },
