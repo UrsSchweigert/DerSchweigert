@@ -73,7 +73,11 @@ test('Campaign II is offered with no level gate and no reveal flag', () => {
 test('the title shows the pennants of the campaign being played wherever the switch is offered, and it leads to the switch', () => {
   assert.match(html, /<button type="button" id="campaign-emblem" class="campaign-emblem" data-title-target="family" data-campaign="1" hidden/);
   assert.match(main, /emblem\.hidden = wrap\.hidden;\s*emblem\.dataset\.campaign = String\(selectedCampaign\);/);
-  for (const key of ['campaign.emblem1', 'campaign.emblem1.web']) assert.match(i18n, new RegExp(`'${key.replace(/\./g, '\\.')}': \\{ en: '[^']+', de: '[^']+' \\}`), key);
+  // Both languages exist for the Campaign I label (a plain search, no regex built from the key).
+  for (const key of ['campaign.emblem1', 'campaign.emblem1.web']) {
+    const line = i18n.split('\n').find(l => l.trimStart().startsWith(`'${key}':`));
+    assert.ok(line && line.includes(' en: ') && line.includes(' de: '), key);
+  }
   // The web has no Players page: the picture opens the account profile that holds the switch.
   assert.match(main, /emblem\.removeAttribute\('data-title-target'\);[\s\S]{0,400}showAccountTab\(tabAccountProfile, accountProfilePanel\);/);
   assert.match(i18n, /'campaign\.emblem\.web': \{ en: '[^']*profile[^']*', de: '[^']*Profil[^']*' \}/);
