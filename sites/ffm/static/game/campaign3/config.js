@@ -23,7 +23,7 @@ export function getCampaign3LevelConfig(level) {
     fiendType: 'slimeling',
     fiendHP: 1,
     waveSize: WAVE_SIZE_3,
-    inputMode: 'multiple-choice',
+    inputMode: 'swipe',
     artLevel: ART_LEVEL_OFFSET_3 + level,
     abilityLevel: ABILITY_LEVEL_3,
     timerScale: timerScale3(level),

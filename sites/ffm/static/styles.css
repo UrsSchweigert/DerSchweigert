@@ -3985,3 +3985,45 @@ body:not(.legal-body) {
 .mc-btn .m2-frac { font-size: 0.85em; }
 /* Campaign III: an answer that is a picture of an angle */
 .mc-btn .angle-opt { display: block; width: 3em; height: 3em; margin: 0 auto; }
+
+/* Campaign III: the drawing circle replaces the answer buttons. It is sized from the viewport,
+ * not its parent, so a column layout can never squash it into an ellipse (the angle maths also
+ * scales x and y separately, but a round pad is what the child sees). touch-action: none keeps the
+ * browser from scrolling or zooming while a finger draws. */
+#angle-pad {
+  position: relative;
+  align-self: center;
+  margin-block: auto;
+  width: min(88vw, 46vh, 420px);
+  aspect-ratio: 1 / 1;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  outline-offset: 4px;
+}
+#angle-pad[hidden] { display: none; }
+#angle-pad .angle-pad-svg { width: 100%; height: 100%; display: block; overflow: visible; }
+#angle-pad .pad-disc { fill: #12261d; stroke: #5fd08e; stroke-width: 1.6; }
+#angle-pad.live .pad-disc { fill: #17332a; }
+#angle-pad .pad-ring { fill: none; stroke: #5fd08e; stroke-opacity: .25; stroke-width: .6; stroke-dasharray: 2 2; }
+#angle-pad .pad-base { stroke: #f4efe1; stroke-width: 2.4; stroke-linecap: round; }
+#angle-pad .pad-ghost { stroke: #f2b84b; stroke-width: 1.6; stroke-linecap: round; stroke-dasharray: 2 2; }
+#angle-pad .pad-stroke { fill: none; stroke: #ff5d4d; stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; }
+#angle-pad .pad-vertex { fill: #f4efe1; }
+#angle-pad .pad-label { fill: #f4efe1; fill-opacity: .55; font: 700 9px system-ui, sans-serif; text-anchor: middle; transform: translate(0, 18px); pointer-events: none; }
+#angle-pad.hit .pad-disc { stroke: #7dff9b; stroke-width: 3; }
+#angle-pad.miss .pad-disc { stroke: #ff5d4d; stroke-width: 3; }
+#angle-pad:focus-visible { outline: 3px solid #f2b84b; }
+#angle-pad .pad-hint { position: absolute; left: 0; right: 0; bottom: -1.7em; margin: 0; text-align: center; font-size: .85rem; color: #f4efe1; min-height: 1em; pointer-events: none; }
+#game-wrap[data-layout] #input-zone > #angle-pad { flex: 0 0 auto; }
+
+/* Drawing needs an upright phone. Where the lock was refused, a sideways phone gets a full-screen
+ * request to turn it; desktops (fine pointer) are never asked. */
+#rotate-hint { display: none; }
+@media (orientation: landscape) and (pointer: coarse) {
+  html.draw-mode #rotate-hint {
+    display: flex; position: fixed; inset: 0; z-index: 9000; align-items: center; justify-content: center;
+    background: rgba(10, 10, 26, .94); color: #f4efe1; font-size: 1.2rem; text-align: center; padding: 2rem;
+  }
+}

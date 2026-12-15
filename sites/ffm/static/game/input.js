@@ -1,8 +1,12 @@
 // input.js — Input management for Arithmo Slayer
+import { createAnglePad } from './campaign3/angle-pad.js';
 
 export class InputManager {
-  constructor(onAnswer) {
+  constructor(onAnswer, onCut = null) {
     this._onAnswer = onAnswer;
+    // Angles: judges a drawn cut, returns {ok:false, reason} to ask for another try (see setPad).
+    this._onCut = onCut;
+    this._pad = null;
     this._enabled = false;
     this._mode = 'free-text';  // tracks whether MC shortcuts are active
     this._answerInput = document.getElementById('answer-input');
@@ -48,8 +52,10 @@ export class InputManager {
   }
 
   _syncDisabled() {
-    this._answerInput.disabled = !this._enabled || this._mode === 'multiple-choice';
-    this._strikeBtn.disabled = !this._enabled || this._mode === 'multiple-choice';
+    const typed = this._mode !== 'multiple-choice' && this._mode !== 'swipe';
+    this._answerInput.disabled = !this._enabled || !typed;
+    this._strikeBtn.disabled = !this._enabled || !typed;
+    this._pad?.setActive(this._enabled && this._mode === 'swipe');
     for (const button of this._mcButtons) button.disabled = !this._enabled || this._mode !== 'multiple-choice';
     const focused = document.activeElement;
     if (focused?.disabled && (focused === this._answerInput || focused === this._strikeBtn
@@ -144,16 +150,39 @@ export class InputManager {
     this._mode = mode;
     this._syncDisabled();
     const isMC = mode === 'multiple-choice';
+    const isSwipe = mode === 'swipe';
     this._mcContainer.style.display = '';
     this._mcContainer.hidden = !isMC;
     const freeText = document.getElementById('free-text-zone');
     freeText.style.display = '';
-    freeText.hidden = isMC;
-    if (!isMC) {
+    freeText.hidden = isMC || isSwipe;
+    if (!isSwipe) this._pad?.hide();
+    if (!isMC && !isSwipe) {
       this._answerInput.value = '';
       if (document.activeElement) document.activeElement.blur();
       this._answerInput.focus();
     }
+  }
+
+  /**
+   * Angles: show the drawing circle for this question (call before enable('swipe')). The pad is
+   * built on first use so levels that never draw never pay for it.
+   * @param {{base:number, target:number, messages?:object, ariaLabel?:string}} question
+   */
+  setPad(question) {
+    if (!this._pad) {
+      this._pad = createAnglePad({
+        parent: this._mcContainer.parentNode,
+        before: this._mcContainer,
+        onStroke: (points, press) => {
+          if (!this._enabled || this._mode !== 'swipe') return { ok: false, reason: 'busy' };
+          const verdict = this._onCut ? this._onCut(points, press) : { ok: false, reason: 'busy' };
+          if (verdict?.ok !== false) { this._enabled = false; this._syncDisabled(); }
+          return verdict;
+        },
+      });
+    }
+    this._pad.show(question);
   }
 
   disable() {

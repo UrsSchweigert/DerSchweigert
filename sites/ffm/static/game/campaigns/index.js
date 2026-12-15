@@ -55,7 +55,8 @@ registerCampaign({
   clientSide: true,
   exactAnswers: true,
   abilityLevel: ABILITY_LEVEL_3,
-  problemFor: (cfg, seed, kind) => generateGameProblem3(cfg.level, seed, kind),
+  // Every Angles question is a drawn cut: the pad is the only answer surface (see campaign3/angle-pad.js).
+  problemFor: (cfg, seed, kind) => generateGameProblem3(cfg.level, seed, { ...kind, kinds: ['construct'] }),
   bossRound: isBossRoundLevel3,
   bossKinds: bossRoundKinds3,
   skillIntro: () => null,
