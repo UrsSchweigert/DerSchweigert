@@ -469,3 +469,10 @@ tall, median-cut to 20 colours, alpha binarised at 96, and saved lossless WebP
 | File | Model | Reference images passed in | Date |
 | --- | --- | --- | --- |
 | `assets/ability-ornament.webp` | image_generation tool (model not reported by tool) | none — style derived from the ability icons and `static/game/stage-1.webp` | 2026-11-13 |
+
+## ui/angles-emblem.webp — Campaign III badge (2026-12-15)
+
+`ui/angles-emblem.webp` is `store-art/app-store/iap-angles-1024x1024.png` (the in-app-purchase picture for
+Campaign III, generated with fal.ai; its provenance is in `store-art/PROVENANCE.md`, "In-app purchase icon
+(Angles)") resized to 512×512 and re-encoded as WebP q84 method 6, 51 KB. No new generation and no
+retouching. It is text-free, so it carries no language.
