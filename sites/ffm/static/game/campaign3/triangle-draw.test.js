@@ -52,7 +52,8 @@ test('level 19 names sides in every orientation, and level 20 is a boss of angle
     highlights.add(p.highlight);
     rots.add(p.shape.rot);
     assert.equal(generateGameProblem3(19, seed).question, 'Gold side?');
-    assert.equal(generateGameProblem3(19, seed).revealText, p.answer.toUpperCase());
+    assert.equal(generateGameProblem3(19, seed).revealText, p.answer[0].toUpperCase() + p.answer.slice(1),
+      'the reveal names the side in the current language (English here)');
   }
   assert.deepEqual([...highlights].sort(), ['adjacent', 'hypotenuse', 'opposite']);
   assert.ok(rots.size > 15, 'the triangle is turned many ways');
