@@ -36,10 +36,10 @@ test('angle classes', () => {
 });
 
 test('levels beyond the implemented acts are refused, not guessed', () => {
-  assert.equal(IMPLEMENTED_LEVELS_3, 18);
-  assert.throws(() => generateProblem3(19, 1), /not implemented/);
+  assert.equal(IMPLEMENTED_LEVELS_3, 20);
+  assert.throws(() => generateProblem3(21, 1), /not implemented/);
   assert.throws(() => generateProblem3(0, 1), RangeError);
-  assert.throws(() => levelKinds3(19), /not implemented/);
+  assert.throws(() => levelKinds3(21), /not implemented/);
 });
 
 test('questions are deterministic for a seed', () => {
@@ -55,12 +55,19 @@ test('over 10,000 seeds per level: one correct option, distinct options, legal v
     for (let seed = 1; seed <= 10000; seed++) {
       const p = generateProblem3(level, seed);
       kinds.add(p.kind);
-      assert.equal(p.displayMode, 'angle');
+      assert.equal(p.displayMode, p.kind === 'side' ? 'triangle' : 'angle');
       assert.equal(p.tol, tol);
-      assert.equal(p.options.length, OPTION_COUNT_3, `level ${level} seed ${seed}`);
-      assert.equal(new Set(p.options).size, OPTION_COUNT_3);
+      // A side question has three words to choose from; everything else has four options.
+      const count = p.kind === 'side' ? 3 : OPTION_COUNT_3;
+      assert.equal(p.options.length, count, `level ${level} seed ${seed}`);
+      assert.equal(new Set(p.options).size, count);
       assert.equal(p.options.filter(o => o === p.answer).length, 1);
       assert.ok(levelKinds3(level).includes(p.kind));
+      if (p.kind === 'side') {
+        assert.deepEqual([...p.options].sort(), ['adjacent', 'hypotenuse', 'opposite']);
+        assert.equal(p.inputMode, 'multiple-choice');
+        continue;
+      }
       if (p.kind === 'name') {
         assert.ok(ANGLE_CLASSES.includes(p.answer));
         assert.ok(p.options.every(o => ANGLE_CLASSES.includes(o)));
@@ -103,7 +110,7 @@ test('boss rounds sit on level 10 and cycle through ordinary then newest kinds',
     }
   }
   assert.throws(() => bossRoundKinds3(9), RangeError);
-  assert.throws(() => bossRoundKinds3(20), /not implemented/);
+  assert.throws(() => bossRoundKinds3(30), /not implemented/);
 });
 
 test('pickAngleOptions refuses to invent options it cannot space', () => {

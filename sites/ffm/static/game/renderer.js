@@ -9,6 +9,7 @@ import {
   resolveLevelGroundY,
 } from './level-art.js';
 import { MAX_SHAPE_COUNT } from './shapes.js';
+import { triangleDrawing } from './campaign3/triangle-draw.js';
 import { RUNESTONE_HEIGHT, RUNESTONE_WIDTH, drawRunestone } from './runestone.js';
 import { angleDrawing } from './campaign3/angle-draw.js';
 
@@ -321,6 +322,34 @@ export class Renderer {
       const cy=by+padY+row*(cell+gap)+cell/2;
       this._drawShapeIcon(shapeType,cx,cy,cell,isActive);
     }
+  }
+
+  /**
+   * Campaign III: a right triangle with the angle at A marked and one side in gold. The child names
+   * the gold side (opposite, adjacent or hypotenuse) relative to that angle.
+   */
+  drawTriangleBubble(x, y, { text = '', shape = {}, highlight = null } = {}, isActive = true) {
+    const ctx=this.ctx,P=LOGICAL_PX;
+    const art=88,padX=12,padY=8,tW=measurePixelText(text);
+    const bW=Math.max(tW,art*1.5)+padX*2,bH=7*P+padY*2+art+6;
+    let bx=~~(x-bW/2);bx=Math.max(4,Math.min(CANVAS_W-bW-4,bx));
+    const by=~~(y-bH-20);
+    this._drawBubbleChrome(bx,by,bW,bH,isActive);
+    const ink=isActive?'#1020a0':'#303030';
+    if(text)this._text(text,bx+(bW-tW)/2,by+padY+4,ink);
+    const cx=bx+bW/2,cy=by+padY+7*P+6+art/2;
+    const d=triangleDrawing({rot:shape.rot,mirror:shape.mirror,legs:shape.legs,cx,cy,size:art});
+    ctx.lineCap='round';ctx.lineJoin='round';
+    const seg=(a,b)=>{ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();};
+    ctx.strokeStyle=ink;ctx.lineWidth=3;
+    seg(d.A,d.B);seg(d.A,d.C);seg(d.B,d.C);
+    if(highlight&&d.sides[highlight]){
+      ctx.strokeStyle=isActive?'#d6a100':'#8a8a80';ctx.lineWidth=6;
+      seg(...d.sides[highlight]);
+    }
+    ctx.strokeStyle=ink;ctx.lineWidth=2;
+    ctx.beginPath();ctx.arc(d.angleArc.x,d.angleArc.y,d.angleArc.r,d.angleArc.from,d.angleArc.to,d.angleArc.anticlockwise);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(d.rightMark[0].x,d.rightMark[0].y);ctx.lineTo(d.rightMark[1].x,d.rightMark[1].y);ctx.lineTo(d.rightMark[2].x,d.rightMark[2].y);ctx.stroke();
   }
 
   /**
