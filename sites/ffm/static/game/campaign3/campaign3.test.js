@@ -35,11 +35,11 @@ test('angle classes', () => {
   assert.deepEqual([45, 90, 135, 180, 270].map(angleClass), ['acute', 'right', 'obtuse', 'straight', 'reflex']);
 });
 
-test('levels beyond the implemented acts are refused, not guessed', () => {
-  assert.equal(IMPLEMENTED_LEVELS_3, 25);
-  assert.throws(() => generateProblem3(26, 1), /not implemented/);
+test('levels outside the campaign are refused, not guessed', () => {
+  assert.equal(IMPLEMENTED_LEVELS_3, 30);
+  assert.throws(() => generateProblem3(31, 1), RangeError);
   assert.throws(() => generateProblem3(0, 1), RangeError);
-  assert.throws(() => levelKinds3(26), /not implemented/);
+  assert.throws(() => levelKinds3(31), RangeError);
 });
 
 test('questions are deterministic for a seed', () => {
@@ -75,15 +75,16 @@ test('over 10,000 seeds per level: one correct option, distinct options, legal v
         assert.equal(p.inputMode, 'multiple-choice');
         continue;
       }
-      if (['ratio', 'special', 'solve'].includes(p.kind)) {
+      if (['ratio', 'special', 'solve', 'circle', 'quadrant'].includes(p.kind)) {
         assert.equal(p.inputMode, 'multiple-choice');
-        assert.match(p.answer, /^(\d+(\/\d+)?|(\d*)√\d+(\/\d+)?)$/, p.answer);
+        assert.match(p.answer, /^-?(\d+(\/\d+)?|(\d*)√\d+(\/\d+)?)$/, p.answer);
         continue;
       }
       assert.equal(p.answer, String(p.target));
       assert.equal(p.inputMode, PAD_KINDS_3.includes(p.kind) ? 'swipe' : 'multiple-choice');
       if (p.kind === 'construct') assert.ok(cutPool3(level).includes(p.target), `${p.target} is in level ${level}'s pool`);
       else if (p.kind === 'inverse') assert.ok([30, 37, 45, 53, 60].includes(p.target));
+      else if (p.kind === 'locate') assert.ok(p.target % 15 === 0 && p.target > 0 && p.target < 360);
       else if (PAD_KINDS_3.includes(p.kind)) assert.ok(Number.isInteger(p.target) && p.target % 10 === 0);
       else assert.ok(p.target > 0 && p.target <= 180 && p.target % (level <= 5 ? 45 : 10) === 0, `${p.target}`);
       assert.ok(p.base >= 0 && p.base < 360 && p.base % 15 === 0);
@@ -116,7 +117,7 @@ test('boss rounds sit on level 10 and cycle through ordinary then newest kinds',
     }
   }
   assert.throws(() => bossRoundKinds3(9), RangeError);
-  assert.throws(() => bossRoundKinds3(30), /not implemented/);
+  assert.equal(bossRoundKinds3(30).length, 3);
 });
 
 test('pickAngleOptions refuses to invent options it cannot space', () => {
