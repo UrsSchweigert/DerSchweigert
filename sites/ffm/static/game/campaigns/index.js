@@ -18,6 +18,18 @@ import { angleOptionsHtml } from '../campaign3/angle-draw.js';
 import { createCampaignProgress } from './progress.js';
 import { anglesEnabled } from './flags.js';
 
+// The angle asked last, so the same one never comes up twice in a row (a wave asks a dozen questions
+// from as few as four angles). Module state on purpose: the generator itself stays a pure function of
+// its seed. A new level forgets it, since the first question of a level has nothing before it.
+let lastTarget3 = null;
+let lastLevel3 = null;
+function nextProblem3(cfg, seed, kind) {
+  if (cfg.level !== lastLevel3) { lastLevel3 = cfg.level; lastTarget3 = null; }
+  const problem = generateGameProblem3(cfg.level, seed, { ...kind, kinds: ['construct'], avoidTarget: lastTarget3 });
+  lastTarget3 = problem.target;
+  return problem;
+}
+
 // Campaign I (Arithmetic): configs and questions come from the server-backed level list.
 registerCampaign({
   id: 1,
@@ -56,7 +68,7 @@ registerCampaign({
   exactAnswers: true,
   abilityLevel: ABILITY_LEVEL_3,
   // Every Angles question is a drawn cut: the pad is the only answer surface (see campaign3/angle-pad.js).
-  problemFor: (cfg, seed, kind) => generateGameProblem3(cfg.level, seed, { ...kind, kinds: ['construct'] }),
+  problemFor: (cfg, seed, kind) => nextProblem3(cfg, seed, kind),
   bossRound: isBossRoundLevel3,
   bossKinds: bossRoundKinds3,
   skillIntro: () => null,
