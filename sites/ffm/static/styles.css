@@ -3949,6 +3949,17 @@ body:not(.legal-body) {
 /* What a tap on the switch does ("Switch to Genius"). A third line would not fit the
  * picture's 33px frame at a readable size, so it is the caption under the switch (the
  * button's aria-describedby) and keeps a size of its own that is easy to read. */
+.campaign-list { display: flex; flex-direction: column; gap: 6px; width: min(100%, 320px); margin: 8px auto 0; }
+.campaign-list-row {
+  display: flex; align-items: center; gap: 10px; padding: 8px 12px; min-height: 40px; text-align: left;
+  font-family: var(--font-ui); font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--brass-light); background: rgba(10, 10, 26, 0.55); border: 1px solid rgba(214, 161, 0, 0.45); border-radius: 6px;
+  cursor: pointer;
+}
+.campaign-list-row[aria-checked="true"] { border-color: var(--brass-light); background: rgba(48, 80, 216, 0.28); }
+.campaign-list-dot { flex: none; width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--brass-light); box-sizing: border-box; }
+.campaign-list-row[aria-checked="true"] .campaign-list-dot { background: radial-gradient(circle, var(--brass-light) 0 45%, transparent 50%); }
+.campaign-list-row:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .campaign-switch-status {
   font-family: var(--font-ui);
   font-size: 12px;

@@ -492,6 +492,7 @@ const DICTIONARY = {
   'angle.pad.negative': { en: 'Minus means turn clockwise', de: 'Minus heißt im Uhrzeigersinn drehen' },
   'angle.pad.far': { en: 'Start in the middle', de: 'Starte in der Mitte' },
   'angle.rotate': { en: 'Turn your phone upright to draw', de: 'Dreh dein Handy aufrecht, um zu zeichnen' },
+  'campaign.list.label': { en: 'Campaigns', de: 'Abenteuer' },
   'campaign.switch.eyebrow3': { en: 'Campaign III', de: 'Abenteuer III' },
   'campaign.switch.title3': { en: 'Angles', de: 'Winkel' },
   'campaign.switch.toAngles': { en: 'Switch to Angles', de: 'Zu Winkel wechseln' },
