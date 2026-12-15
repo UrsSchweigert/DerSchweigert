@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { strokeLength, strokePower, resample, spikeOutline, buzzMs, buzzesBetween, BUZZ_EVERY, createSparks, MAX_SPARKS } from './pad-fx.js';
+import { strokeLength, strokePower, resample, spikeOutline, buzzMs, buzzesBetween, BUZZ_EVERY, createSparks, MAX_SPARKS , zigzagPoints } from './pad-fx.js';
 
 const line = (n, len) => Array.from({ length: n }, (_, i) => ({ x: 50 + (len * i) / (n - 1), y: 50 }));
 
@@ -55,12 +55,40 @@ test('sparks fly, fade and are capped', () => {
 test('the pad is wired to the effects: layers, corners, sparks pool, buzz and a reduced-motion check', async () => {
   const { readFileSync } = await import('node:fs');
   const src = readFileSync(new URL('./angle-pad.js', import.meta.url), 'utf8');
-  for (const cls of ['pad-grain', 'pad-ticks', 'pad-corners', 'pad-spikes', 'pad-glow', 'pad-stroke', 'pad-sparks', 'pad-halo']) {
+  for (const cls of ['pad-scales', 'pad-ticks', 'pad-spikes', 'pad-glow', 'pad-stroke', 'pad-sparks', 'pad-halo']) {
     assert.ok(src.includes(`class="${cls}"`), cls);
   }
+  assert.ok(src.includes('pad-dragon pad-dragon--${c}'));
   assert.match(src, /globalThis\.ffmHaptics\?\.pulse\?\.\(ms\)/);
   assert.match(src, /prefers-reduced-motion: reduce/);
   const css = readFileSync(new URL('../../styles.css', import.meta.url), 'utf8');
   assert.match(css, /@media \(prefers-reduced-motion: no-preference\) \{\s*#angle-pad\.live \.pad-halo \{ animation: pad-pulse/);
   assert.match(css, /--pad-power/);
+});
+
+test('a miss scatters a real burst of red embers, not a cough', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const src = await readFile(new URL('./angle-pad.js', import.meta.url), 'utf8');
+  const m = src.match(/else burst\(head, (\d+), ([\d.]+), MISS_SPARKS\)/);
+  assert.ok(m, 'miss uses the MISS_SPARKS burst');
+  assert.ok(Number(m[1]) >= 18, 'at least 18 embers on a miss');
+});
+
+test('a miss reveals the right cut as a zigzag that starts and ends on the straight line', () => {
+  const pts = zigzagPoints({ x: 50, y: 50 }, { x: 90, y: 50 }, { teeth: 4, amp: 2 }).split(' ').map(p => p.split(',').map(Number));
+  assert.deepEqual(pts[0], [50, 50]);
+  assert.deepEqual(pts.at(-1), [90, 50]);
+  assert.equal(pts.length, 9);
+  assert.deepEqual(pts.slice(1, -1).map(p => p[1]), [52, 48, 52, 48, 52, 48, 52]);
+});
+
+test('the pad reveals the answer on a miss and the idle pad replaces the answer boxes', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const pad = await readFile(new URL('./angle-pad.js', import.meta.url), 'utf8');
+  assert.match(pad, /pad-answer/);
+  assert.match(pad, /kind === 'miss'[\s\S]{0,120}zigzagPoints/);
+  const input = await readFile(new URL('../input.js', import.meta.url), 'utf8');
+  assert.match(input, /showIdlePad\(\)[\s\S]{0,200}_mcContainer\.hidden = true/);
+  const main = await readFile(new URL('../main.js', import.meta.url), 'utf8');
+  assert.match(main, /cfg\.inputMode === 'swipe'\) input\.showIdlePad/);
 });

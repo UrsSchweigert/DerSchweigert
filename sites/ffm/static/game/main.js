@@ -4125,6 +4125,8 @@ function finishStartLevel(levelIndex, cfg, baselineScore = 0) {
   spawnTimer = 2.0;
   state.combo = 0;
   gameRunning = true;
+  // A drawing level shows its pad from the start, so no answer boxes flash up while the first fiend walks in.
+  if (!practiceRun && cfg.inputMode === 'swipe') input.showIdlePad?.();
   paused = false;
   // A speedrun only ever begins at level 1 and only ever continues into the
   // level that follows the one it just finished; anything else ends it. The
