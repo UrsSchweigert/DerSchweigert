@@ -3,9 +3,10 @@ import assert from 'node:assert/strict';
 import {
   TOTAL_LEVELS_3, IMPLEMENTED_LEVELS_3, OPTION_COUNT_3, ACTS_3, MIN_OPTION_GAP, ANGLE_CLASSES,
   actForLevel3, toleranceForLevel3, isBossRoundLevel3, bossRoundKinds3, levelKinds3, angleClass,
-  pickAngleOptions, generateProblem3, cutPool3,
+  pickAngleOptions, generateProblem3, cutPool3, PAD_KINDS_3,
 } from './levels.js';
 import { lcg } from '../levels.js';
+import { generateGameProblem3 } from './problem.js';
 
 const gap = (a, b) => { const d = Math.abs(a - b) % 360; return Math.min(d, 360 - d); };
 
@@ -35,10 +36,10 @@ test('angle classes', () => {
 });
 
 test('levels beyond the implemented acts are refused, not guessed', () => {
-  assert.equal(IMPLEMENTED_LEVELS_3, 10);
-  assert.throws(() => generateProblem3(11, 1), /not implemented/);
+  assert.equal(IMPLEMENTED_LEVELS_3, 15);
+  assert.throws(() => generateProblem3(16, 1), /not implemented/);
   assert.throws(() => generateProblem3(0, 1), RangeError);
-  assert.throws(() => levelKinds3(12), /not implemented/);
+  assert.throws(() => levelKinds3(16), /not implemented/);
 });
 
 test('questions are deterministic for a seed', () => {
@@ -68,8 +69,9 @@ test('over 10,000 seeds per level: one correct option, distinct options, legal v
         continue;
       }
       assert.equal(p.answer, String(p.target));
-      assert.equal(p.inputMode, p.kind === 'construct' ? 'swipe' : 'multiple-choice');
+      assert.equal(p.inputMode, PAD_KINDS_3.includes(p.kind) ? 'swipe' : 'multiple-choice');
       if (p.kind === 'construct') assert.ok(cutPool3(level).includes(p.target), `${p.target} is in level ${level}'s pool`);
+      else if (PAD_KINDS_3.includes(p.kind)) assert.ok(Number.isInteger(p.target) && p.target % 10 === 0);
       else assert.ok(p.target > 0 && p.target <= 180 && p.target % (level <= 5 ? 45 : 10) === 0, `${p.target}`);
       assert.ok(p.base >= 0 && p.base < 360 && p.base % 15 === 0);
       if (level < 8) assert.equal(p.base, 0, 'the base arm only rotates from level 8');
@@ -123,4 +125,45 @@ test('cut pools climb: right angles, then 45s, then negatives, then multiples of
     assert.ok(pool.every(v => v % 10 === 0 && v !== 0 && Math.abs(v) <= reach), `level ${level}`);
     assert.ok(pool.includes(reach) && pool.includes(-reach), `level ${level} reaches +-${reach}`);
   }
+});
+
+test('act 3: reflex cuts, partners and clockwise cuts are consistent with what the pad judges', () => {
+  const norm = a => ((a % 360) + 360) % 360;
+  const seen = new Set();
+  for (let level = 11; level <= 15; level++) {
+    for (let seed = 1; seed <= 2000; seed++) {
+      const p = generateProblem3(level, seed, { kinds: PAD_KINDS_3 });
+      seen.add(`${level}:${p.kind}`);
+      assert.equal(p.inputMode, 'swipe');
+      assert.equal(p.answer, String(p.target));
+      if (p.kind === 'construct') assert.ok(p.target > 180 && p.target < 360, `reflex: ${p.target}`);
+      if (p.kind === 'complement') {
+        assert.ok(p.given >= 10 && p.given <= 80 && p.target === 90 - p.given);
+        // the wall and the cut make a right angle: wall -> base is `given`, base -> cut is the target
+        assert.equal(norm(p.base - p.wall), p.given);
+        assert.equal(norm(p.base + p.target - p.wall), 90);
+      }
+      if (p.kind === 'supplement') {
+        assert.ok(p.given >= 10 && p.given <= 170 && p.target === 180 - p.given);
+        assert.equal(norm(p.base + p.target - p.wall), 180);
+      }
+      if (p.kind === 'clockwise') assert.ok(p.target === -p.given && p.given >= 10 && p.given <= 180 && p.wall === undefined);
+      if (level >= 12) assert.ok(p.base % 15 === 0);
+    }
+  }
+  for (const key of ['11:construct', '12:construct', '13:complement', '14:supplement', '15:construct', '15:complement', '15:supplement', '15:clockwise']) {
+    assert.ok(seen.has(key), `${key} appears`);
+  }
+  for (const level of [11, 12]) assert.ok(![...seen].some(k => k.startsWith(`${level}:`) && !k.endsWith(':construct')));
+});
+
+test('act 3 asks in plain English in the bubble', () => {
+  for (let seed = 1; seed < 400; seed++) {
+    const c = generateGameProblem3(13, seed, { kinds: PAD_KINDS_3 });
+    assert.equal(c.question, `COMPLEMENT OF ${c.given}°`);
+    const s = generateGameProblem3(14, seed, { kinds: PAD_KINDS_3 });
+    assert.equal(s.question, `SUPPLEMENT OF ${s.given}°`);
+  }
+  const cw = generateGameProblem3(15, 3, { kinds: ['clockwise'] });
+  assert.match(cw.question, /^CUT \d+° CLOCKWISE$/);
 });

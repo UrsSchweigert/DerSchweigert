@@ -46,8 +46,8 @@ centre, `judgePadStroke` judges it against the base arm, and `main.js` `handleCu
 A stroke that is not a cut (tap, scribble, far from the centre) asks for another try with no
 penalty. Arrow keys and Enter are the keyboard fallback. `campaign3/orientation.js` locks
 portrait where the browser allows it and otherwise sets `html.draw-mode`, which makes a sideways
-phone show `#rotate-hint`. Every Angles question is a cut for now (`campaigns/index.js` forces
-`kinds: ['construct']`); the tap-to-name and tap-to-measure kinds return when they get a drawn
+phone show `#rotate-hint`. Every Angles question is drawn for now (`campaigns/index.js` passes
+`PAD_KINDS_3`: cuts, complement and supplement partners with a dashed "wall" arm, clockwise cuts); the tap-to-name and tap-to-measure kinds return when they get a drawn
 answer. Not built yet: the slash effect, the big-monster dial, skill intros.
 
 ### Change a practice mode or add one

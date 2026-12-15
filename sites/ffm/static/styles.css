@@ -4027,3 +4027,5 @@ body:not(.legal-body) {
     background: rgba(10, 10, 26, .94); color: #f4efe1; font-size: 1.2rem; text-align: center; padding: 2rem;
   }
 }
+/* A partner question's fixed second arm: thin and dashed, so it reads as the wall the child builds against. */
+#angle-pad .pad-wall { stroke: #8fb8ff; stroke-width: 1.6; stroke-linecap: round; stroke-dasharray: 3 2; }

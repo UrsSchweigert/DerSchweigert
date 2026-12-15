@@ -4636,7 +4636,7 @@ function handleCut(points, point) {
     return { ok: false, reason: 'busy' };
   }
   const p = activeFiend.problem;
-  if (p.kind !== 'construct') return { ok: false, reason: 'busy' };
+  if (p.inputMode !== 'swipe') return { ok: false, reason: 'busy' };
   const verdict = Array.isArray(points)
     ? judgePadStroke(points, { base: p.base, target: p.target, tol: scaleTolerance(p.tol, state.difficulty) })
     : { ok: true, ...judgeCut({ target: p.target, base: p.base, stroke: points, tol: scaleTolerance(p.tol, state.difficulty) }) };
@@ -5051,7 +5051,7 @@ function activatePendingProblem() {
   if (mode === 'swipe') {
     const p = fiend.problem;
     input.setPad({
-      base: p.base, target: p.target, hint: p.target < 0 ? t('angle.pad.negative') : '', ariaLabel: `${t('angle.pad.label')} ${p.target}°`,
+      base: p.base, target: p.target, wall: p.wall ?? null, label: p.given != null ? `${p.given}°` : null, hint: p.target < 0 ? t('angle.pad.negative') : '', ariaLabel: `${t('angle.pad.label')} ${p.target}°`,
       messages: { short: t('angle.pad.short'), curved: t('angle.pad.curved'), 'far-from-vertex': t('angle.pad.far') },
     });
   }
@@ -5798,7 +5798,7 @@ function gameLoop(ts) {
       } else if (f.problem.displayMode === 'angle' && f.state !== 'reveal') {
         // Angles: a cut shows only its base arm (the child draws the other); the rest show both.
         renderer.drawAngleBubble(f.x, f.y - 20 * LOGICAL_PX, {
-          text: f.problem.question, base: f.problem.base, target: f.problem.target, showRay: f.problem.kind !== 'construct',
+          text: f.problem.question, base: f.problem.base, target: f.problem.target, showRay: f.problem.inputMode !== 'swipe',
         }, f === activeFiend);
       } else if (f.problem.visual && f.state !== 'reveal') {
         renderer.drawStoneSumBubble(f.x, f.y - 20 * LOGICAL_PX, f.problem.visual.a, f.problem.visual.b, f === activeFiend);

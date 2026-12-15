@@ -58,6 +58,6 @@ export function angleOptionsHtml(problem, t) {
     if (problem.kind === 'name') return esc(t(`angle.class.${option}`));
     const degrees = Number(option);
     if (!Number.isInteger(degrees)) throw new TypeError(`Not an angle option: ${option}`);
-    return problem.kind === 'construct' ? angleOptionSvg(problem.base, degrees) : esc(`${degrees}°`);
+    return problem.kind === 'measure' ? esc(`${degrees}°`) : angleOptionSvg(problem.base, degrees);
   });
 }

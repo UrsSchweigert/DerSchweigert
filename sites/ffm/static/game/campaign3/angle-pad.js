@@ -42,6 +42,7 @@ export function createAnglePad({ doc = document, parent, before = null, onStroke
   root.innerHTML = '<svg viewBox="0 0 100 100" class="angle-pad-svg" aria-hidden="true">'
     + '<circle class="pad-disc" cx="50" cy="50" r="48"/>'
     + '<circle class="pad-ring" cx="50" cy="50" r="26"/>'
+    + '<line class="pad-wall" x1="50" y1="50" x2="50" y2="50"/>'
     + '<line class="pad-base" x1="50" y1="50" x2="90" y2="50"/>'
     + '<line class="pad-ghost" x1="50" y1="50" x2="50" y2="50"/>'
     + '<polyline class="pad-stroke" points=""/>'
@@ -49,6 +50,7 @@ export function createAnglePad({ doc = document, parent, before = null, onStroke
     + '<circle class="pad-vertex" cx="50" cy="50" r="3"/></svg>'
     + '<p class="pad-hint" role="status"></p>';
   const baseLine = root.querySelector('.pad-base');
+  const wallLine = root.querySelector('.pad-wall');
   const ghost = root.querySelector('.pad-ghost');
   const stroke = root.querySelector('.pad-stroke');
   const label = root.querySelector('.pad-label');
@@ -136,7 +138,7 @@ export function createAnglePad({ doc = document, parent, before = null, onStroke
   return {
     el: root,
     /** Show a fresh question: its base arm and size, ready for a cut. `ariaLabel` names the task for screen readers. */
-    show({ base = 0, target, messages = {}, ariaLabel = '', hint: startHint = '' }) {
+    show({ base = 0, target, wall = null, label: labelText = null, messages = {}, ariaLabel = '', hint: startHint = '' }) {
       clearTimeout(timer);
       clearFlash();
       problem = { base, target, messages };
@@ -145,7 +147,10 @@ export function createAnglePad({ doc = document, parent, before = null, onStroke
       const e = rayEnd(base);
       baseLine.setAttribute('x2', String(e.x)); baseLine.setAttribute('y2', String(e.y));
       ghost.setAttribute('x2', '50'); ghost.setAttribute('y2', '50');
-      label.textContent = `${target}°`;
+      // A partner question names the given angle, never the answer; a plain cut names the target.
+      label.textContent = labelText ?? `${target}°`;
+      const w = wall === null ? { x: 50, y: 50 } : rayEnd(wall);
+      wallLine.setAttribute('x2', String(w.x)); wallLine.setAttribute('y2', String(w.y));
       root.setAttribute('aria-label', ariaLabel);
       setHint(startHint);
       root.hidden = false;
