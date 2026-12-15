@@ -215,3 +215,17 @@ test('act 4 (16-18): triangle questions have the right answers and show their gi
   assert.match(generateGameProblem3(17, 5).question, /^Base angle for apex \d+°$/);
   assert.match(generateGameProblem3(18, 5).question, /^Outside of \d+° and \d+°$/);
 });
+
+test('campaigns II and III score a hit by their own level, not the art ladder', async () => {
+  // Angles plays on art levels 31-60, whose fiend classes are worth up to 50 x classId;
+  // scoring from those paid ~1,500 a hit on level 1. main.js must price a hit by the
+  // campaign's own level (scoreClassId) and leave Campaign I (no artLevel) untouched.
+  const { readFileSync } = await import('node:fs');
+  const src = readFileSync(new URL('../main.js', import.meta.url), 'utf8');
+  assert.match(src, /fiend\.scoreClassId = cfg\.artLevel != null && !cfg\.basicsSetId\s*\?\s*sampleFiendClassId\(cfg\.level, spawnIndex\)\s*:\s*fiend\.fiendClassId/);
+  assert.match(src, /getFiendClass\(activeFiend\.scoreClassId \?\? activeFiend\.fiendClassId\)\.scoreValue/);
+  const { getFiendClass, sampleFiendClassId } = await import('../difficulty-classes.js');
+  let sum = 0;
+  for (let i = 0; i < 26; i++) sum += getFiendClass(sampleFiendClassId(1, i)).scoreValue;
+  assert.equal(sum / 26, 50, 'level 1 pays the first class only');
+});

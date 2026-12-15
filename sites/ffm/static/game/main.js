@@ -739,6 +739,12 @@ function createFiend(levelIndex, x) {
   fiend.fiendClassId = cfg.basicsSetId
     ? 1 + Math.floor(Math.random() * FIEND_CLASSES.length)
     : sampleFiendClassId(cfg.artLevel ?? cfg.level, spawnIndex, cfg.artFloor);
+  // Campaigns II and III draw their fiends from a later art ladder (levels 21-60),
+  // but they score from 0 like Campaign I: a hit pays by the campaign's own level,
+  // not by the sprite's class (which paid Angles level 1 ~1,500 a hit, not ~50).
+  fiend.scoreClassId = cfg.artLevel != null && !cfg.basicsSetId
+    ? sampleFiendClassId(cfg.level, spawnIndex)
+    : fiend.fiendClassId;
   fiend.type = fiendTypeKey;
   audio.prepareFiend?.(fiendTypeKey);
   if (practiceRun && practiceRun.kind !== 'targeted' && problem.operation) {
@@ -4873,7 +4879,7 @@ function handleCorrectAnswer(origin) {
   const speedBonus  = activeFiend.wasRequeued ? 0 : Math.round(ratio * 50);
   const comboBonus  = activeFiend.wasRequeued ? 0 : state.combo * 10;
   const multiplier  = activeFiend.isElite ? GAME_CONFIG.elitePointMultiplier : 1;
-  const classBase   = getFiendClass(activeFiend.fiendClassId).scoreValue;
+  const classBase   = getFiendClass(activeFiend.scoreClassId ?? activeFiend.fiendClassId).scoreValue;
   const insightBonus = !practiceRun && problem.hidden ? MISSING_OPERAND_BONUS : 0;   // the harder, backwards form
   const points      = (classBase + speedBonus + comboBonus + insightBonus) * multiplier;
 
