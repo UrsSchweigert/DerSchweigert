@@ -48,10 +48,10 @@ function getFiendType(level) {
   return pattern[(level - 1) % pattern.length];
 }
 
-export function getFiendWeights(level) {
+export function getFiendWeights(level, floor = 1) {
   const raw = [{ type: getFiendType(level), weight: 0.5 }];
-  if (level > 1) raw.push({ type: getFiendType(level - 1), weight: 0.3 });
-  if (level > 2) raw.push({ type: getFiendType(level - 2), weight: 0.2 });
+  if (level - 1 >= floor) raw.push({ type: getFiendType(level - 1), weight: 0.3 });
+  if (level - 2 >= floor) raw.push({ type: getFiendType(level - 2), weight: 0.2 });
   const total = raw.reduce((sum, entry) => sum + entry.weight, 0);
   const merged = [];
   for (const entry of raw) {
@@ -62,8 +62,8 @@ export function getFiendWeights(level) {
   return merged;
 }
 
-export function sampleFiendType(level, spawnIndex) {
-  const weights = getFiendWeights(level);
+export function sampleFiendType(level, spawnIndex, floor = 1) {
+  const weights = getFiendWeights(level, floor);
   const rng = lcg(((level * 100003) ^ (spawnIndex * 7919)) >>> 0);
   const draw = rng.next() / 4294967296;
   let cumulative = 0;

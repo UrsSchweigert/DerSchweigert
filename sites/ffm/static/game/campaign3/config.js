@@ -25,6 +25,8 @@ export function getCampaign3LevelConfig(level) {
     waveSize: WAVE_SIZE_3,
     inputMode: 'swipe',
     artLevel: ART_LEVEL_OFFSET_3 + level,
+    // The fiend mix (50% this level's, 30% and 20% the two before) starts at this campaign's own first level.
+    artFloor: ART_LEVEL_OFFSET_3 + 1,
     abilityLevel: ABILITY_LEVEL_3,
     // Every spell from the start, but the bonuses (shorter cooldowns, storm rank, slower fiends, more
     // earth targets) are earned on the way: level 1 has none, and each level adds what the ladder grants.
