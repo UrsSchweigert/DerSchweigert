@@ -2,7 +2,7 @@
 
 import {
   BOSS_ROUND_HITS, MISSING_OPERAND_BONUS, generateProblem, getArithmeticOptionCount,
-  FREE_LEVELS, FREE_LEVELS_2, revealQuestion, sampleFiendType, TOTAL_LEVELS,
+  FREE_LEVELS, revealQuestion, sampleFiendType, TOTAL_LEVELS,
 } from './levels.js';
 import { Renderer, CANVAS_W, CANVAS_H, GROUND_Y, LOGICAL_PX, HERO_X } from './renderer.js';
 import { LEVEL_ART_MANIFEST, resolveLevelBackground, stageArtUrl } from './level-art.js';
@@ -91,13 +91,11 @@ import {
   writeBasicsDuration,
   writeBasicsTables,
 } from './basics-results.js';
-import { TOTAL_LEVELS_2 } from './campaign2/campaign2-levels.js';
-import { getCampaign2LevelConfig, ABILITY_LEVEL } from './campaign2/config.js';
 import { INTRO_TEXT_2 } from './campaign2/intro-text.js';
 import { createCampaign2Progress } from './campaign2/progress.js';
-import { campaignEntry, campaignIdOf, enabledCampaignIds, isClientSide, totalLevelsOf, usesExactAnswers } from './campaigns/index.js';
+import { campaignEntry, campaignIdOf, enabledCampaignIds, isClientSide, totalLevelsOf, usesExactAnswers, abilityLevelOf } from './campaigns/index.js';
 import { createCampaignSelection, campaignDragon, campaignDragonSrc } from './campaign2/selection.js';
-import { campaign2Access, campaignSwitchVisible } from './campaign2/access.js';
+import { campaignSwitchVisible } from './campaign2/access.js';
 import { expressionHtml } from './campaign2/math-render.js';
 import { runestoneDataUri } from './runestone.js';
 import { createLevelNumerals } from './level-numerals.js';
@@ -613,28 +611,37 @@ const FIEND_PALETTES = {
 function campaign2Progress() {
   return createCampaign2Progress({ playerId: campaign2PlayerId() });
 }
+// The device-local progress of a client-side campaign (the Levels page, the title line, run start, level clear).
+function campaignProgress(campaign = selectedCampaign) {
+  return campaign === 2 ? campaign2Progress() : campaignEntry(campaign).progress({ playerId: campaign2PlayerId() });
+}
 // Campaign 2 is part of the web subscription; the apps sell it as one more in-app product.
-async function getCampaign2AccessNow() {
+// Each client-side campaign decides for itself (registry `access`); this only gathers what the platform knows.
+async function getCampaignAccessNow(campaign = 2) {
+  const { access } = campaignEntry(campaign);
   if (platform.isApp) {
     let owned = [];
     try { owned = (await platform.getOwnedProductIds?.()) ?? []; } catch { owned = []; }
-    return campaign2Access({ platform: 'app', ownedProductIds: owned });
+    return access({ platform: 'app', ownedProductIds: owned });
   }
   let premium = false;
   try { premium = (await platform.getBillingStatus())?.premium_access === true; } catch { premium = false; }
-  return campaign2Access({ platform: 'web', premiumAccess: premium });
+  return access({ platform: 'web', premiumAccess: premium });
 }
-async function getCampaign2Config(levelIndex) {
-  // The first FREE_LEVELS_2 levels are a free taste; the generator is client-side, so nothing is fetched.
-  if (levelIndex < FREE_LEVELS_2) return getCampaign2LevelConfig(levelIndex + 1);
-  const access = await getCampaign2AccessNow();
+const getCampaign2AccessNow = () => getCampaignAccessNow(2);
+async function getClientCampaignConfig(campaign, levelIndex) {
+  const entry = campaignEntry(campaign);
+  // The first `freeLevels` levels are a free taste; the generator is client-side, so nothing is fetched.
+  if (levelIndex < entry.freeLevels) return entry.config(levelIndex + 1);
+  const access = await getCampaignAccessNow(campaign);
   if (!access.granted) {
-    const error = new Error('Campaign 2 is locked');
-    error.code = 'campaign2_locked';
+    const error = new Error(`Campaign ${campaign} is locked`);
+    error.code = 'campaign_locked';
+    error.campaign = campaign;
     error.reason = access.reason;
     throw error;
   }
-  return getCampaign2LevelConfig(levelIndex + 1);
+  return entry.config(levelIndex + 1);
 }
 
 // A multi-hit fiend asks a fresh question after every hit. The last fiend of a
@@ -1460,8 +1467,8 @@ function renderScoreHistory(historyResponse, container) {
 function renderLevelJumpOptions(profile) {
   // The Levels page lists the campaign being played. Campaign II has its own 40 levels and
   // its own (device-local) progress; the account's scores are Campaign I levels only.
-  if (isCampaign2Selected()) {
-    renderCampaign2Levels();
+  if (isClientCampaignSelected()) {
+    renderClientCampaignLevels();
     return;
   }
   const scores = profile && profile.scores ? profile.scores : [];
@@ -1486,19 +1493,19 @@ function renderLevelJumpOptions(profile) {
 }
 
 // The `typeof` keeps extracted-function tests (which run without main.js's globals) working.
-function isCampaign2Selected() {
-  return typeof selectedCampaign !== 'undefined' && selectedCampaign === 2;
+function isClientCampaignSelected() {
+  return typeof selectedCampaign !== 'undefined' && selectedCampaign !== 1;
 }
 
 // Campaign II's Levels page, on the web and in the app: its own 40 levels, the next one to
 // play as the default tile, the cleared ones to replay, and every level for the "unlocked"
 // test profile (test-profile.js). It used to fall through to Campaign I's 60-level grid,
 // whose pick the Campaign II start then ignored.
-function renderCampaign2Levels({ resetSelection = false } = {}) {
-  const progress = campaign2Progress().progress();
+function renderClientCampaignLevels({ resetSelection = false } = {}) {
+  const progress = campaignProgress().progress();
   if (resetSelection) levelGrid.value = '';
   levelGrid.render({
-    total: TOTAL_LEVELS_2,
+    total: totalLevelsOf(selectedCampaign),
     defaultLevel: progress.nextLevel ?? 1,
     available: levelAvailability({
       testProfile: isLevelTestProfile({
@@ -1507,7 +1514,7 @@ function renderCampaign2Levels({ resetSelection = false } = {}) {
         premiumAccess,
       }),
       cleared: progress.cleared,
-      total: TOTAL_LEVELS_2,
+      total: totalLevelsOf(selectedCampaign),
     }),
     labelFor: ({ level, state }) => t(state === 'locked' ? 'levels.locked'
       : state === 'default' && !progress.complete ? 'campaign.continueAt' : 'campaign.replay', { level }),
@@ -1518,13 +1525,14 @@ function renderCampaign2Levels({ resetSelection = false } = {}) {
 }
 
 function updateTitleStartingLevel(nextLevel = 1, continuationLabel = null, clearedLevels = null) {
-  if (isCampaign2Selected()) {
-    const progress = campaign2Progress().progress();
+  if (isClientCampaignSelected()) {
+    const progress = campaignProgress().progress();
     if (!levelGrid.value) {
       const next = progress.nextLevel;
-      titleLevelNumerals.updateLevelSelection({ level: next ?? TOTAL_LEVELS_2, mode: 'continuation' });
+      titleLevelNumerals.updateLevelSelection({ level: next ?? totalLevelsOf(selectedCampaign), mode: 'continuation' });
       const line = document.getElementById('continue-level');
-      if (line) line.textContent = next ? t('campaign2.continueAt', { level: next }) : t('campaign2.complete');
+      const prefix = campaignEntry(selectedCampaign).i18nPrefix;
+      if (line) line.textContent = next ? t(`${prefix}.continueAt`, { level: next }) : t(`${prefix}.complete`);
       return;
     }
     // A level picked on Campaign II's Levels page: the title names it like a Campaign I pick.
@@ -1711,8 +1719,8 @@ function renderLocalCampaign(completed, { resetSelection = false } = {}) {
   selectorLabel.dataset.i18n = 'campaign.chooseLevel';
   selectorLabel.textContent = t('campaign.chooseLevel');
   // `completed` is Campaign I progress; Campaign II keeps its own.
-  if (isCampaign2Selected()) {
-    renderCampaign2Levels({ resetSelection });
+  if (isClientCampaignSelected()) {
+    renderClientCampaignLevels({ resetSelection });
     return;
   }
   const progress = getCampaignProgress(completed);
@@ -1801,7 +1809,7 @@ function clearMissedProblemsForOwner(ownerId = practiceOwnerId()) {
 }
 
 function rememberMissedProblem(problem, levelIndex) {
-  if (!problem || practiceRun || state.isShapesMode || problem.campaign === 2) return;
+  if (!problem || practiceRun || state.isShapesMode || isClientSide(problem)) return;
   const ownerId = runProfileId ?? practiceOwnerId();
   if (missedProblemsOwner !== ownerId) clearMissedProblemsForOwner(ownerId);
   const level = levelIndex + 1;
@@ -2530,6 +2538,11 @@ function loadCampaignSelection() {
   selectedCampaign = campaignSelection().get();
   renderCampaignSwitch();
 }
+// The campaign after `current` among the released ones, wrapping back to Campaign I.
+function nextCampaignId(current) {
+  const ids = enabledCampaignIds();
+  return ids.find(id => id > current) ?? 1;
+}
 function chooseCampaign(campaign) {
   // Only a campaign that is registered and released can be chosen; anything else is Campaign I.
   const next = enabledCampaignIds().includes(campaign) ? campaign : 1;
@@ -2578,24 +2591,29 @@ async function renderCampaignSwitch() {
   const wrap = document.getElementById('genius-campaign');
   const button = document.getElementById('genius-campaign-btn');
   if (!wrap || !button) return;
-  const access = await getCampaign2AccessNow();
+  const access = await getCampaign2AccessNow();   // Genius: the invitation on the button before it is bought
+  const selectedAccess = selectedCampaign === 1 ? { granted: true } : await getCampaignAccessNow(selectedCampaign);
   const visible = campaignSwitchVisible({
     platform: platform.isApp ? 'app' : 'web',
     loggedIn: Boolean(platform.isLoggedIn),
   });
   if (!visible) {
     wrap.hidden = true;
-    if (selectedCampaign === 2) chooseCampaign(1);   // a stale selection never hides the way back
+    if (selectedCampaign !== 1) chooseCampaign(1);   // a stale selection never hides the way back
   } else {
     wrap.hidden = false;
-    const inTwo = selectedCampaign === 2;
+    const inTwo = selectedCampaign !== 1;   // playing a client-side campaign
+    const target = nextCampaignId(selectedCampaign);
     const set = (id, key) => {
       const el = document.getElementById(id);
       if (el) { el.dataset.i18n = key; el.textContent = t(key); }
     };
-    set('genius-eyebrow', inTwo ? 'campaign.switch.eyebrow2' : 'campaign.switch.eyebrow1');
-    set('genius-title', inTwo ? 'campaign.switch.title2' : 'campaign.switch.title1');
-    set('genius-status', inTwo ? 'campaign.switch.toArithmetic' : access.granted ? 'campaign.switch.toGenius' : 'campaign.switch.try');
+    set('genius-eyebrow', `campaign.switch.eyebrow${selectedCampaign}`);
+    set('genius-title', `campaign.switch.title${selectedCampaign}`);
+    // The status line names where the button goes next: Arithmetic, Genius (or its free taste), Angles.
+    set('genius-status', target === 1 ? 'campaign.switch.toArithmetic'
+      : target === 2 ? (access.granted ? 'campaign.switch.toGenius' : 'campaign.switch.try')
+        : `campaign.switch.to${campaignEntry(target).switchName}`);
     button.setAttribute('aria-pressed', String(inTwo));
     button.dataset.campaign = String(selectedCampaign);
     // The dragon pair belongs to the campaign the button names: young for I, ancient for II.
@@ -2612,14 +2630,14 @@ async function renderCampaignSwitch() {
     }
     const note = document.getElementById('campaign2-note');
     if (note) {
-      note.hidden = access.granted || !inTwo;
+      note.hidden = selectedAccess.granted || !inTwo;
       note.textContent = t(platform.isApp ? 'campaign2.note.app' : 'campaign2.note.web');
     }
   }
   // The title shows the Campaign II picture only to a player who chose it; the switch itself
   // is in the player dialog (app) or the profile (web).
   const emblem = document.getElementById('campaign-emblem');
-  if (emblem) emblem.hidden = wrap.hidden || selectedCampaign !== 2;
+  if (emblem) emblem.hidden = wrap.hidden || selectedCampaign === 1;
   renderTitleDifficulties();
   // The Levels page follows the campaign too, not only the title line.
   refreshLevelGrid();
@@ -2631,7 +2649,7 @@ function renderTitleDifficulties() {
   const inGenius = selectedCampaign === 2;
   for (const btn of document.querySelectorAll('#difficulty-select [data-difficulty]')) {
     const level = btn.dataset.difficulty;
-    if (level === 'shapes') { btn.hidden = inGenius; continue; }
+    if (level === 'shapes') { btn.hidden = selectedCampaign !== 1; continue; }
     const label = btn.querySelector('.diff-label');
     if (!label) continue;
     const key = `difficulty.${level}.label${inGenius ? 'Genius' : ''}`;
@@ -2641,13 +2659,11 @@ function renderTitleDifficulties() {
 }
 document.getElementById('genius-campaign-btn')?.addEventListener('click', async () => {
   if (levelStarting || pendingSkillIntro) return;
-  if (selectedCampaign === 2) {
-    chooseCampaign(1);
-  } else {
-    // Everyone may enter: the first FREE_LEVELS_2 levels are free, and the first locked level
-    // opens the purchase (handleLevelConfigError), so the way to buy stays one step away.
-    chooseCampaign(2);
-  }
+  // The button goes round the released campaigns (Arithmetic, Genius, and any later one that
+  // is switched on) and back to Arithmetic. Everyone may enter: the first free levels of each
+  // campaign open without access, and the first locked level opens the purchase
+  // (handleLevelConfigError), so the way to buy stays one step away.
+  chooseCampaign(nextCampaignId(selectedCampaign));
   renderCampaignSwitch();
 });
 // The app sells Campaign 2 as one more in-app product (see campaign2/access.js).
@@ -2693,21 +2709,21 @@ document.querySelectorAll('#difficulty-select [data-difficulty]').forEach(btn =>
       healTipShown = false;
       const jumpValue = levelGrid.value;
       let targetLevel = jumpValue ? parseInt(jumpValue, 10) : 1;
-      const campaign2Selected = typeof selectedCampaign !== 'undefined' && selectedCampaign === 2;
-      if (campaign2Selected) {
-        // Campaign 2 continues from its own device-local progress (or starts over once
+      const clientCampaignSelected = typeof selectedCampaign !== 'undefined' && selectedCampaign !== 1;
+      if (clientCampaignSelected) {
+        // A client-side campaign continues from its own device-local progress (or starts over once
         // complete), or starts the level picked on its Levels page: a cleared one, or any of
-        // its 40 for the "unlocked" test profile, the same rule as Campaign I below.
-        const progress2 = campaign2Progress().progress();
+        // its levels for the "unlocked" test profile, the same rule as Campaign I below.
+        const progress2 = campaignProgress().progress();
         if (jumpValue) {
           const levelTest = isLevelTestProfile({
             isApp: platform.isApp,
             profileName: activeLocalPlayer?.name,
             premiumAccess,
           });
-          if (!(targetLevel >= 1 && targetLevel <= TOTAL_LEVELS_2)
+          if (!(targetLevel >= 1 && targetLevel <= totalLevelsOf(selectedCampaign))
             || (!progress2.cleared.includes(targetLevel) && !levelTest)) {
-            throw new Error('Selected Campaign II level was not offered to this player');
+            throw new Error('Selected client-campaign level was not offered to this player');
           }
         } else {
           targetLevel = progress2.nextLevel ?? 1;
@@ -2739,7 +2755,7 @@ document.querySelectorAll('#difficulty-select [data-difficulty]').forEach(btn =>
       levelStartScore = state.score;
       // Level 1 opens the story: play the intro unless it already ran this
       // session (the first app open shows it before the title appears).
-      if (!campaign2Selected) await storyIntro.playBeforeLevel(targetLevel);
+      if (!clientCampaignSelected) await storyIntro.playBeforeLevel(targetLevel);
       diffSelect.style.display = 'none';
       await startLevel(targetIndex, true);
     } catch (error) {
@@ -3552,8 +3568,8 @@ async function startLevel(levelIndex, includeBaseline = false, overrideCfg = nul
     // Fetch level config (handles authorization for premium levels). A practice
     // mode that does not play a campaign level (Basics Math) brings its own
     // synthetic config instead: nothing is fetched and nothing is authorized.
-    const cfg = overrideCfg ?? (typeof selectedCampaign !== 'undefined' && selectedCampaign === 2
-      ? await getCampaign2Config(levelIndex)
+    const cfg = overrideCfg ?? (typeof selectedCampaign !== 'undefined' && selectedCampaign !== 1
+      ? await getClientCampaignConfig(selectedCampaign, levelIndex)
       : await platform.getAuthorizedLevelConfig(levelIndex, includeBaseline));
 
     // Check if this request became stale (user logged in/out, or new level started)
@@ -3626,13 +3642,13 @@ function handleLevelConfigError(err, levelIndex) {
   let message = t('auth.failedToLoadLevel', { level });
   const isPractice = Boolean(practiceRun);
 
-  if (err.code === 'campaign2_locked') {
+  if (err.code === 'campaign_locked') {
     // Not entitled: back to the title, where the note under the campaign switch says how to get it.
     audio.stopBGM();
     diffSelect.style.display = 'flex';
     updateHUDLogoutVisibility();
     renderCampaignSwitch();
-    if (platform.isApp) openCampaign2Purchase();
+    if (platform.isApp && err.campaign === 2) openCampaign2Purchase();
     else if (platform.isLoggedIn) openBillingPanel();
     else { showAuthForm(loginForm); setAuthModalVisible(true); }
     return;
@@ -4594,8 +4610,8 @@ function handleAnswer(value, point) {
   if (!activeFiend || activeFiend.isDead) return;
   // ignore input while fiend is retreating, revealing, or exploding
   if (['retreat', 'reveal', 'death'].includes(activeFiend.state)) return;
-  // ignore if value contains no digits (prevents empty or accidental submissions)
-  if (!/\d/.test(value)) return;
+  // ignore an empty submission, and a numeric campaign's answer with no digits (accidental input)
+  if (!value || (!usesExactAnswers(activeFiend.problem) && !/\d/.test(value))) return;
   // Campaign 2 answers are exact keys ("7/12", "6√2"), compared as text; arithmetic answers are integers.
   const correct = usesExactAnswers(activeFiend.problem)
     ? value === activeFiend.problem.answer
@@ -5262,8 +5278,7 @@ function triggerLevelClear() {
   const completedIndex = completedLevelNum - 1;   // 0-based LevelConfig index
   const campaign2 = isClientSide(state);   // no server or profile record; progress is device-local
   // Campaign 2 progress stays on this device; it has no server or profile record yet.
-  // TODO(campaign registry): per-campaign progress stores arrive with Campaign III.
-  if (state.campaign === 2) campaign2Progress().markCleared(completedLevelNum);
+  if (campaign2) campaignProgress(state.campaign).markCleared(completedLevelNum);
   if (!practiceRun && !campaign2 && !completedLevelSave && (platform.isApp || platform.isLoggedIn)) {
     completedLevelSave = createLevelCompletion(platform, {
       level: completedLevelNum, score: state.score - levelStartScore,
@@ -5570,7 +5585,7 @@ function gameLoop(ts) {
     speedrunUi?.updateClock(speedrunRecords.enabled ? speedrunTimer.snapshot() : null);
   }
   abilityBar.update({
-    level: state.campaign === 2 ? ABILITY_LEVEL : state.level,
+    level: abilityLevelOf(state) ?? state.level,
     progress: abilityRuntime ? (id) => abilityRuntime.progress(id) : 1,
     runtime: abilityRuntime,
     bonus: typeof levelBonusRuntime !== 'undefined' ? levelBonusRuntime : null,

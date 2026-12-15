@@ -31,13 +31,14 @@ its own folder like `campaign2/`. Campaigns still being built sit behind `campai
 (`ANGLES_ENABLED`, `TRIG_ENABLED`, both `false`; `?angles=1` / `?trig=1` open them for
 review), because production ships whatever `main` holds. Tests that run `main.js`
 functions in a bare `vm` context take the lookups from `campaigns/test-globals.js`.
-Campaign III (Angles) is being built in `static/game/campaign3/`: `angle-geometry.js` (swipe
-to ray, `judgeCut`, tolerance scaling; pure, y flipped once) and `levels.js` (30-level act
-table, acts 1-2 generators). Neither is registered or imported by the game yet, so nothing
-reaches a player until `index.js` registers it behind `ANGLES_ENABLED`.
-Still per-campaign and not yet generalised: the switch UI and dragons
-(`campaign2/selection.js`), progress storage (`campaign2/progress.js`), access/products
-(`campaign2/access.js`).
+Campaign III (Angles) is registered in `campaigns/index.js` behind `ANGLES_ENABLED`
+(`?angles=1` opens it for review): `campaign3/angle-geometry.js` (swipe to ray, `judgeCut`,
+tolerance scaling; pure, y flipped once), `levels.js` (30-level act table, generators for
+acts 1-2), `config.js`, `problem.js`, `access.js` (a placeholder until the owner decides how
+Angles is sold; `campaigns.test.js` blocks flipping the flag before then). Client-side
+campaigns share the progress store (`campaigns/progress.js`), the Levels page and title
+line, the access gate and the switch button, which goes round the released campaigns.
+Not built yet: drawing the angle in the bubble, the cut pad, the slash effect, intros.
 
 ### Change a practice mode or add one
 

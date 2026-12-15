@@ -34,9 +34,10 @@ export const CAMPAIGN_DRAGONS = Object.freeze({
   2: Object.freeze({ kind: 'ancient', width: 354, height: 480 }),
 });
 
-/** The dragon of a campaign (anything but 2 is Campaign I). */
+/** The dragon of a campaign (an unknown or missing id is Campaign I's young dragon). */
 export function campaignDragon(campaign) {
-  return CAMPAIGN_DRAGONS[campaign === 2 ? 2 : 1];
+  // Campaigns without art of their own wear the ancient dragon until they get one.
+  return CAMPAIGN_DRAGONS[campaign] ?? CAMPAIGN_DRAGONS[campaign > 1 ? 2 : 1];
 }
 
 /** The page-relative path of one piece: side is 'left' or 'right'. */

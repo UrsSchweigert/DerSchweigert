@@ -4,6 +4,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import './campaigns/index.js';
+import { campaignEntry } from './campaigns/registry.js';
+import { FREE_LEVELS_2 } from './levels.js';
 import { createCampaignSelection, SELECTION_KEY_PREFIX, campaignDragon, campaignDragonSrc } from './campaign2/selection.js';
 
 const i18n = readFileSync(new URL('./i18n.js', import.meta.url), 'utf8');
@@ -69,7 +72,7 @@ test('Campaign II is offered with no level gate and no reveal flag', () => {
 
 test('the title shows the Campaign II picture only while it is chosen, and it leads to the switch', () => {
   assert.match(html, /<button type="button" id="campaign-emblem" class="campaign-emblem" data-title-target="family" data-dragon="ancient" hidden/);
-  assert.match(main, /emblem\.hidden = wrap\.hidden \|\| selectedCampaign !== 2;/);
+  assert.match(main, /emblem\.hidden = wrap\.hidden \|\| selectedCampaign === 1;/);
   // The web has no Players page: the picture opens the account profile that holds the switch.
   assert.match(main, /emblem\.removeAttribute\('data-title-target'\);[\s\S]{0,400}showAccountTab\(tabAccountProfile, accountProfilePanel\);/);
   assert.match(i18n, /'campaign\.emblem\.web': \{ en: '[^']*profile[^']*', de: '[^']*Profil[^']*' \}/);
@@ -214,14 +217,14 @@ test('the title names the Genius difficulties and drops Shapes in Campaign II', 
     assert.match(i18n, new RegExp(`'${key}Genius': \\{ en: 'Genius ${level[0].toUpperCase()}${level.slice(1)}'`));
   }
   assert.match(main, /function renderTitleDifficulties\(\)/);
-  assert.match(main, /if \(level === 'shapes'\) \{ btn\.hidden = inGenius; continue; \}/);
+  assert.match(main, /if \(level === 'shapes'\) \{ btn\.hidden = selectedCampaign !== 1; continue; \}/);
   assert.match(main, /\n  renderTitleDifficulties\(\);\n/, 'runs from renderCampaignSwitch, so every campaign change updates the title');
   assert.match(css, /\.splash-diff-btn\[hidden\]\s*\{\s*display:\s*none/, 'hidden must beat display:flex');
 });
 
 test('the first free Campaign II levels open without the subscription or purchase', () => {
-  assert.match(main, /FREE_LEVELS_2/, 'main.js names the free Genius levels');
-  const gate = main.slice(main.indexOf('async function getCampaign2Config'), main.indexOf('async function getCampaign2Config') + 700);
-  assert.ok(gate.indexOf('FREE_LEVELS_2') < gate.indexOf('getCampaign2AccessNow'), 'the free check comes before the access check');
+  assert.equal(campaignEntry(2).freeLevels, FREE_LEVELS_2, 'the registry names the free Genius levels');
+  const gate = main.slice(main.indexOf('async function getClientCampaignConfig'), main.indexOf('async function getClientCampaignConfig') + 900);
+  assert.ok(gate.indexOf('entry.freeLevels') < gate.indexOf('getCampaignAccessNow'), 'the free check comes before the access check');
   assert.match(i18n, /'campaign\.switch\.try'/, 'a player without access is invited to try Genius, not told to unlock it');
 });

@@ -6,7 +6,16 @@ import { getSkillIntro } from '../skill-intro.js';
 import { generateGameProblem2 } from '../campaign2/problem.js';
 import { bossRoundKinds2, isBossRoundLevel2, TOTAL_LEVELS_2 } from '../campaign2/campaign2-levels.js';
 import { getSkillIntro2 } from '../campaign2/intro-text.js';
-import { ABILITY_LEVEL } from '../campaign2/config.js';
+import { ABILITY_LEVEL, getCampaign2LevelConfig } from '../campaign2/config.js';
+import { FREE_LEVELS_2 } from '../levels.js';
+import { campaign2Access } from '../campaign2/access.js';
+import { createCampaign2Progress } from '../campaign2/progress.js';
+import { generateGameProblem3 } from '../campaign3/problem.js';
+import { bossRoundKinds3, isBossRoundLevel3, TOTAL_LEVELS_3 } from '../campaign3/levels.js';
+import { getCampaign3LevelConfig, ABILITY_LEVEL_3 } from '../campaign3/config.js';
+import { campaign3Access } from '../campaign3/access.js';
+import { createCampaignProgress } from './progress.js';
+import { anglesEnabled } from './flags.js';
 
 // Campaign I (Arithmetic): configs and questions come from the server-backed level list.
 registerCampaign({
@@ -28,6 +37,36 @@ registerCampaign({
   bossRound: isBossRoundLevel2,
   bossKinds: bossRoundKinds2,
   skillIntro: getSkillIntro2,
+  config: getCampaign2LevelConfig,
+  freeLevels: FREE_LEVELS_2,
+  access: campaign2Access,
+  progress: createCampaign2Progress,
+  i18nPrefix: 'campaign2',
+  switchName: 'Genius',
+});
+
+// Campaign III (Angles): client-side like Genius. Offered only while ANGLES_ENABLED or ?angles=1.
+// Its access is a placeholder until the owner decides how it is sold (campaign3/access.js), and
+// it has no skill intros yet.
+registerCampaign({
+  id: 3,
+  totalLevels: TOTAL_LEVELS_3,
+  clientSide: true,
+  exactAnswers: true,
+  abilityLevel: ABILITY_LEVEL_3,
+  problemFor: (cfg, seed, kind) => generateGameProblem3(cfg.level, seed, kind),
+  bossRound: isBossRoundLevel3,
+  bossKinds: bossRoundKinds3,
+  skillIntro: () => null,
+  config: getCampaign3LevelConfig,
+  freeLevels: 5,
+  access: campaign3Access,
+  progress: ({ playerId }) => createCampaignProgress({
+    playerId, total: TOTAL_LEVELS_3, keyPrefix: 'arithmoslayer:campaign3:', label: 'Campaign 3',
+  }),
+  i18nPrefix: 'campaign3',
+  switchName: 'Angles',
+  flag: anglesEnabled,
 });
 
 export { campaignEntry, campaignIdOf, enabledCampaignIds, isClientSide, totalLevelsOf,

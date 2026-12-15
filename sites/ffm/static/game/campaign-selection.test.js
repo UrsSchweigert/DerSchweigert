@@ -95,7 +95,7 @@ test('web title shows selected start level and preserves a valid replay on refre
     t: (key, vars) => `${key}:${vars?.level ?? ''}`,
   };
   vm.createContext(Object.assign(context, campaignGlobals));
-  vm.runInContext(source.match(/function isCampaign2Selected\([\s\S]*?\n\}/)[0], context);
+  vm.runInContext(source.match(/function isClientCampaignSelected\([\s\S]*?\n\}/)[0], context);
   vm.runInContext(source.match(/function updateTitleStartingLevel\([\s\S]*?\n\}/)[0], context);
   vm.runInContext(source.match(/function renderLevelJumpOptions\([\s\S]*?\n\}/)[0], context);
   context.renderLevelJumpOptions({ scores: [{ level: 5 }] });
@@ -135,7 +135,7 @@ test('native title artwork follows continuation, replay, player reset and campai
     activeLocalPlayer: { name: 'Ada' },
   };
   vm.createContext(Object.assign(context, campaignGlobals));
-  for (const name of ['isCampaign2Selected', 'updateTitleStartingLevel', 'renderLocalCampaign']) {
+  for (const name of ['isClientCampaignSelected', 'updateTitleStartingLevel', 'renderLocalCampaign']) {
     vm.runInContext(source.match(new RegExp(`function ${name}\\([\\s\\S]*?\\n\\}`))[0], context);
   }
   context.renderLocalCampaign([1, 3]);
@@ -178,7 +178,7 @@ test('a paid app profile named "unlocked" gets every level as a tile', () => {
     activeLocalPlayer: { name: 'unlocked' },
   };
   vm.createContext(Object.assign(context, campaignGlobals));
-  for (const name of ['isCampaign2Selected', 'updateTitleStartingLevel', 'renderLocalCampaign']) {
+  for (const name of ['isClientCampaignSelected', 'updateTitleStartingLevel', 'renderLocalCampaign']) {
     vm.runInContext(source.match(new RegExp(`function ${name}\\([\\s\\S]*?\\n\\}`))[0], context);
   }
 
@@ -217,7 +217,7 @@ function levelsPage({ isApp = true, profileName = 'unlocked', campaign = 2, clea
     platform: { isApp },
     selectedCampaign: campaign,
     getCampaignProgress,
-    campaign2Progress: () => campaign2Store(cleared2),
+    campaign2Progress: () => campaign2Store(cleared2), campaignProgress: () => campaign2Store(cleared2),
     levelGrid: grid,
     levelJumpRow: { style: {} },
     TOTAL_LEVELS: 60,
@@ -230,7 +230,7 @@ function levelsPage({ isApp = true, profileName = 'unlocked', campaign = 2, clea
     activeLocalPlayer: { name: profileName },
   };
   vm.createContext(Object.assign(context, campaignGlobals));
-  for (const name of ['isCampaign2Selected', 'renderCampaign2Levels', 'updateTitleStartingLevel',
+  for (const name of ['isClientCampaignSelected', 'renderClientCampaignLevels', 'updateTitleStartingLevel',
     'renderLocalCampaign', 'renderLevelJumpOptions']) {
     vm.runInContext(fnSource(name), context);
   }
@@ -294,7 +294,7 @@ test('the web Levels page lists Campaign II\'s 40 levels while it is chosen', ()
 function campaign2Start({ selected = '', profileName = 'unlocked', premium = true, cleared2 = [], isApp = true } = {}) {
   const run = setup({ selected, profileName, premium });
   run.context.platform.isApp = isApp;
-  Object.assign(run.context, { selectedCampaign: 2, TOTAL_LEVELS_2, campaign2Progress: () => campaign2Store(cleared2) });
+  Object.assign(run.context, { selectedCampaign: 2, TOTAL_LEVELS_2, campaign2Progress: () => campaign2Store(cleared2), campaignProgress: () => campaign2Store(cleared2) });
   return run;
 }
 
@@ -370,7 +370,7 @@ test('a jump to an uncleared level is labelled a start, not a replay', () => {
     isLevelTestProfile, levelAvailability, premiumAccess: true, activeLocalPlayer: { name: 'unlocked' },
   };
   vm.createContext(Object.assign(context, campaignGlobals));
-  for (const name of ['isCampaign2Selected', 'updateTitleStartingLevel', 'renderLocalCampaign']) {
+  for (const name of ['isClientCampaignSelected', 'updateTitleStartingLevel', 'renderLocalCampaign']) {
     vm.runInContext(source.match(new RegExp(`function ${name}\\([\\s\\S]*?\\n\\}`))[0], context);
   }
 
