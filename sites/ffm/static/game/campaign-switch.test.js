@@ -237,3 +237,9 @@ test('the switch lists every released campaign as a radio row, the played one ch
   assert.match(render, /chooseCampaign\(id\);\s*renderCampaignSwitch\(\);/);
   assert.match(main, /renderCampaignList\(\);\s*set\('genius-eyebrow'/, 'the list is redrawn with the switch');
 });
+
+test('no caption under the switch, and the Genius purchase note appears only under Genius', () => {
+  assert.doesNotMatch(main, /campaign\.switch\.free/);
+  assert.match(main, /status\.hidden = true; status\.textContent = '';/);
+  assert.match(main, /note\.hidden = selectedAccess\.granted \|\| selectedCampaign !== 2;/);
+});
