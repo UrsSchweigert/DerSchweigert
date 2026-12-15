@@ -132,6 +132,8 @@ export function createEncounterSwords({
       while (swords.length < resolved.swords) {
         const sword = doc.createElement('span');
         sword.className = SWORD_CLASS;
+        // Which pair of the two flanking columns the sword stands in (the angle pad's layout).
+        sword.style?.setProperty?.('--row', String(swords.length >> 1));
         swords.push(sword);
         element.appendChild(sword);
       }
@@ -142,6 +144,7 @@ export function createEncounterSwords({
         columnSwords.push(sword);
         column.appendChild(sword);
       }
+      element.style?.setProperty?.('--rows', String(Math.ceil(swords.length / 2)));
       filledCount = -1;
       lostCount = -1;
       countChanged = true;

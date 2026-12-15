@@ -101,5 +101,8 @@ test('the pad gives way to a short screen instead of wrapping off the right edge
   const rule = /#game-wrap\[data-layout\] #input-zone > #angle-pad \{([^}]*)\}/.exec(css)?.[1] ?? '';
   assert.match(rule, /flex: 0 1 min\(88vw, 46vh, 420px\)/, 'basis is the old size, shrink is on');
   assert.match(rule, /min-height: 0/);
-  assert.match(css, /@media \(max-height: 720px\)[\s\S]{0,300}app-encounter-swords \{ display: none !important; \}/);
+  // The swords no longer cost the circle any height: they leave the row and flank the pad, odd on the left, even on the right.
+  assert.match(css, /#input-zone:has\(> #angle-pad:not\(\[hidden\]\)\) > \.app-encounter-swords \{\s*position: absolute;/);
+  assert.match(css, /app-encounter-sword:nth-child\(even\) \{\s*grid-column: 3;/);
+  assert.doesNotMatch(css, /max-height: 720px\)[\s\S]{0,300}app-encounter-swords \{ display: none/);
 });
