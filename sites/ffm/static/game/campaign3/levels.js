@@ -130,12 +130,29 @@ export function pickAngleOptions(answer, candidates, tol, rng, count = OPTION_CO
 const range = (from, to, step) => Array.from({ length: Math.floor((to - from) / step) + 1 }, (_, i) => from + i * step);
 const TENS = range(10, 180, 10);
 
+/**
+ * The angles a drawn cut may ask, signed: a negative angle turns clockwise, and 0 and 360 are the
+ * same ray (the pad accepts either). Levels 1-5 climb from right angles to every 45 degrees in
+ * both directions; levels 6-10 use multiples of 10, reaching 50 degrees further each level.
+ */
+export function cutPool3(level) {
+  assertImplemented(level);
+  if (level === 1) return [0, 90, 180, 270, 360];
+  if (level === 2) return [0, 45, 90, 135, 180, 270, 360];
+  if (level === 3) return [0, 45, 90, 135, 180, 225, 270, 315, 360];
+  if (level === 4) return [0, 45, 90, 135, 180, 225, 270, 315, 360, -90, -180, -270];
+  if (level === 5) return range(-360, 360, 45);
+  const reach = 50 * (level - 5);
+  return range(-reach, reach, 10).filter(v => v !== 0);
+}
+
 /** The base arm: fixed at 0° early, then any multiple of 15° from level 8 so "up" is not learned as 90°. */
 const baseFor = (level, rng) => (level >= 8 ? 15 * rng.nextInt(0, 23) : 0);
 
-// Never the angle just asked: the pools are small (four on the first levels), so a repeat is common without this.
+// Never the angle just asked. Equal rays count as equal: 0 and 360, or -90 and 270, look the same on the pad.
+const sameRay = (a, b) => ((a % 360) + 360) % 360 === ((b % 360) + 360) % 360;
 const pickTarget = (pool, avoid, rng) => {
-  const choices = pool.filter(v => v !== avoid);
+  const choices = pool.filter(v => avoid === undefined || avoid === null || !sameRay(v, avoid));
   return choices[rng.nextInt(0, choices.length - 1)];
 };
 
@@ -149,10 +166,10 @@ function drawName(level, rng, avoid) {
 
 function drawSized(kind, level, rng, avoid) {
   const act1 = level <= 5;
-  const pool = act1 ? BENCHMARKS : TENS;
+  const pool = kind === 'construct' ? cutPool3(level) : act1 ? BENCHMARKS : TENS;
   const target = pickTarget(pool, avoid, rng);
   const tol = toleranceForLevel3(level);
-  const sizes = pickAngleOptions(target, act1 ? [...BENCHMARKS, 0] : TENS, tol, rng);
+  const sizes = pickAngleOptions(target, kind === 'construct' ? [...pool, ...range(-345, 345, 15)] : act1 ? [...BENCHMARKS, 0] : TENS, tol, rng);
   return {
     kind, inputMode: kind === 'construct' ? 'swipe' : 'multiple-choice',
     base: baseFor(level, rng), target, answer: String(target), distractors: sizes.map(String),

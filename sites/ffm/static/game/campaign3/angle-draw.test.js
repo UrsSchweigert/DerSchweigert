@@ -29,7 +29,7 @@ test('an angle is drawn from its base arm, counter-clockwise', () => {
   close(rotated.rayEnd.x, 30, 'rotated ray x');   // 90° + 90° = 180°: pointing left
   assert.equal(angleDrawing({ target: 270, cx: 0, cy: 0, len: 1, arcR: 1 }).largeArc, true);
   assert.throws(() => angleDrawing({ target: 361, cx: 0, cy: 0, len: 1, arcR: 1 }), RangeError);
-  assert.throws(() => angleDrawing({ target: -1, cx: 0, cy: 0, len: 1, arcR: 1 }), RangeError);
+  assert.throws(() => angleDrawing({ target: -361, cx: 0, cy: 0, len: 1, arcR: 1 }), RangeError);
 });
 
 test('the answer picture carries its size as an accessible name and no script', () => {
@@ -79,4 +79,12 @@ test('main.js draws an angle bubble and asks the registry for the answer picture
   assert.match(main, /f\.problem\.displayMode === 'angle' && f\.state !== 'reveal'/);
   assert.match(main, /showRay: f\.problem\.kind !== 'construct'/);
   assert.match(main, /campaignEntry\(campaignIdOf\(fiend\.problem\)\)\.optionsHtml\?\.\(fiend\.problem, t\)/);
+});
+
+test('a negative angle turns clockwise from the base arm', () => {
+  const d = angleDrawing({ base: 0, target: -90, cx: 0, cy: 0, len: 10, arcR: 5 });
+  assert.ok(Math.abs(d.rayEnd.x) < 1e-9 && d.rayEnd.y > 9.99, 'clockwise from +x ends pointing down the screen');
+  assert.equal(d.canvasArc.anticlockwise, false);
+  assert.equal(d.largeArc, false);
+  assert.equal(angleDrawing({ target: -270, cx: 0, cy: 0, len: 1, arcR: 1 }).largeArc, true);
 });

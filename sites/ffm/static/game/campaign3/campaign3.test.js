@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {
   TOTAL_LEVELS_3, IMPLEMENTED_LEVELS_3, OPTION_COUNT_3, ACTS_3, MIN_OPTION_GAP, ANGLE_CLASSES,
   actForLevel3, toleranceForLevel3, isBossRoundLevel3, bossRoundKinds3, levelKinds3, angleClass,
-  pickAngleOptions, generateProblem3,
+  pickAngleOptions, generateProblem3, cutPool3,
 } from './levels.js';
 import { lcg } from '../levels.js';
 
@@ -69,7 +69,8 @@ test('over 10,000 seeds per level: one correct option, distinct options, legal v
       }
       assert.equal(p.answer, String(p.target));
       assert.equal(p.inputMode, p.kind === 'construct' ? 'swipe' : 'multiple-choice');
-      assert.ok(p.target > 0 && p.target <= 180 && p.target % (level <= 5 ? 45 : 10) === 0, `${p.target}`);
+      if (p.kind === 'construct') assert.ok(cutPool3(level).includes(p.target), `${p.target} is in level ${level}'s pool`);
+      else assert.ok(p.target > 0 && p.target <= 180 && p.target % (level <= 5 ? 45 : 10) === 0, `${p.target}`);
       assert.ok(p.base >= 0 && p.base < 360 && p.base % 15 === 0);
       if (level < 8) assert.equal(p.base, 0, 'the base arm only rotates from level 8');
       const sizes = p.options.map(Number);
@@ -108,4 +109,18 @@ test('pickAngleOptions refuses to invent options it cannot space', () => {
   const ok = pickAngleOptions(90, [0, 45, 135, 180], 20, lcg(1));
   assert.equal(ok.length, 3);
   assert.ok(ok.every(o => gap(o, 90) > 40));
+});
+
+test('cut pools climb: right angles, then 45s, then negatives, then multiples of 10 that reach further', () => {
+  assert.deepEqual(cutPool3(1), [0, 90, 180, 270, 360]);
+  assert.ok([45, 135].every(v => cutPool3(2).includes(v)) && !cutPool3(2).includes(225));
+  assert.ok([225, 315].every(v => cutPool3(3).includes(v)) && cutPool3(3).every(v => v >= 0));
+  assert.ok([-90, -180, -270].every(v => cutPool3(4).includes(v)));
+  assert.deepEqual(cutPool3(5), [-360, -315, -270, -225, -180, -135, -90, -45, 0, 45, 90, 135, 180, 225, 270, 315, 360]);
+  for (let level = 6; level <= 10; level++) {
+    const pool = cutPool3(level);
+    const reach = 50 * (level - 5);
+    assert.ok(pool.every(v => v % 10 === 0 && v !== 0 && Math.abs(v) <= reach), `level ${level}`);
+    assert.ok(pool.includes(reach) && pool.includes(-reach), `level ${level} reaches +-${reach}`);
+  }
 });

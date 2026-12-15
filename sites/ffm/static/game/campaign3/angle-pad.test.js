@@ -101,14 +101,28 @@ test('the same angle is never asked twice in a row, on any level', () => {
 test('the generator avoids a given angle and stays a pure function of its seed', async () => {
   const { generateProblem3 } = await import('./levels.js');
   for (let seed = 1; seed < 300; seed++) {
-    for (const avoid of [45, 90, 135, 180]) assert.notEqual(generateProblem3(1, seed, { avoidTarget: avoid }).target, avoid);
+    for (const avoid of [0, 90, 180, 270, 360]) assert.notEqual(generateProblem3(1, seed, { avoidTarget: avoid }).target % 360, avoid % 360);
   }
   assert.deepEqual(generateProblem3(3, 42, {}), generateProblem3(3, 42, {}));
 });
 
-test('level 1 still reaches all four angles', () => {
+test('level 1 reaches every right-angle step, and never asks an equal ray twice', () => {
   const { problemFor } = campaignEntry(3);
   const seen = new Set();
-  for (let i = 0; i < 100; i++) seen.add(problemFor({ level: 1 }, i * 7919 + 3, {}).target);
-  assert.deepEqual([...seen].sort((a, b) => a - b), [45, 90, 135, 180]);
+  let last = null;
+  for (let i = 0; i < 200; i++) {
+    const t = problemFor({ level: 1 }, (i * 2654435761) % 2147483647, {}).target;
+    seen.add(t);
+    if (last !== null) assert.notEqual(((t % 360) + 360) % 360, ((last % 360) + 360) % 360, '0 and 360 are the same ray');
+    last = t;
+  }
+  assert.deepEqual([...seen].sort((a, b) => a - b), [0, 90, 180, 270, 360]);
+});
+
+test('a negative angle is a clockwise cut, and 0 and 360 are both accepted for a full turn', () => {
+  assert.equal(judgePadStroke(ray(270), { base: 0, target: -90, tol: 10 }).hit, true);
+  assert.equal(judgePadStroke(ray(90), { base: 0, target: -90, tol: 10 }).hit, false);
+  assert.equal(judgePadStroke(ray(0), { base: 0, target: 360, tol: 10 }).hit, true);
+  assert.equal(judgePadStroke(ray(0), { base: 0, target: 0, tol: 10 }).hit, true);
+  assert.equal(judgePadStroke(ray(315), { base: 0, target: -45, tol: 10 }).hit, true);
 });

@@ -136,7 +136,7 @@ export function createAnglePad({ doc = document, parent, before = null, onStroke
   return {
     el: root,
     /** Show a fresh question: its base arm and size, ready for a cut. `ariaLabel` names the task for screen readers. */
-    show({ base = 0, target, messages = {}, ariaLabel = '' }) {
+    show({ base = 0, target, messages = {}, ariaLabel = '', hint: startHint = '' }) {
       clearTimeout(timer);
       clearFlash();
       problem = { base, target, messages };
@@ -147,7 +147,7 @@ export function createAnglePad({ doc = document, parent, before = null, onStroke
       ghost.setAttribute('x2', '50'); ghost.setAttribute('y2', '50');
       label.textContent = `${target}°`;
       root.setAttribute('aria-label', ariaLabel);
-      setHint('');
+      setHint(startHint);
       root.hidden = false;
     },
     setActive(on) {
