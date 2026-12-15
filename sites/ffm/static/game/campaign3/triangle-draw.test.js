@@ -60,7 +60,7 @@ test('level 19 names sides in every orientation, and level 20 is a boss of angle
   assert.equal(bossRoundKinds3(20).length, 3);
   const kinds = new Set();
   for (let seed = 1; seed <= 600; seed++) kinds.add(generateProblem3(20, seed).kind);
-  assert.deepEqual([...kinds].sort(), ['exterior', 'isosceles', 'side', 'triangle']);
+  assert.deepEqual([...kinds].sort(), ['compare', 'exterior', 'isosceles', 'side', 'triangle']);
 });
 
 test('the campaign hands boss kinds through, and still never asks name or measure', () => {

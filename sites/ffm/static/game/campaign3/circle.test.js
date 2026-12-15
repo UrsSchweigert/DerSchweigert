@@ -15,7 +15,7 @@ test('act 6 kinds per level, and a boss that ends on the drawn questions', () =>
   assert.deepEqual(levelKinds3(27), ['circle']);
   assert.deepEqual(levelKinds3(28), ['reference']);
   assert.deepEqual(levelKinds3(29), ['locate']);
-  assert.deepEqual(bossRoundKinds3(30).map(k => k.kinds), [['quadrant', 'circle'], ['reference'], ['locate']]);
+  assert.deepEqual(bossRoundKinds3(30).map(k => k.kinds), [['quadrant', 'circle', 'compare'], ['reference'], ['locate']]);
 });
 
 test('quadrant: never an axis, and the answer is the quadrant of the angle', () => {
@@ -38,7 +38,7 @@ test('circle: the exact value, with the right sign for the quadrant', () => {
 
 test('reference: the acute angle to the x axis, drawn, and the question does not give the answer away', () => {
   for (const seed of SEEDS) {
-    const p = generateGameProblem3(28, seed);
+    const p = generateGameProblem3(28, seed, { radians: false });
     const given = Number(/(\d+)°/.exec(p.question)[1]);
     const n = norm(given);
     const ref = Math.min(n % 180, 180 - (n % 180));
