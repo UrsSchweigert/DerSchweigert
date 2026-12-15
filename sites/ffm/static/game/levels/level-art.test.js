@@ -102,12 +102,19 @@ test('check-art.mjs --manifest validates the manifest alone and exits 0', async 
   assert.match(stdout, /manifest ok/);
 });
 
+// Runs in a scratch copy of the tooling: the committed levels folder now holds all 60 images, so only a
+// folder without them can show what the checker says about absent ones.
 test('check-art.mjs --all exits 0 with no level images and prints each missing level', async () => {
-  const { stdout } = await runCheck('--all');
-  assert.match(stdout, /missing level-01\.webp/);
-  assert.match(stdout, /missing level-60\.webp/);
-  const missing = (stdout.match(/missing level-\d+\.webp/g) ?? []).length;
-  assert.equal(missing, 60, 'all 60 absent levels must be reported missing');
+  const dir = await scratchToolDir();
+  try {
+    const { stdout } = await runCheckIn(dir, '--all');
+    assert.match(stdout, /missing level-01\.webp/);
+    assert.match(stdout, /missing level-60\.webp/);
+    const missing = (stdout.match(/missing level-\d+\.webp/g) ?? []).length;
+    assert.equal(missing, 60, 'all 60 absent levels must be reported missing');
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
 });
 
 test('check-art.mjs --provenance exits 0 with no PROVENANCE.md and reports every level', async () => {
