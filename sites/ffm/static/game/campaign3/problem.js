@@ -3,6 +3,7 @@
 // for the correction after a miss. Every character must have a glyph in the canvas pixel font
 // (bubble-glyphs.test.js checks this for every level).
 import { generateProblem3 } from './levels.js';
+import { t } from '../i18n.js';
 import { asksInRadians, radianText, maxDenominatorFor } from './radians.js';
 
 // The kinds whose bubble names a bare angle, and so can say it in radians (triangle sums stay in degrees).
@@ -24,25 +25,25 @@ export function generateGameProblem3(level, seed, options = {}) {
     ? radianText(namedAngle(p)) : null;
   const conversion = named ? `${named} = ${namedAngle(p)}°` : null;
   const questions = {
-    construct: `Cut ${sized}`,
-    complement: `Complement of ${deg(p.given)}`,
-    supplement: `Supplement of ${deg(p.given)}`,
-    clockwise: `Cut ${deg(p.given)} clockwise`,
+    construct: t('c3.q.cut', { n: sized }),
+    complement: t('c3.q.complement', { n: deg(p.given) }),
+    supplement: t('c3.q.supplement', { n: deg(p.given) }),
+    clockwise: t('c3.q.cutCw', { n: deg(p.given) }),
     triangle: p.text,
     isosceles: p.text,
     exterior: p.text,
     ratio: p.text,
     solve: p.text,
     inverse: p.text,
-    reference: rad ? `Reference of ${rad}` : p.text,
+    reference: rad ? t('c3.q.reference', { n: rad }) : p.text,
     locate: p.text,
-    quadrant: `Quadrant of ${deg(p.target)}`,
+    quadrant: t('c3.q.quadrant', { n: deg(p.target) }),
     circle: `${p.fn ?? ''} ${deg(p.target)}`,
     special: `${p.fn ?? ''} ${deg(p.target)}`,
-    compare: 'Which is bigger?',
-    name: 'What kind?',
-    side: 'Gold side?',
-    measure: 'How wide?',
+    compare: t('c3.q.compare'),
+    name: t('c3.q.name'),
+    side: t('c3.q.side'),
+    measure: t('c3.q.measure'),
   };
   return {
     ...p,
@@ -55,6 +56,6 @@ export function generateGameProblem3(level, seed, options = {}) {
     campaign: 3,
     operation: null,
     question: questions[p.kind],
-    revealText: sized ?? p.answer.toUpperCase(),
+    revealText: sized ?? (p.kind === 'name' ? t(`angle.class.${p.answer}`) : p.kind === 'side' ? t(`trig.side.${p.answer}`) : p.answer.toUpperCase()),
   };
 }

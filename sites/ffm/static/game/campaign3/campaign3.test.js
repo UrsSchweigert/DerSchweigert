@@ -229,3 +229,29 @@ test('campaigns II and III score a hit by their own level, not the art ladder', 
   for (let i = 0; i < 26; i++) sum += getFiendClass(sampleFiendClassId(1, i)).scoreValue;
   assert.equal(sum / 26, 50, 'level 1 pays the first class only');
 });
+
+test('Campaign III questions are German in German, and every character is drawable', async () => {
+  const { setLocale } = await import('../i18n.js');
+  const { pixelGlyphs } = await import('../renderer.js');
+  const { generateGameProblem3: gen } = await import('./problem.js');
+  const missing = [];
+  const texts = new Set();
+  try {
+    setLocale('de', { persist: false });
+    for (let level = 1; level <= IMPLEMENTED_LEVELS_3; level++) {
+      for (let seed = 1; seed <= 60; seed++) {
+        const p = gen(level, seed * 7919 + 13);
+        for (const text of [p.question, p.revealText]) {
+          texts.add(text);
+          for (const g of pixelGlyphs(text, true)) if (!g.known && g.ch !== ' ') missing.push(`${g.ch} in "${text}"`);
+        }
+      }
+    }
+    assert.deepEqual([...new Set(missing)], []);
+    const all = [...texts].join('\n');
+    assert.match(all, /Schneide \d+°/);
+    assert.doesNotMatch(all, /\bCut\b|Complement|Supplement|What kind|Which is bigger|Gold side|How wide|Reference of|Quadrant of|Base angle|Third of|Outside of|\bis\b.*quadrant/);
+  } finally {
+    setLocale('en', { persist: false });
+  }
+});
