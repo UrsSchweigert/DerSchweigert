@@ -476,3 +476,17 @@ tall, median-cut to 20 colours, alpha binarised at 96, and saved lossless WebP
 Campaign III, generated with fal.ai; its provenance is in `store-art/PROVENANCE.md`, "In-app purchase icon
 (Angles)") resized to 512×512 and re-encoded as WebP q84 method 6, 51 KB. No new generation and no
 retouching. It is text-free, so it carries no language.
+
+## ui/flag-*.webp
+
+Three text-free pennants for the hero phone (`flag-arith`, `flag-genius`, `flag-angles`: crimson, violet and teal). The
+words on them are live HTML, so they translate.
+
+- Model: `fal-ai/nano-banana-pro` (text to image, called through the `fal.run` proxy), `aspect_ratio: 2:3`, 2 images
+  per colour, one round, 2026-12-15. First render of each pair chosen for matching the pointed, tasselled shape.
+- Prompt: pixel art, a swallowtail pennant hanging from a golden crossbar with a gold knob at each end, plain cloth in
+  the campaign's colour with a gold embroidered border and tassels, completely empty in the middle (no text, letters
+  or symbols), engraved metallic gold like the dragons along the game's spell bar, friendly, no blood, no shadow, flat
+  magenta `#FF00FF` background.
+- Encoding: magenta key (distance from `#ff00ff` above 110, eroded one pixel), magenta cast removed from edge pixels
+  only (a purple cloth must keep its colour), cropped to the alpha box, resized to 240 px wide, lossless WebP.

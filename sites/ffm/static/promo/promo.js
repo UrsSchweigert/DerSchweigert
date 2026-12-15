@@ -596,6 +596,10 @@ export const DICTIONARY = {
     en: 'Playable without internet – only purchase and restore need a connection.',
   },
   'family.badge': { de: 'Gilt für iOS und Android', en: 'For iOS and Android' },
+  'flags.label': { de: 'Die drei Abenteuer', en: 'The three adventures' },
+  'flags.arith': { de: 'Arithmetik', en: 'Arithmetic' },
+  'flags.genius': { de: 'Genie', en: 'Genius' },
+  'flags.angles': { de: 'Winkel', en: 'Angles' },
   'family.phoneCaption': { de: 'Titelbildschirm der App', en: 'App title screen' },
   'family.ctaFallback': { de: 'Bis dahin im Browser spielen', en: 'Play in the browser in the meantime' },
 

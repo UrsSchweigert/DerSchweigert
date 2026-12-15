@@ -1990,6 +1990,84 @@ ul {
   pointer-events: none;
 }
 
+.phone-flags {
+  position: absolute;
+  z-index: 3;
+  right: -44px;
+  top: 56px;
+  width: 28.75%;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  container-type: inline-size;
+  pointer-events: none;
+}
+
+/* Three pennants hang one above the other down the phone's east side, half over the screenshot. Each is a link to its adventure. The
+   text is live (translated), laid on a text-free pixel-art flag; sizes follow the phone through container units.
+   Only transform moves on hover, so nothing repaints the page. */
+.flag {
+  position: relative;
+  display: block;
+  width: 100%;
+  pointer-events: auto;
+  color: #fff6dc;
+  text-decoration: none;
+  filter: drop-shadow(0 6px 5px rgba(0, 0, 0, 0.55));
+  transform-origin: 50% 0;
+  transition: transform 0.2s ease-out;
+}
+
+.flag img {
+  display: block;
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+}
+
+.flag:hover,
+.flag:focus-visible {
+  transform: translateY(3px) rotate(-1.5deg);
+}
+
+.flag:focus-visible {
+  outline: 2px solid var(--brass-light);
+  outline-offset: 2px;
+}
+
+.flag-text {
+  position: absolute;
+  inset: 25% 9% 24%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2em;
+  text-align: center;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.7), 0 0 6px rgba(0, 0, 0, 0.5);
+}
+
+.flag-num {
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: 34cqw;
+  line-height: 1;
+  color: var(--brass-light);
+}
+
+.flag-name {
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: 10.4cqw;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flag { transition: none; }
+}
+
 .phone-screen {
   position: relative;
   overflow: hidden;
