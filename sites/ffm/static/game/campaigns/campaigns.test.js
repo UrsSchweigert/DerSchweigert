@@ -90,17 +90,20 @@ test('Angles cannot be released while its access is still the placeholder', asyn
 
 test('the switch has its English and German words for every registered campaign', () => {
   const i18n = readFileSync(new URL('../i18n.js', import.meta.url), 'utf8');
-  for (const id of [1, 2, 3]) {
-    for (const key of [`campaign.switch.eyebrow${id}`, `campaign.switch.title${id}`]) {
-      assert.match(i18n, new RegExp(`'${key.replace(/\./g, '\\.')}': \\{ en: '[^']+', de: '[^']+' \\}`), key);
-    }
-  }
+  // Find the entry by its literal key (no regex built from the key), then check both languages.
+  const hasEnAndDe = key => {
+    const start = i18n.indexOf(`'${key}': {`);
+    if (start < 0) return false;
+    const entry = i18n.slice(start, i18n.indexOf('\n', start));   // these entries are one line each
+    return /\ben: '[^']+'/.test(entry) && /\bde: '[^']+'/.test(entry);
+  };
+  const keys = [];
+  for (const id of [1, 2, 3]) keys.push(`campaign.switch.eyebrow${id}`, `campaign.switch.title${id}`);
   for (const id of [2, 3]) {
     const { i18nPrefix, switchName } = campaignEntry(id);
-    for (const key of [`${i18nPrefix}.continueAt`, `${i18nPrefix}.complete`, `campaign.switch.to${switchName}`]) {
-      assert.match(i18n, new RegExp(`'${key.replace(/\./g, '\\.')}': \\{ en: '[^']+', de: '[^']+' \\}`), key);
-    }
+    keys.push(`${i18nPrefix}.continueAt`, `${i18nPrefix}.complete`, `campaign.switch.to${switchName}`);
   }
+  for (const key of keys) assert.ok(hasEnAndDe(key), key);
 });
 
 test('the switch button goes round the released campaigns and back to Campaign I', () => {
