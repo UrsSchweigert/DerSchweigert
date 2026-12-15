@@ -4015,16 +4015,21 @@ body:not(.legal-body) {
 }
 #angle-pad[hidden] { display: none; }
 #angle-pad .angle-pad-svg { width: 100%; height: 100%; display: block; overflow: visible; }
-#angle-pad .pad-disc { fill: url(#pad-sheen); stroke: #5fd08e; stroke-width: 1.4; }
-#angle-pad.live .pad-disc { stroke: #8be8b4; }
-#angle-pad .pad-grain { pointer-events: none; opacity: .75; mix-blend-mode: multiply; }
+#angle-pad .pad-disc { fill: rgba(10, 30, 22, .28); stroke: #d6b24a; stroke-width: 1.2; }
+#angle-pad.live .pad-disc { stroke: #f3d36b; }
 #angle-pad .pad-ticks line { stroke: #d9c27a; stroke-opacity: .55; stroke-width: .7; stroke-linecap: round; }
 #angle-pad .pad-ring { fill: none; stroke: #5fd08e; stroke-opacity: .3; stroke-width: .6; stroke-dasharray: 2 2; }
-#angle-pad .pad-corners { fill: none; stroke: url(#pad-gold); stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; pointer-events: none;
-  filter: drop-shadow(0 .4px .5px rgba(0, 0, 0, .55)); }
-#angle-pad .pad-corners circle { fill: url(#pad-gold); stroke: none; }
-#angle-pad .pad-corners .gem { fill: url(#pad-gold); stroke-width: .5; }
-#angle-pad .pad-corners .curl { stroke-width: .8; stroke-opacity: .8; }
+/* Dragon scales fill the disc (art in game/art/ui/, see its PROVENANCE.md); the vignette keeps the drawn line readable. */
+#angle-pad .pad-scales { position: absolute; inset: 2%; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle at 50% 50%, rgba(8, 20, 14, 0) 38%, rgba(4, 12, 8, .6) 100%), url('game/art/ui/pad-scales.webp') center / cover no-repeat; image-rendering: pixelated; }
+#angle-pad .angle-pad-svg { position: relative; }
+/* One gilded dragon coiled round each corner of the square, mirrored from a single image. */
+#angle-pad .pad-dragon { position: absolute; width: 47%; aspect-ratio: 200 / 203; image-rendering: pixelated; pointer-events: none;
+  background: url('game/art/ui/pad-corner.webp') center / contain no-repeat; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .6)); }
+#angle-pad .pad-dragon--tl { left: -2%; top: -2%; }
+#angle-pad .pad-dragon--tr { right: -2%; top: -2%; transform: scaleX(-1); }
+#angle-pad .pad-dragon--bl { left: -2%; bottom: -2%; transform: scaleY(-1); }
+#angle-pad .pad-dragon--br { right: -2%; bottom: -2%; transform: scale(-1, -1); }
 #angle-pad .pad-base { stroke: #f4efe1; stroke-width: 2.4; stroke-linecap: round; }
 #angle-pad .pad-ghost { stroke: #f2b84b; stroke-width: 1.6; stroke-linecap: round; stroke-dasharray: 2 2; }
 /* The drawn cut: a white core in a blue glow, wrapped in a spiked outline. All three grow with --pad-power (0 to 1,
@@ -4033,6 +4038,10 @@ body:not(.legal-body) {
 #angle-pad .pad-glow { fill: none; stroke: #4f8cff; stroke-opacity: .85; stroke-width: calc(3.2px + var(--pad-power, 0) * 1.6px); stroke-linecap: round; stroke-linejoin: round;
   filter: drop-shadow(0 0 calc(1px + var(--pad-power, 0) * 3px) #6aa8ff); pointer-events: none; }
 #angle-pad .pad-stroke { fill: none; stroke: #fff; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+/* A miss reveals the right cut: a faded red zigzag with a glow. */
+#angle-pad .pad-answer { fill: none; stroke: #ff5d4d; stroke-width: 1.1; stroke-linejoin: miter; stroke-linecap: round; opacity: 0; pointer-events: none;
+  filter: drop-shadow(0 0 2px #ff5d4d) drop-shadow(0 0 5px rgba(255, 93, 77, .7)); }
+#angle-pad.miss .pad-answer { opacity: .6; transition: opacity .25s ease-out; }
 #angle-pad .pad-spark { pointer-events: none; }
 #angle-pad .pad-vertex { fill: #f4efe1; }
 /* The centre breathes, inviting the first touch. */

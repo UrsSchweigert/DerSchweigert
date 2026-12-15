@@ -79,8 +79,26 @@ export function buzzesBetween(from, to) {
   return out;
 }
 
+/**
+ * The correct cut, drawn as a zigzag from `from` to `to` for a miss to reveal: `teeth` sharp
+ * turns alternating either side of the straight line, `amp` out. Returns an SVG points string.
+ */
+export function zigzagPoints(from, to, { teeth = 7, amp = 2.6 } = {}) {
+  const len = dist(from, to) || 1;
+  const nx = -(to.y - from.y) / len, ny = (to.x - from.x) / len;
+  const out = [`${from.x.toFixed(1)},${from.y.toFixed(1)}`];
+  for (let i = 1; i < teeth * 2; i++) {
+    const f = i / (teeth * 2);
+    const side = (i % 2 ? 1 : -1) * amp;
+    out.push(`${(from.x + (to.x - from.x) * f + nx * side).toFixed(1)},${(from.y + (to.y - from.y) * f + ny * side).toFixed(1)}`);
+  }
+  out.push(`${to.x.toFixed(1)},${to.y.toFixed(1)}`);
+  return out.join(' ');
+}
+
 export const MAX_SPARKS = 72;
 export const SPARK_COLOURS = Object.freeze(['#ffffff', '#bfe0ff', '#6aa8ff']);
+export const MISS_SPARKS = Object.freeze(['#ffb3a7', '#ff6b57', '#d92f2f']);
 export const GOLD_SPARKS = Object.freeze(['#fff3c4', '#f5d36b', '#d6a100']);
 
 /**

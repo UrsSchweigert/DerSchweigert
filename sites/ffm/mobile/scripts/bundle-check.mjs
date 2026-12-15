@@ -51,6 +51,9 @@ export const BUNDLE_FILES = Object.freeze([
   'game/art/ui/campaign-dragon-young-right.webp',
   'game/art/ui/campaign-dragon-ancient-left.webp',
   'game/art/ui/campaign-dragon-ancient-right.webp',
+  // The Angles drawing pad: dragon-scale disc and the gilded corner dragon (mirrored into all four corners).
+  'game/art/ui/pad-scales.webp',
+  'game/art/ui/pad-corner.webp',
   'game/platform.js',
   'game/platform-adapter.js',
   'game/mobile-ui.js',

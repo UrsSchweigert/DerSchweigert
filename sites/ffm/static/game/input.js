@@ -170,6 +170,22 @@ export class InputManager {
    * @param {{base:number, target:number, messages?:object, ariaLabel?:string}} question
    */
   setPad(question) {
+    this._ensurePad().show(question);
+  }
+
+  /**
+   * Angles, before the first fiend has loaded: show the empty pad, never the answer boxes.
+   * Not live; the first question's enable('swipe') wakes it.
+   */
+  showIdlePad() {
+    this._mcContainer.hidden = true;
+    const freeText = document.getElementById('free-text-zone');
+    if (freeText) freeText.hidden = true;
+    this._ensurePad().show({ base: 0, target: NaN, label: '', ariaLabel: '' });
+    this._pad.setActive(false);
+  }
+
+  _ensurePad() {
     if (!this._pad) {
       this._pad = createAnglePad({
         parent: this._mcContainer.parentNode,
@@ -182,7 +198,7 @@ export class InputManager {
         },
       });
     }
-    this._pad.show(question);
+    return this._pad;
   }
 
   disable() {

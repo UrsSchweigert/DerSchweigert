@@ -61,3 +61,44 @@ before "Whole dragon visible"):
 4. WebP, `quality=88`, `alpha_quality=95`, `method=6`: about 72 to 74 KB each.
 
 Edges were checked on forest green, near-black and parchment backgrounds: no halo.
+
+
+# Angles drawing pad: provenance
+
+Pixel art, to match the gold dragons that line the spell bar (`static/game/assets/ability-ornament.webp`).
+
+| File | Size | SHA-256 prefix |
+| --- | --- | --- |
+| `pad-corner.webp` | 200x203, alpha, lossless | `7f7a1d57d4e8` |
+| `pad-scales.webp` | 176x176, lossless | `dcaedaa97569` |
+
+`pad-scales.webp` fills the pad's disc; `pad-corner.webp` is the top-left corner dragon, mirrored by CSS into the
+other three corners (`styles.css`, `#angle-pad .pad-dragon`; markup in `campaign3/angle-pad.js`). Both are drawn with
+`image-rendering: pixelated`. Both ship in the apps (`mobile/scripts/bundle-check.mjs`).
+
+## Generation
+
+- Model: `fal-ai/nano-banana-pro/edit` (`fal-ai/gpt-image-1.5/edit`, used for the campaign dragons above, was no longer
+  served), `aspect_ratio: 1:1`, 2 images per prompt, 4 images in total, one round. The images were fetched inline
+  (`sync_mode: true`). Of the two corner renders, one was painted and smooth, the other pixel art like the spell
+  dragons; the pixel one is used.
+- Reference image: `static/game/assets/ability-ornament.webp`, scaled 4x with nearest neighbour on magenta. It sets
+  the style: engraved metallic gold, fine scale detail.
+- Corner prompt: a slender golden dragon with detailed scales, a small crested head and delicate whiskers curling along
+  an L-shaped bracket (along the top edge and down the left edge, tail in a spiral), a small round gold jewel in the
+  corner; same art style as the reference; friendly, no blood, no text, no frame, no ground, no shadow; plain flat
+  magenta background (this model has no transparent background).
+- Scales prompt: a square texture of overlapping dragon scales in deep forest green with a subtle gold-bronze rim and
+  engraved ridge lines, darker towards the edges, no creature, calm and dark so bright lines stay readable. The first
+  render was used as is, then pixelated (below).
+
+## Encoding
+
+1. Corner: magenta key with a hard edge (distance from `#ff00ff` above 110, eroded by one pixel, no soft alpha, as in
+   pixel art); blue capped at green and red at 1.55 x green plus 10 (gold has no more blue than green), which removes
+   the magenta cast; crop to the alpha box plus 4 px.
+2. Pixelate: box-filter down to 200 px wide (corner) or 176 px (scales), quantise to 40 (corner) or 32 (scales)
+   colours without dithering; the corner's alpha is thresholded at 50%.
+3. Lossless WebP (`method=6`): 7 KB and 17 KB.
+
+Checked on the pad's dark green: no pink halo.
