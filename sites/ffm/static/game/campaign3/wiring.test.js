@@ -44,7 +44,7 @@ test('the game problem keeps the question and its single correct answer key', ()
       assert.equal(p.campaign, 3);
       assert.equal(typeof p.answer, 'string');
       assert.equal(p.options.filter(o => o === p.answer).length, 1);
-      if (p.kind === 'construct') assert.equal(p.question, `CUT ${p.target}°`);
+      if (p.kind === 'construct') assert.equal(p.question, `Cut ${p.target}°`);
     }
   }
 });

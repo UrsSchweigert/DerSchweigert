@@ -31,7 +31,7 @@ test('quadrant: never an axis, and the answer is the quadrant of the angle', () 
 test('circle: the exact value, with the right sign for the quadrant', () => {
   for (const seed of SEEDS) {
     const p = generateGameProblem3(27, seed);
-    const fn = p.question.split(' ')[0] === 'SIN' ? Math.sin : Math.cos;
+    const fn = p.question.split(' ')[0] === 'sin' ? Math.sin : Math.cos;
     assert.ok(Math.abs(num(p.answer) - fn(rad(p.target))) < 1e-9, `${p.question} ${p.answer}`);
   }
 });
@@ -51,9 +51,9 @@ test('reference: the acute angle to the x axis, drawn, and the question does not
 test('locate: the drawn angle has the stated sin or cos and lies in the stated quadrant', () => {
   for (const seed of SEEDS) {
     const p = generateGameProblem3(29, seed);
-    const m = /^(SIN|COS) IS (\S+) IN QUADRANT (\d)$/.exec(p.question);
+    const m = /^(sin|cos) is (\S+) in quadrant (\d)$/.exec(p.question);
     assert.ok(m, p.question);
-    const fn = m[1] === 'SIN' ? Math.sin : Math.cos;
+    const fn = m[1] === 'sin' ? Math.sin : Math.cos;
     assert.ok(Math.abs(fn(rad(p.target)) - num(m[2])) < 1e-9, p.question);
     assert.equal(Math.floor(norm(p.target) / 90) + 1, Number(m[3]));
     assert.equal(p.inputMode, 'swipe');

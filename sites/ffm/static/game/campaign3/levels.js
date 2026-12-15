@@ -226,14 +226,14 @@ function drawPartner(kind, level, rng, avoid) {
 function drawTriangle(kind, level, rng, avoid) {
   const options = [];
   if (kind === 'isosceles') {
-    for (const apex of range(20, 140, 20)) options.push({ target: (180 - apex) / 2, given: [apex], text: `BASE ANGLE FOR APEX ${apex}°` });
+    for (const apex of range(20, 140, 20)) options.push({ target: (180 - apex) / 2, given: [apex], text: `Base angle for apex ${apex}°` });
   } else {
     for (const a of range(20, 100, 10)) {
       for (const b of range(20, 100, 10)) {
         if (b < a) continue;
         const target = kind === 'triangle' ? 180 - a - b : a + b;
         if (target < 20 || target > 170) continue;
-        options.push({ target, given: [a, b], text: `${kind === 'triangle' ? 'THIRD OF' : 'OUTSIDE OF'} ${a}° AND ${b}°` });
+        options.push({ target, given: [a, b], text: `${kind === 'triangle' ? 'Third of' : 'Outside of'} ${a}° and ${b}°` });
       }
     }
   }
@@ -251,7 +251,7 @@ function drawTriangle(kind, level, rng, avoid) {
 const gcd = (a, b) => (b ? gcd(b, a % b) : a);
 const ratioKey = (n, d) => valKey(val(n / gcd(n, d), d / gcd(n, d)));
 const TRIPLES = Object.freeze([[3, 4, 5], [5, 12, 13], [8, 15, 17]]);
-const FN_NAME = { sin: 'SIN', cos: 'COS', tan: 'TAN' };
+const FN_NAME = { sin: 'sin', cos: 'cos', tan: 'tan' };
 
 /**
  * sin, cos or tan of a right triangle with a whole-number triple. Level 21 names the sides in the
@@ -273,8 +273,8 @@ function drawRatio(level, rng) {
   for (const x of sides) for (const y of sides) if (x !== y) all.push(ratioKey(x, y));
   const distractors = shuffle([...new Set(all)].filter(k => k !== answer), rng).slice(0, OPTION_COUNT_3 - 1);
   const text = level === 21
-    ? `${FN_NAME[fn]} ${fn === 'cos' ? 'ADJ' : 'OPP'} ${fn === 'cos' ? adj : opp} HYP ${h}`
-    : `${FN_NAME[fn]} OF SIDES ${sides.join(' ')}`;
+    ? `${FN_NAME[fn]}: ${fn === 'cos' ? 'adj' : 'opp'} ${fn === 'cos' ? adj : opp}, hyp ${h}`
+    : `${FN_NAME[fn]} of sides ${sides.join(' ')}`;
   return {
     kind: 'ratio', inputMode: 'multiple-choice', displayMode: 'triangle', shape: { rot: 15 * rng.nextInt(0, 23), mirror: rng.nextInt(0, 1) === 1, legs: [adj, opp] },
     highlight: null, base: 0, text, answer, distractors,
@@ -302,11 +302,11 @@ function drawSpecial(level, rng, avoid) {
 function drawSolve(level, rng) {
   const k = rng.nextInt(2, 9);
   const forms = [
-    { text: h => `OPP AT 30° HYP ${h}`, angle: 30, h: 2 * k, x: k },
-    { text: h => `ADJ AT 60° HYP ${h}`, angle: 60, h: 2 * k, x: k },
-    { text: h => `HYP AT 30° OPP ${h}`, angle: 30, h: k, x: 2 * k },
-    { text: h => `HYP AT 60° ADJ ${h}`, angle: 60, h: k, x: 2 * k },
-    { text: h => `OPP AT 45° ADJ ${h}`, angle: 45, h: k + 2, x: k + 2 },
+    { text: h => `opp at 30° hyp ${h}`, angle: 30, h: 2 * k, x: k },
+    { text: h => `adj at 60° hyp ${h}`, angle: 60, h: 2 * k, x: k },
+    { text: h => `hyp at 30° opp ${h}`, angle: 30, h: k, x: 2 * k },
+    { text: h => `hyp at 60° adj ${h}`, angle: 60, h: k, x: 2 * k },
+    { text: h => `opp at 45° adj ${h}`, angle: 45, h: k + 2, x: k + 2 },
   ];
   const f = forms[rng.nextInt(0, forms.length - 1)];
   const answer = String(f.x);
@@ -318,11 +318,11 @@ function drawSolve(level, rng) {
 // An angle from its ratio, drawn. Exact values, plus the angles of the 3-4-5 and 5-12-13 triangles
 // (to the nearest degree, well inside the level's tolerance).
 const INVERSE = [
-  { text: 'SIN IS 1/2', label: '1/2', target: 30 }, { text: 'COS IS 1/2', label: '1/2', target: 60 },
-  { text: 'TAN IS 1', label: '1', target: 45 }, { text: 'SIN IS √2/2', label: '√2/2', target: 45 },
-  { text: 'SIN IS √3/2', label: '√3/2', target: 60 }, { text: 'COS IS √3/2', label: '√3/2', target: 30 },
-  { text: 'SIN IS 3/5', label: '3/5', target: 37 }, { text: 'COS IS 3/5', label: '3/5', target: 53 },
-  { text: 'TAN IS 3/4', label: '3/4', target: 37 }, { text: 'TAN IS 4/3', label: '4/3', target: 53 },
+  { text: 'sin is 1/2', label: '1/2', target: 30 }, { text: 'cos is 1/2', label: '1/2', target: 60 },
+  { text: 'tan is 1', label: '1', target: 45 }, { text: 'sin is √2/2', label: '√2/2', target: 45 },
+  { text: 'sin is √3/2', label: '√3/2', target: 60 }, { text: 'cos is √3/2', label: '√3/2', target: 30 },
+  { text: 'sin is 3/5', label: '3/5', target: 37 }, { text: 'cos is 3/5', label: '3/5', target: 53 },
+  { text: 'tan is 3/4', label: '3/4', target: 37 }, { text: 'tan is 4/3', label: '4/3', target: 53 },
 ];
 function drawInverse(level, rng, avoid) {
   const choices = INVERSE.filter(o => avoid === undefined || avoid === null || !sameRay(o.target, avoid));
@@ -372,7 +372,7 @@ function drawReference(level, rng, avoid) {
   const decoys = pickAngleOptions(pick.target, range(-345, 345, 15), toleranceForLevel3(level), rng);
   return {
     kind: 'reference', inputMode: 'swipe', base: 0, target: pick.target, given: pick.given, label: `${pick.given}°`,
-    text: `REFERENCE OF ${pick.given}°`, answer: String(pick.target), distractors: decoys.map(String),
+    text: `Reference of ${pick.given}°`, answer: String(pick.target), distractors: decoys.map(String),
   };
 }
 
@@ -386,7 +386,7 @@ function drawLocate(level, rng, avoid) {
   const decoys = pickAngleOptions(pick.target, range(-345, 345, 15), toleranceForLevel3(level), rng);
   return {
     kind: 'locate', inputMode: 'swipe', base: 0, target: pick.target, label: key,
-    text: `${FN_NAME[pick.fn]} IS ${key} IN QUADRANT ${pick.q}`, answer: String(pick.target), distractors: decoys.map(String),
+    text: `${FN_NAME[pick.fn]} is ${key} in quadrant ${pick.q}`, answer: String(pick.target), distractors: decoys.map(String),
   };
 }
 

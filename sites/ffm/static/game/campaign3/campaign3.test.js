@@ -174,12 +174,12 @@ test('act 3: reflex cuts, partners and clockwise cuts are consistent with what t
 test('act 3 asks in plain English in the bubble', () => {
   for (let seed = 1; seed < 400; seed++) {
     const c = generateGameProblem3(13, seed, { kinds: PAD_KINDS_3 });
-    assert.equal(c.question, `COMPLEMENT OF ${c.given}°`);
+    assert.equal(c.question, `Complement of ${c.given}°`);
     const s = generateGameProblem3(14, seed, { kinds: PAD_KINDS_3 });
-    assert.equal(s.question, `SUPPLEMENT OF ${s.given}°`);
+    assert.equal(s.question, `Supplement of ${s.given}°`);
   }
   const cw = generateGameProblem3(15, 3, { kinds: ['clockwise'] });
-  assert.match(cw.question, /^CUT \d+° CLOCKWISE$/);
+  assert.match(cw.question, /^Cut \d+° clockwise$/);
 });
 
 test('act 4 (16-18): triangle questions have the right answers and show their givens, not the answer', () => {
@@ -207,7 +207,7 @@ test('act 4 (16-18): triangle questions have the right answers and show their gi
     }
   }
   assert.deepEqual([...seen].sort(), ['16:triangle', '17:isosceles', '18:exterior']);
-  assert.match(generateGameProblem3(16, 5).question, /^THIRD OF \d+° AND \d+°$/);
-  assert.match(generateGameProblem3(17, 5).question, /^BASE ANGLE FOR APEX \d+°$/);
-  assert.match(generateGameProblem3(18, 5).question, /^OUTSIDE OF \d+° AND \d+°$/);
+  assert.match(generateGameProblem3(16, 5).question, /^Third of \d+° and \d+°$/);
+  assert.match(generateGameProblem3(17, 5).question, /^Base angle for apex \d+°$/);
+  assert.match(generateGameProblem3(18, 5).question, /^Outside of \d+° and \d+°$/);
 });
