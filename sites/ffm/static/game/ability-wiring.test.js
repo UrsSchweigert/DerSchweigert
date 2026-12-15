@@ -2,6 +2,7 @@
 // loop (main.js). main.js is a browser module, so the tests pin the loop guard
 // and run the extracted run-lifecycle functions against the real pure model.
 
+import { campaignGlobals } from './campaigns/test-globals.js';
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -90,7 +91,7 @@ function finishStartContext({ checkAllDefeated } = {}) {
     checkAllDefeated: checkAllDefeated ?? (() => false),
     triggerWaveClear() { calls.triggerWaveClear += 1; },
   };
-  vm.createContext(context);
+  vm.createContext(Object.assign(context, campaignGlobals));
   vm.runInContext(
     [
       'let abilityRuntime = null;',
@@ -673,7 +674,7 @@ describe('earth ability', () => {
       resetHealHold() {},
       syncKeepAwake() {},
     };
-    vm.createContext(context);
+    vm.createContext(Object.assign(context, campaignGlobals));
     vm.runInContext(
       `${functionSource('pauseGame')}\n${functionSource('clearSpikeSlow')}`,
       context,
@@ -705,7 +706,7 @@ describe('earth ability', () => {
       createFiend: () => spawnFiendStub(),
       audio: { playFiendPortal: () => {} },
     };
-    vm.createContext(context);
+    vm.createContext(Object.assign(context, campaignGlobals));
     vm.runInContext(functionSource('spawnNextFiend'), context);
 
     vm.runInContext('spawnNextFiend();', context);
@@ -738,7 +739,7 @@ describe('earth ability', () => {
       globalThis: { ffmScreenFx: { play: (name, payload) => played.push([name, payload]) } },
       audio: { playFiendPortal: () => cue.push('portal') },
     };
-    vm.createContext(context);
+    vm.createContext(Object.assign(context, campaignGlobals));
     vm.runInContext(functionSource('spawnNextFiend'), context);
 
     vm.runInContext('spawnNextFiend();', context);
@@ -768,7 +769,7 @@ describe('earth ability', () => {
       createFiend: () => spawnFiendStub(),
       audio: { playFiendPortal: () => {} },
     };
-    vm.createContext(context);
+    vm.createContext(Object.assign(context, campaignGlobals));
     vm.runInContext(functionSource('spawnNextFiend'), context);
 
     vm.runInContext('spawnNextFiend();', context);
@@ -798,7 +799,7 @@ describe('earth ability', () => {
       answerClock: { reset() {} },
       input: { setMCOptions() {}, enable() {} },
     };
-    vm.createContext(context);
+    vm.createContext(Object.assign(context, campaignGlobals));
     vm.runInContext(functionSource('activatePendingProblem'), context);
     return { context, fiend };
   }

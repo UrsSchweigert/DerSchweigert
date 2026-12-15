@@ -1,6 +1,7 @@
 // projectile-collision.test.js — the app build resolves hero spell hits from
 // the projectile's own swept collision against the fiend's visible sprite
 // bounds, instead of a delayed damage timer. The web build keeps its timers.
+import { campaignGlobals } from './campaigns/test-globals.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -178,7 +179,7 @@ test('quitting clears in-flight projectiles so no collision callback survives', 
     setAnswerInputVisible() {}, setAccountModalVisible() {}, hideLoadingOverlay() {},
     syncKeepAwake() {}, updateHUDLogoutVisibility() {},
   };
-  vm.createContext(context);
+  vm.createContext(Object.assign(context, campaignGlobals));
   const body = source.match(/function clearPremiumSession\(\)[\s\S]*?\n\}/)[0];
   vm.runInContext(body, context);
   vm.runInContext('clearPremiumSession();', context);

@@ -2,6 +2,7 @@
 // card. The suite pins the URL resolution and copy at levels 1, 2, 59 and 60
 // and the missing-image fallback. It reads only the source, the markup and the
 // manifest JSON: no level or stage image file is opened from disk.
+import { campaignGlobals } from './campaigns/test-globals.js';
 import { test, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -80,7 +81,7 @@ function makeContext({ level = 1, fail = false } = {}) {
     ffmScreenFx: { play() {} },
     failures: fail,
   };
-  vm.createContext(context);
+  vm.createContext(Object.assign(context, campaignGlobals));
   vm.runInContext(previewSource, context);
   vm.runInContext(clearSource, context);
   return context;

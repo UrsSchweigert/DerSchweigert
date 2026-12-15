@@ -1,8 +1,8 @@
 // main.js — Complete game loop for Arithmo Slayer
 
 import {
-  BOSS_ROUND_HITS, MISSING_OPERAND_BONUS, bossRoundKinds, generateProblem, getArithmeticOptionCount,
-  FREE_LEVELS, FREE_LEVELS_2, isBossRoundLevel, revealQuestion, sampleFiendType, TOTAL_LEVELS,
+  BOSS_ROUND_HITS, MISSING_OPERAND_BONUS, generateProblem, getArithmeticOptionCount,
+  FREE_LEVELS, FREE_LEVELS_2, revealQuestion, sampleFiendType, TOTAL_LEVELS,
 } from './levels.js';
 import { Renderer, CANVAS_W, CANVAS_H, GROUND_Y, LOGICAL_PX, HERO_X } from './renderer.js';
 import { LEVEL_ART_MANIFEST, resolveLevelBackground, stageArtUrl } from './level-art.js';
@@ -91,12 +91,11 @@ import {
   writeBasicsDuration,
   writeBasicsTables,
 } from './basics-results.js';
-import { getSkillIntro } from './skill-intro.js';
-import { generateGameProblem2 } from './campaign2/problem.js';
-import { bossRoundKinds2, isBossRoundLevel2, TOTAL_LEVELS_2 } from './campaign2/campaign2-levels.js';
+import { TOTAL_LEVELS_2 } from './campaign2/campaign2-levels.js';
 import { getCampaign2LevelConfig, ABILITY_LEVEL } from './campaign2/config.js';
-import { getSkillIntro2, INTRO_TEXT_2 } from './campaign2/intro-text.js';
+import { INTRO_TEXT_2 } from './campaign2/intro-text.js';
 import { createCampaign2Progress } from './campaign2/progress.js';
+import { campaignEntry, campaignIdOf, enabledCampaignIds, isClientSide, totalLevelsOf, usesExactAnswers } from './campaigns/index.js';
 import { createCampaignSelection, campaignDragon, campaignDragonSrc } from './campaign2/selection.js';
 import { campaign2Access, campaignSwitchVisible } from './campaign2/access.js';
 import { expressionHtml } from './campaign2/math-render.js';
@@ -644,11 +643,12 @@ async function getCampaign2Config(levelIndex) {
 //
 // Campaign 2 (Arithmoslayer II, cfg.campaign === 2) has its own question generator, boss
 // kinds, and scene / ability levels; Campaign 1 configs carry none of those fields.
-const isBossFor = cfg => (cfg.campaign === 2 ? isBossRoundLevel2(cfg.level) : isBossRoundLevel(cfg.level));
+const isBossFor = cfg => campaignEntry(campaignIdOf(cfg)).bossRound(cfg.level);
 function makeProblem(cfg, options) {
   if (cfg.basicsSetId) return nextBasicsProblem(cfg.basicsSetId);
-  return cfg.campaign === 2
-    ? generateGameProblem2(cfg.level, Date.now(), options)
+  const { problemFor } = campaignEntry(campaignIdOf(cfg));
+  return problemFor
+    ? problemFor(cfg, Date.now(), options)
     : generateProblem(cfg.level - 1, Date.now(), cfg, options);
 }
 
@@ -670,7 +670,7 @@ function nextBasicsProblem(setId) {
 function nextHitProblem(fiend, cfg) {
   if (fiend.bossRound && !practiceRun) {
     fiend.bossStep = (fiend.bossStep ?? 0) + 1;
-    const kinds = cfg.campaign === 2 ? bossRoundKinds2(cfg.level) : bossRoundKinds(cfg.level);
+    const kinds = campaignEntry(campaignIdOf(cfg)).bossKinds(cfg.level);
     return makeProblem(cfg, kinds[fiend.bossStep % kinds.length]);
   }
   return makeProblem(cfg);
@@ -680,7 +680,7 @@ function nextHitProblem(fiend, cfg) {
 function createFiend(levelIndex, x) {
   const cfg = platform.getCurrentLevelConfig();
   if (!cfg) throw new Error('Level config not loaded');
-  const problem = cfg.campaign === 2 || cfg.basicsSetId
+  const problem = isClientSide(cfg) || cfg.basicsSetId
     ? makeProblem(cfg)
     : generateProblem(levelIndex, Date.now(), cfg);
   const spawnIndex = state.fiendsSpawned;
@@ -2524,14 +2524,15 @@ function campaign2PlayerId() {
 // The campaign choice is per player (campaign2/selection.js): reload it whenever the
 // player changes, and store it whenever the switch changes it.
 function campaignSelection() {
-  return createCampaignSelection({ playerId: campaign2PlayerId() });
+  return createCampaignSelection({ playerId: campaign2PlayerId(), allowed: enabledCampaignIds() });
 }
 function loadCampaignSelection() {
   selectedCampaign = campaignSelection().get();
   renderCampaignSwitch();
 }
 function chooseCampaign(campaign) {
-  const next = campaign === 2 ? 2 : 1;
+  // Only a campaign that is registered and released can be chosen; anything else is Campaign I.
+  const next = enabledCampaignIds().includes(campaign) ? campaign : 1;
   // A level picked in one campaign means nothing in the other (level 47 has no Campaign II
   // twin): a switch starts the new campaign from its own continuation.
   if (next !== selectedCampaign) levelGrid.value = '';
@@ -3590,7 +3591,7 @@ async function startLevel(levelIndex, includeBaseline = false, overrideCfg = nul
         return; // Silently ignore stale request
       }
       hideLoadingOverlay();
-      const intro = cfg.campaign === 2 ? getSkillIntro2(cfg.level) : getSkillIntro(cfg.level);
+      const intro = campaignEntry(campaignIdOf(cfg)).skillIntro(cfg.level);
       if (intro) {
         showSkillIntro(intro, levelIndex, cfg, baselineScore);
         return;
@@ -3994,11 +3995,11 @@ function finishStartLevel(levelIndex, cfg, baselineScore = 0) {
   currentLevelIndex = levelIndex;
   levelStartScore = state.score;
   state.level = cfg.level;
-  state.campaign = cfg.campaign === 2 ? 2 : 1;
+  state.campaign = campaignIdOf(cfg);
   // Campaign 2 plays with every hero ability from its first level; Campaign 1 earns them by level.
   const abilityLevel = cfg.abilityLevel ?? cfg.level;
   // Campaign 2 questions need more thinking time: the chosen difficulty's timer, stretched per level.
-  if (cfg.campaign === 2) state.timerMax = Math.round((state.baseTimerMax ?? state.timerMax) * cfg.timerScale);
+  if (isClientSide(cfg) && cfg.timerScale) state.timerMax = Math.round((state.baseTimerMax ?? state.timerMax) * cfg.timerScale);
   // A run keeps its cooldowns across levels; the first level of a run creates
   // the runtime (run-start call sites do this earlier, this is the fallback).
   // The `typeof` keeps extracted-function tests running without main.js.
@@ -4223,8 +4224,8 @@ btnPauseSave.addEventListener('click', async () => {
   pauseSaveError.textContent = '';
   try {
     if (completedLevelSave) await completedLevelSave();
-    if (state.campaign === 2) {
-      // Campaign 2 keeps no server or profile score yet, so there is nothing to bank.
+    if (isClientSide(state)) {
+      // Client-side campaigns keep no server or profile score yet, so there is nothing to bank.
     } else if (platform.isApp) {
       // Bank the reached score only: recordPartialAttempt keeps the level
       // unfinished and leaves completed/continuation untouched.
@@ -4596,7 +4597,7 @@ function handleAnswer(value, point) {
   // ignore if value contains no digits (prevents empty or accidental submissions)
   if (!/\d/.test(value)) return;
   // Campaign 2 answers are exact keys ("7/12", "6√2"), compared as text; arithmetic answers are integers.
-  const correct = activeFiend.problem.campaign === 2
+  const correct = usesExactAnswers(activeFiend.problem)
     ? value === activeFiend.problem.answer
     : parseInt(value, 10) === activeFiend.problem.answer;
   const origin = globalThis.ffmFx?.worldFromPoint(point);
@@ -5072,7 +5073,7 @@ function triggerWaveClear() {
   // Level-complete fanfare: the bundled hymn, or the synth cue when it cannot
   // be decoded. The call stays inline because tests evaluate these functions
   // on their own.
-  if (state.level < (state.campaign === 2 ? TOTAL_LEVELS_2 : TOTAL_LEVELS)) {
+  if (state.level < totalLevelsOf(state)) {
     const hymn = audio.playVictoryHymn?.();
     if (hymn?.then) hymn.then((started) => { if (!started) audio.playLevelClear?.(); });
     else audio.playLevelClear?.();
@@ -5259,9 +5260,10 @@ function triggerLevelClear() {
     }
   }
   const completedIndex = completedLevelNum - 1;   // 0-based LevelConfig index
-  const campaign2 = state.campaign === 2;
+  const campaign2 = isClientSide(state);   // no server or profile record; progress is device-local
   // Campaign 2 progress stays on this device; it has no server or profile record yet.
-  if (campaign2) campaign2Progress().markCleared(completedLevelNum);
+  // TODO(campaign registry): per-campaign progress stores arrive with Campaign III.
+  if (state.campaign === 2) campaign2Progress().markCleared(completedLevelNum);
   if (!practiceRun && !campaign2 && !completedLevelSave && (platform.isApp || platform.isLoggedIn)) {
     completedLevelSave = createLevelCompletion(platform, {
       level: completedLevelNum, score: state.score - levelStartScore,
@@ -5296,9 +5298,9 @@ function triggerLevelClear() {
       for (const button of [btnNextLevel, btnReplayLevel, btnSaveScoreReturnTitle]) button.disabled = false;
     }
   };
-  btnNextLevel.textContent = t(completedLevelNum >= (state.campaign === 2 ? TOTAL_LEVELS_2 : TOTAL_LEVELS) ? 'overlay.finishGame' : 'overlay.nextLevel');
+  btnNextLevel.textContent = t(completedLevelNum >= totalLevelsOf(state) ? 'overlay.finishGame' : 'overlay.nextLevel');
   btnNextLevel.onclick = () => finishCompletion(async () => {
-    if (completedLevelNum >= (state.campaign === 2 ? TOTAL_LEVELS_2 : TOTAL_LEVELS)) {
+    if (completedLevelNum >= totalLevelsOf(state)) {
       // "Finish game" on Campaign I's last level: the story's finish plays
       // over the level-clear card (the first time on this install) and the
       // victory screen follows it. The level is already saved above, and a
@@ -5347,7 +5349,7 @@ function triggerLevelClear() {
   // A win is the moment a parent is most likely to say yes. Campaign levels only:
   // practice runs and Shapes have no campaign level to count.
   if (typeof reviewPrompt !== 'undefined' && !practiceRun && !state.isShapesMode) {
-    reviewPrompt?.maybeOffer({ campaign: state.campaign === 2 ? 2 : 1, level: completedLevelNum }).catch(() => {});
+    reviewPrompt?.maybeOffer({ campaign: campaignIdOf(state), level: completedLevelNum }).catch(() => {});
   }
   if (completedLevelSave) return finishCompletion(() => refreshProfileAndLeaderboard());
 }
@@ -5391,7 +5393,7 @@ function triggerGameOver(won = false) {
     ? won ? 'practice.resultsTitle' : 'overlay.gameOverTitle'
     : won ? 'campaign.victory' : 'overlay.gameOverTitle');
   // Shapes mode is unscored — never submit a high score for it.
-  if (platform.isLoggedIn && !practiceRun && !state.isShapesMode && state.campaign !== 2) {
+  if (platform.isLoggedIn && !practiceRun && !state.isShapesMode && !isClientSide(state)) {
     platform.postHighScore(state.score, state.level).then(() => {
       refreshProfileAndLeaderboard();
     }).catch(() => {});
@@ -6325,7 +6327,7 @@ onLocaleChange(() => {
     levelClearTitle.textContent = t('overlay.levelClearTitle', { level: lastLevelClearNum });
     levelClearScore.textContent = t('overlay.scoreLine', { score: state.score });
     renderLevelClearPreview(lastLevelClearNum + 1);
-    btnNextLevel.textContent = t(state.level >= (state.campaign === 2 ? TOTAL_LEVELS_2 : TOTAL_LEVELS) ? 'overlay.finishGame' : 'overlay.nextLevel');
+    btnNextLevel.textContent = t(state.level >= totalLevelsOf(state) ? 'overlay.finishGame' : 'overlay.nextLevel');
     if (!platform.isApp && !platform.isLoggedIn) btnSaveScoreReturnTitle.textContent = t('overlay.returnTitle');
   }
   if (gameOverOverlay.style.display !== 'none') {

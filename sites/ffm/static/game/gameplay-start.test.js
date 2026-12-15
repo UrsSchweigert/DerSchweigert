@@ -1,3 +1,4 @@
+import { campaignGlobals } from './campaigns/test-globals.js';
 import { it } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -30,7 +31,7 @@ it('hides the title when a blocked level successfully resumes', () => {
     syncKeepAwake() {},
     animFrameId: 1,
   };
-  vm.createContext(context);
+  vm.createContext(Object.assign(context, campaignGlobals));
   vm.runInContext(
     `const SPAWN_INTERVAL_SECONDS = 0.5;\n${fn}\nfinishStartLevel(2, { level: 3, chapter: 1, waveSize: 3 });`,
     context,
@@ -67,7 +68,7 @@ it('closes account and checkout dialogs while keeping title controls available a
     audio: { stopBGM() {} },
     syncKeepAwake() {},
   };
-  vm.createContext(context);
+  vm.createContext(Object.assign(context, campaignGlobals));
   vm.runInContext(`${fn}\nclearPremiumSession();`, context);
   assert.equal(context.topBar.style.display, 'flex');
   assert.equal(context.accountModal.style.display, 'none');
@@ -99,7 +100,7 @@ it('hides HUD logout button when splash screen is visible and shows it during ga
     },
     refreshProfileAndLeaderboard() {},
   };
-  vm.createContext(context);
+  vm.createContext(Object.assign(context, campaignGlobals));
   vm.runInContext(`${updateFn}\n${applyFn}`, context);
 
   // Apply auth state with logged-in user
@@ -154,7 +155,7 @@ it('stops music when access is denied for premium level', () => {
     },
   };
 
-  vm.createContext(context);
+  vm.createContext(Object.assign(context, campaignGlobals));
   vm.runInContext(`${fn}`, context);
 
   // Test 403 access denied error for L7

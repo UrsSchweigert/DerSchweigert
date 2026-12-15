@@ -2,6 +2,7 @@
 // breath resolves every remaining encounter once, pays a deterministic
 // proportional bonus, and hands off to the existing single level-clear path.
 // Practice and Shapes keep today's present-fiends-only breath.
+import { campaignGlobals } from './campaigns/test-globals.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -44,7 +45,7 @@ function createContext({
     hud: { update() { calls.hudUpdates += 1; } },
     triggerWaveClear() { calls.waves += 1; },
   };
-  vm.createContext(context);
+  vm.createContext(Object.assign(context, campaignGlobals));
   vm.runInContext(FINISH_DRAGON_LEVEL, context);
   return { context, calls };
 }

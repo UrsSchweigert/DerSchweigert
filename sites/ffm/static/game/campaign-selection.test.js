@@ -1,3 +1,4 @@
+import { campaignGlobals } from './campaigns/test-globals.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -44,7 +45,7 @@ function setup({ completed = [1, 2], selected = '', fail = false, difficultyKind
     showTitlePage() {}, showProgressError() {}, t: key => key,
     console: { error() {} },
   };
-  vm.createContext(context);
+  vm.createContext(Object.assign(context, campaignGlobals));
   vm.runInContext(difficulty, context);
   return { context, start: () => handler(), starts, introPlays };
 }
@@ -93,7 +94,7 @@ test('web title shows selected start level and preserves a valid replay on refre
     document: { getElementById: id => id === 'continue-level' ? continuation : {} },
     t: (key, vars) => `${key}:${vars?.level ?? ''}`,
   };
-  vm.createContext(context);
+  vm.createContext(Object.assign(context, campaignGlobals));
   vm.runInContext(source.match(/function isCampaign2Selected\([\s\S]*?\n\}/)[0], context);
   vm.runInContext(source.match(/function updateTitleStartingLevel\([\s\S]*?\n\}/)[0], context);
   vm.runInContext(source.match(/function renderLevelJumpOptions\([\s\S]*?\n\}/)[0], context);
@@ -133,7 +134,7 @@ test('native title artwork follows continuation, replay, player reset and campai
     premiumAccess: true,
     activeLocalPlayer: { name: 'Ada' },
   };
-  vm.createContext(context);
+  vm.createContext(Object.assign(context, campaignGlobals));
   for (const name of ['isCampaign2Selected', 'updateTitleStartingLevel', 'renderLocalCampaign']) {
     vm.runInContext(source.match(new RegExp(`function ${name}\\([\\s\\S]*?\\n\\}`))[0], context);
   }
@@ -176,7 +177,7 @@ test('a paid app profile named "unlocked" gets every level as a tile', () => {
     premiumAccess: true,
     activeLocalPlayer: { name: 'unlocked' },
   };
-  vm.createContext(context);
+  vm.createContext(Object.assign(context, campaignGlobals));
   for (const name of ['isCampaign2Selected', 'updateTitleStartingLevel', 'renderLocalCampaign']) {
     vm.runInContext(source.match(new RegExp(`function ${name}\\([\\s\\S]*?\\n\\}`))[0], context);
   }
@@ -228,7 +229,7 @@ function levelsPage({ isApp = true, profileName = 'unlocked', campaign = 2, clea
     isLevelTestProfile, levelAvailability, premiumAccess: premium,
     activeLocalPlayer: { name: profileName },
   };
-  vm.createContext(context);
+  vm.createContext(Object.assign(context, campaignGlobals));
   for (const name of ['isCampaign2Selected', 'renderCampaign2Levels', 'updateTitleStartingLevel',
     'renderLocalCampaign', 'renderLevelJumpOptions']) {
     vm.runInContext(fnSource(name), context);
@@ -337,7 +338,7 @@ test('switching campaign clears the pick and re-renders the Levels page', () => 
     renderLocalCampaign: () => calls.push('app'), renderLevelJumpOptions: () => calls.push('web'),
     updateTitleStartingLevel: () => calls.push('title'),
   };
-  vm.createContext(context);
+  vm.createContext(Object.assign(context, campaignGlobals));
   vm.runInContext(choose, context);
   vm.runInContext(refresh, context);
   context.chooseCampaign(2);
@@ -368,7 +369,7 @@ test('a jump to an uncleared level is labelled a start, not a replay', () => {
     // The unlocked profile: only it is offered a tile for an uncleared level.
     isLevelTestProfile, levelAvailability, premiumAccess: true, activeLocalPlayer: { name: 'unlocked' },
   };
-  vm.createContext(context);
+  vm.createContext(Object.assign(context, campaignGlobals));
   for (const name of ['isCampaign2Selected', 'updateTitleStartingLevel', 'renderLocalCampaign']) {
     vm.runInContext(source.match(new RegExp(`function ${name}\\([\\s\\S]*?\\n\\}`))[0], context);
   }
@@ -393,7 +394,7 @@ test('picking a level tile updates the title and returns to the Play page', () =
     renderLocalCampaign() { throw new Error('web must not render the native campaign'); },
     showTitlePage(name) { pages.push(name); },
   };
-  vm.createContext(context);
+  vm.createContext(Object.assign(context, campaignGlobals));
   vm.runInContext(source.match(/function onLevelGridSelect\([\s\S]*?\n\}/)[0], context);
   context.onLevelGridSelect('5');
   assert.equal(refreshed, 1);
@@ -451,7 +452,7 @@ test('player identity unhides both nested title rows, progress and pause without
   const name = '<Player> & family';
   const context = { platform: { isApp: true }, activeLocalPlayer: { name },
     document: { getElementById: id => elements[id] } };
-  vm.createContext(context);
+  vm.createContext(Object.assign(context, campaignGlobals));
   vm.runInContext(render, context);
   context.renderPlayerIdentity();
   for (const element of Object.values(elements)) {
@@ -489,7 +490,7 @@ test('actual level startup preserves web baselines but never awards them to nati
       finishStartLevel(_index, _cfg, value) { baseline = value; },
       handleLevelConfigError(error) { throw error; },
     };
-    vm.createContext(context);
+    vm.createContext(Object.assign(context, campaignGlobals));
     vm.runInContext(startup, context);
     await context.startLevel(2, true);
     assert.equal(baseline, isApp ? 0 : 1500);
@@ -515,7 +516,7 @@ test('the actual game-over retry restores hearts, time and checkpoint, including
       startLevel() {}, startPracticeSession() {},
       renderAttemptAccomplishment() {},
     };
-    vm.createContext(context);
+    vm.createContext(Object.assign(context, campaignGlobals));
     vm.runInContext(result, context);
     context.triggerGameOver();
     context.btnRetryLevel.onclick();
@@ -549,7 +550,7 @@ test('the level-clear fanfare fires exactly once and only for a cleared level', 
       triggerLevelClear() {},
       finishPracticeSession() { calls.scheduled++; },
     };
-    vm.createContext(context);
+    vm.createContext(Object.assign(context, campaignGlobals));
     vm.runInContext(result, context);
     context.triggerWaveClear();
     context.triggerWaveClear();   // the waveClearing guard must swallow the repeat
@@ -584,7 +585,7 @@ test('successful completion uses victory wording and never plays defeat audio', 
     platform: { isLoggedIn: false }, t: key => key,
     renderAttemptAccomplishment() {},
   };
-  vm.createContext(context);
+  vm.createContext(Object.assign(context, campaignGlobals));
   vm.runInContext(result, context);
   context.triggerGameOver(true);
   assert.equal(defeats, 0);

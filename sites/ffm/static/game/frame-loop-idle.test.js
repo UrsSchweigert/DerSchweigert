@@ -2,6 +2,7 @@
 // change. It used to repaint the whole playfield 60 times a second behind the
 // title, pause, level-clear and game-over overlays: a full-canvas raster every
 // frame for a screen nobody is looking at, which is what made phones run hot.
+import { campaignGlobals } from './campaigns/test-globals.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -23,7 +24,7 @@ function needsFrame(overrides = {}) {
     ffmScreenFx: { isActive: () => false },
     ...overrides,
   };
-  vm.createContext(context);
+  vm.createContext(Object.assign(context, campaignGlobals));
   vm.runInContext(functionBody('needsFrame'), context);
   return vm.runInContext('needsFrame()', context);
 }
@@ -65,7 +66,7 @@ test('kickGameLoop only wakes a parked loop', () => {
     performance: { now: () => 42 },
     gameLoop() { context.calls++; },
   };
-  vm.createContext(context);
+  vm.createContext(Object.assign(context, campaignGlobals));
   vm.runInContext(functionBody('kickGameLoop'), context);
   vm.runInContext('kickGameLoop();', context);
   assert.equal(context.calls, 1);

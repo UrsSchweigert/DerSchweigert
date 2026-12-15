@@ -21,6 +21,20 @@ for a level jump. Re-run it whenever the ladder, the score scale or a level's
 `waveSize`/`fiendHP` changes, and keep the shipped values honest with
 `level-baseline-score.test.js`, which asserts all 60 entries match the model.
 
+### Change or add a campaign
+
+`static/game/campaigns/registry.js` describes each campaign once (level count, generator,
+boss rounds, skill intro, answer style, ability level, release flag) and
+`campaigns/index.js` registers Campaign I and II; `main.js` asks the registry instead of
+testing `campaign === 2`. A new campaign is one `registerCampaign` call in `index.js` plus
+its own folder like `campaign2/`. Campaigns still being built sit behind `campaigns/flags.js`
+(`ANGLES_ENABLED`, `TRIG_ENABLED`, both `false`; `?angles=1` / `?trig=1` open them for
+review), because production ships whatever `main` holds. Tests that run `main.js`
+functions in a bare `vm` context take the lookups from `campaigns/test-globals.js`.
+Still per-campaign and not yet generalised: the switch UI and dragons
+(`campaign2/selection.js`), progress storage (`campaign2/progress.js`), access/products
+(`campaign2/access.js`).
+
 ### Change a practice mode or add one
 
 `static/game/practice-session.js` holds the mode list (`PRACTICE_KINDS`) and the

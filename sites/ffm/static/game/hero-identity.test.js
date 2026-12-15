@@ -1,3 +1,4 @@
+import { campaignGlobals } from './campaigns/test-globals.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -89,7 +90,7 @@ function channel({ isApp, isLoggedIn = true, stored = 'quirl', name = 'Ann' }) {
     heroPackOn: () => true,
     paintTitlePlayerBadge: () => {},
   };
-  vm.createContext(context);
+  vm.createContext(Object.assign(context, campaignGlobals));
   vm.runInContext(source.match(/let heroIdentitySeq[\s\S]*?\n\}\n/)[0] + '\nthis.paint = paintHeroIdentity;', context);
   return { context, rows, splashGreeting, queried };
 }

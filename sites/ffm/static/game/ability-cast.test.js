@@ -3,6 +3,7 @@
 // lives for exactly the runtime spike duration. main.js is a browser module,
 // so the tests extract the activation seam and run it against the real pure
 // runtime with stubbed audio and screen-fx sinks.
+import { campaignGlobals } from './campaigns/test-globals.js';
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -67,7 +68,7 @@ function castEnv({
       },
     },
   };
-  vm.createContext(context);
+  vm.createContext(Object.assign(context, campaignGlobals));
   vm.runInContext([
     'let abilityRuntime = null;',
     'let spikeAuraToken = 0;',

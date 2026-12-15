@@ -1,0 +1,34 @@
+// Registers the shipped campaigns. Import this (not registry.js) wherever the campaigns
+// must exist; a new campaign adds its own register call here, behind its release flag.
+import { registerCampaign } from './registry.js';
+import { TOTAL_LEVELS, isBossRoundLevel, bossRoundKinds } from '../levels.js';
+import { getSkillIntro } from '../skill-intro.js';
+import { generateGameProblem2 } from '../campaign2/problem.js';
+import { bossRoundKinds2, isBossRoundLevel2, TOTAL_LEVELS_2 } from '../campaign2/campaign2-levels.js';
+import { getSkillIntro2 } from '../campaign2/intro-text.js';
+import { ABILITY_LEVEL } from '../campaign2/config.js';
+
+// Campaign I (Arithmetic): configs and questions come from the server-backed level list.
+registerCampaign({
+  id: 1,
+  totalLevels: TOTAL_LEVELS,
+  bossRound: isBossRoundLevel,
+  bossKinds: bossRoundKinds,
+  skillIntro: getSkillIntro,
+});
+
+// Campaign II (Genius): client-side generators, exact-key answers, every ability from level 1.
+registerCampaign({
+  id: 2,
+  totalLevels: TOTAL_LEVELS_2,
+  clientSide: true,
+  exactAnswers: true,
+  abilityLevel: ABILITY_LEVEL,
+  problemFor: (cfg, seed, kind) => generateGameProblem2(cfg.level, seed, kind),
+  bossRound: isBossRoundLevel2,
+  bossKinds: bossRoundKinds2,
+  skillIntro: getSkillIntro2,
+});
+
+export { campaignEntry, campaignIdOf, enabledCampaignIds, isClientSide, totalLevelsOf,
+  usesExactAnswers, abilityLevelOf, DEFAULT_CAMPAIGN } from './registry.js';

@@ -8,6 +8,7 @@
 //     so it never said which fiends the spike actually held;
 //   * the slow was dropped before a wrong-answer requeue, so a slowed fiend
 //     came back at full speed although the code claimed to re-apply it.
+import { campaignGlobals } from './campaigns/test-globals.js';
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -104,7 +105,7 @@ function setup(runtimeOptions = { level: 20 }) {
     triggerWaveClear() { calls.waveClear += 1; },
     handleWrongAnswer() { calls.wrongAnswers += 1; },
   };
-  vm.createContext(context);
+  vm.createContext(Object.assign(context, campaignGlobals));
   vm.runInContext([
     'let abilityRuntime = null;',
     'let spikeAuraToken = 0;',

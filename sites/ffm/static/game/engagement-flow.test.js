@@ -1,3 +1,4 @@
+import { campaignGlobals } from './campaigns/test-globals.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -22,7 +23,7 @@ test('actual mistake flow distinguishes timeout from wrong choice and tracks rep
       healTipShown: true, triggerGameOver() { throw new Error('unexpected defeat'); },
       requeuedFiends: [], t: key => key, revealQuestion,
     };
-    vm.createContext(context);
+    vm.createContext(Object.assign(context, campaignGlobals));
     vm.runInContext(wrong, context);
     context.handleWrongAnswer({ timeout });
     assert.equal(fiend._answerFeedback, timeout ? 'timeout' : 'incorrect');
@@ -44,7 +45,7 @@ test('actual timeout call supplies the timeout reason', () => {
   let reason;
   const context = { state: { timerActive: true, timerRemaining: 0.1 },
     handleWrongAnswer: options => { reason = options.timeout; } };
-  vm.createContext(context);
+  vm.createContext(Object.assign(context, campaignGlobals));
   vm.runInContext(timer, context);
   context.updateTimer(0.2);
   assert.equal(reason, true);
@@ -61,7 +62,7 @@ test('clear accomplishments compare only supplied own history and do not invent 
     document: { getElementById: () => element },
     t: (key, args) => `${key}:${JSON.stringify(args)}`,
   };
-  vm.createContext(context);
+  vm.createContext(Object.assign(context, campaignGlobals));
   vm.runInContext(render, context);
   context.renderAttemptAccomplishment('level-attempt-summary', {
     saved: true,
@@ -85,7 +86,7 @@ test('perfect first replies get a reachable maintenance goal rather than an impo
   const element = {};
   const context = { attemptSummary, state: {}, practiceRun: null, completionFeedback: null,
     document: { getElementById: () => element }, t: key => key };
-  vm.createContext(context);
+  vm.createContext(Object.assign(context, campaignGlobals));
   vm.runInContext(render, context);
   context.renderAttemptAccomplishment('level-attempt-summary');
   assert.match(element.textContent, /attempt.keepAccuracy/);
