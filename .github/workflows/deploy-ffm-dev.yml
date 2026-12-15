@@ -151,8 +151,10 @@ jobs:
       - name: Invalidate CloudFront cache
         run: |
           DIST_ID=$(aws cloudfront list-distributions \
-            --query "DistributionList.Items[?contains(Aliases.Items,'ffm-dev.derschweigert.de')].Id | [0]" \
+            --query "DistributionList.Items[?contains(Aliases.Items || \`[]\`, 'ffm-dev.derschweigert.de')].Id | [0]" \
             --output text)
+          # A missing distribution reads as "None"; fail here with a clear message, not in the next call.
+          if [ -z "$DIST_ID" ] || [ "$DIST_ID" = "None" ]; then echo "::error::No CloudFront distribution found for this host"; exit 1; fi
           aws cloudfront create-invalidation --distribution-id "$DIST_ID" --paths "/*"
           aws cloudfront wait distribution-deployed --id "$DIST_ID"
 
