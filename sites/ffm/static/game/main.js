@@ -4018,6 +4018,9 @@ function finishStartLevel(levelIndex, cfg, baselineScore = 0) {
   state.campaign = campaignIdOf(cfg);
   // Campaign 2 plays with every hero ability from its first level; Campaign 1 earns them by level.
   const abilityLevel = cfg.abilityLevel ?? cfg.level;
+  // Which spells exist (abilityLevel) and how strong they are (the bonus ladder) are separate questions:
+  // a campaign may hand over every spell at once and still make the player earn the bonuses.
+  const bonusLevel = cfg.bonusLevel ?? abilityLevel;
   // Campaign 2 questions need more thinking time: the chosen difficulty's timer, stretched per level.
   if (isClientSide(cfg) && cfg.timerScale) state.timerMax = Math.round((state.baseTimerMax ?? state.timerMax) * cfg.timerScale);
   // A run keeps its cooldowns across levels; the first level of a run creates
@@ -4031,7 +4034,7 @@ function finishStartLevel(levelIndex, cfg, baselineScore = 0) {
   // cooldown reductions.
   let levelBonuses = null;
   if (typeof bonusReadoutsForLevel === 'function' && typeof levelBonusRuntime !== 'undefined') {
-    levelBonuses = bonusReadoutsForLevel(abilityLevel);
+    levelBonuses = bonusReadoutsForLevel(bonusLevel);
     levelBonusRuntime = levelBonuses.runtime;
     levelBonusCooldowns = levelBonuses.cooldowns;
   }
@@ -4110,7 +4113,7 @@ function finishStartLevel(levelIndex, cfg, baselineScore = 0) {
   // The `typeof` keeps extracted-function tests running without main.js.
   if (typeof gameplayChrome !== 'undefined') {
     const bonus = !practiceRun && typeof bonusForLevel === 'function'
-      ? bonusForLevel(abilityLevel)
+      ? bonusForLevel(bonusLevel)
       : null;
     if (gameplayChrome?.showBonusNotice?.(bonus) && bonus) {
       // One beat later: this runs before the first frame of the level, while
