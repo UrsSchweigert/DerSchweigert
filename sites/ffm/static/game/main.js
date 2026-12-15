@@ -5051,7 +5051,7 @@ function activatePendingProblem() {
   if (mode === 'swipe') {
     const p = fiend.problem;
     input.setPad({
-      base: p.base, target: p.target, ariaLabel: `${t('angle.pad.label')} ${p.target}°`,
+      base: p.base, target: p.target, hint: p.target < 0 ? t('angle.pad.negative') : '', ariaLabel: `${t('angle.pad.label')} ${p.target}°`,
       messages: { short: t('angle.pad.short'), curved: t('angle.pad.curved'), 'far-from-vertex': t('angle.pad.far') },
     });
   }

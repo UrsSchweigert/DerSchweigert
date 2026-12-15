@@ -486,6 +486,7 @@ const DICTIONARY = {
   'angle.pad.label': { en: 'Draw a cut of', de: 'Zeichne einen Schnitt von' },
   'angle.pad.short': { en: 'Draw a longer line', de: 'Zieh eine längere Linie' },
   'angle.pad.curved': { en: 'Keep the line straight', de: 'Halte die Linie gerade' },
+  'angle.pad.negative': { en: 'Minus means turn clockwise', de: 'Minus heißt im Uhrzeigersinn drehen' },
   'angle.pad.far': { en: 'Start in the middle', de: 'Starte in der Mitte' },
   'angle.rotate': { en: 'Turn your phone upright to draw', de: 'Dreh dein Handy aufrecht, um zu zeichnen' },
   'campaign.switch.eyebrow3': { en: 'Campaign III', de: 'Abenteuer III' },
