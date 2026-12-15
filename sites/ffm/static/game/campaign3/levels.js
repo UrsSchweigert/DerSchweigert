@@ -51,7 +51,9 @@ const LEVEL_TOLERANCE = {
 
 // Question-kind weights per implemented level.
 const MIX = {
-  1: { name: 6, construct: 4 }, 2: { name: 4, construct: 6 }, 3: { name: 3, construct: 7 },
+  1: { name: 6, construct: 4 },
+  // Level 2 is the first with partners (a 30-60-90 wall to complete), so it no longer plays like level 1.
+  2: { name: 3, construct: 4, complement: 1, supplement: 2 }, 3: { name: 3, construct: 7 },
   4: { name: 2, construct: 8 }, 5: { name: 3, construct: 7 },
   6: { construct: 6, measure: 4 }, 7: { construct: 5, measure: 5 }, 8: { construct: 5, measure: 5 },
   9: { construct: 6, measure: 4 }, 10: { construct: 5, measure: 5 },
@@ -177,8 +179,8 @@ export function cutPool3(level) {
   return range(-reach, reach, 10).filter(v => v !== 0);
 }
 
-/** The base arm: fixed at 0° early, then any multiple of 15° from level 8 so "up" is not learned as 90°. */
-const baseFor = (level, rng) => (level >= 8 ? 15 * rng.nextInt(0, 23) : 0);
+/** The base arm: level 1 keeps it at 0° (a turn from "3 o'clock"); from level 2 it is any multiple of 15°, so "up" is not learned as 90°. */
+const baseFor = (level, rng) => (level >= 2 ? 15 * rng.nextInt(0, 23) : 0);
 
 // Never the angle just asked. Equal rays count as equal: 0 and 360, or -90 and 270, look the same on the pad.
 const sameRay = (a, b) => ((a % 360) + 360) % 360 === ((b % 360) + 360) % 360;
@@ -192,7 +194,7 @@ function drawName(level, rng, avoid) {
   const answer = angleClass(target);
   const others = ANGLE_CLASSES.filter(c => c !== answer);
   const distractors = shuffle(others, rng).slice(0, OPTION_COUNT_3 - 1);
-  return { kind: 'name', inputMode: 'multiple-choice', base: 0, target, answer, distractors };
+  return { kind: 'name', inputMode: 'multiple-choice', base: baseFor(level, rng), target, answer, distractors };
 }
 
 /**
@@ -203,7 +205,9 @@ function drawName(level, rng, avoid) {
  */
 function drawPartner(kind, level, rng, avoid) {
   const whole = kind === 'complement' ? 90 : 180;
-  const sizes = kind === 'clockwise' ? range(10, 180, 10) : range(10, whole - 10, 10);
+  // Level 2 meets partners with friendly sizes only; later levels use any multiple of 10.
+  const sizes = level === 2 ? (kind === 'complement' ? [30, 45, 60] : [45, 90, 135])
+    : kind === 'clockwise' ? range(10, 180, 10) : range(10, whole - 10, 10);
   const targetOf = g => (kind === 'clockwise' ? -g : whole - g);
   const choices = sizes.filter(g => avoid === undefined || avoid === null || !sameRay(targetOf(g), avoid));
   const given = choices[rng.nextInt(0, choices.length - 1)];

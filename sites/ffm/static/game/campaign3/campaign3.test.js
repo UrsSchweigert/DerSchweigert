@@ -89,10 +89,10 @@ test('over 10,000 seeds per level: one correct option, distinct options, legal v
       if (p.kind === 'construct') assert.ok(cutPool3(level).includes(p.target), `${p.target} is in level ${level}'s pool`);
       else if (p.kind === 'inverse') assert.ok([30, 37, 45, 53, 60].includes(p.target));
       else if (p.kind === 'locate') assert.ok(p.target % 15 === 0 && p.target > 0 && p.target < 360);
-      else if (PAD_KINDS_3.includes(p.kind)) assert.ok(Number.isInteger(p.target) && p.target % 10 === 0);
+      else if (PAD_KINDS_3.includes(p.kind)) assert.ok(Number.isInteger(p.target) && p.target % (level === 2 ? 15 : 10) === 0, `${p.kind} ${p.target}`);
       else assert.ok(p.target > 0 && p.target <= 180 && p.target % (level <= 5 ? 45 : 10) === 0, `${p.target}`);
       assert.ok(p.base >= 0 && p.base < 360 && p.base % 15 === 0);
-      if (level < 8) assert.equal(p.base, 0, 'the base arm only rotates from level 8');
+      if (level < 2) assert.equal(p.base, 0, 'level 1 keeps the base arm at 0');
       const sizes = p.options.map(Number);
       for (const s of sizes) if (s !== p.target) assert.ok(gap(s, p.target) > 2 * tol, `${s} vs ${p.target} at ±${tol}`);
       for (let i = 0; i < sizes.length; i++) for (let j = i + 1; j < sizes.length; j++) {
@@ -103,10 +103,32 @@ test('over 10,000 seeds per level: one correct option, distinct options, legal v
   }
 });
 
-test('the base arm rotates through many directions from level 8', () => {
-  const bases = new Set();
-  for (let seed = 1; seed <= 500; seed++) bases.add(generateProblem3(8, seed).base);
-  assert.ok(bases.size > 12);
+test('the base arm rotates through many directions from level 2, and name questions turn too', () => {
+  for (const level of [2, 3, 5, 8]) {
+    const bases = new Set();
+    for (let seed = 1; seed <= 500; seed++) bases.add(generateProblem3(level, seed).base);
+    assert.ok(bases.size > 12, `level ${level}`);
+  }
+  const named = new Set();
+  for (let seed = 1; seed <= 500; seed++) {
+    const p = generateProblem3(2, seed, { kinds: ['name'] });
+    assert.equal(p.kind, 'name');
+    named.add(p.base);
+  }
+  assert.ok(named.size > 12, 'name questions at level 2 are drawn from turned base arms');
+  for (let seed = 1; seed <= 100; seed++) assert.equal(generateProblem3(1, seed).base, 0);
+});
+
+test('level 2 plays differently from level 1: it adds partners with friendly sizes', () => {
+  assert.deepEqual(levelKinds3(1).sort(), ['construct', 'name']);
+  assert.deepEqual(levelKinds3(2).sort(), ['complement', 'construct', 'name', 'supplement']);
+  const givens = { complement: new Set(), supplement: new Set() };
+  for (let seed = 1; seed <= 2000; seed++) {
+    const p = generateProblem3(2, seed, { kinds: ['complement', 'supplement'] });
+    givens[p.kind].add(p.given);
+  }
+  assert.deepEqual([...givens.complement].sort((a, b) => a - b), [30, 45, 60]);
+  assert.deepEqual([...givens.supplement].sort((a, b) => a - b), [45, 90, 135]);
 });
 
 test('boss rounds sit on level 10 and cycle through ordinary then newest kinds', () => {

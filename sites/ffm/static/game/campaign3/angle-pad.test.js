@@ -57,7 +57,9 @@ test('Angles plays as a drawing level: swipe input, and every question is a cut'
   for (let level = 1; level <= 10; level++) {
     for (let seed = 1; seed < 40; seed++) {
       const kinds = new Set([problemFor({ level }, seed * 977, {}).kind, problemFor({ level }, seed, { kinds: ['measure'] }).kind]);
-      assert.deepEqual([...kinds], ['construct'], `level ${level}: the pad cannot answer a name or measure question`);
+      // Level 2 also asks partners (still drawn); nothing at these levels is a name or measure question.
+      const allowed = level === 2 ? ['construct', 'complement', 'supplement'] : ['construct'];
+      assert.ok([...kinds].every(k => allowed.includes(k)), `level ${level}: the pad cannot answer a name or measure question (${[...kinds]})`);
     }
   }
 });
