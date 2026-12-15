@@ -10,12 +10,19 @@
 export const ANGLES_ENABLED = false;
 export const TRIG_ENABLED = false;
 
+// The apps (Capacitor shells) offer Campaign III before the web does, so a TestFlight / internal-testing
+// build can try it and the store purchase. The web stays behind ANGLES_ENABLED. This is a release switch
+// too: any app build cut from main while it is true shows Angles to everyone who installs it. Set it to
+// false to build an app without Angles.
+export const ANGLES_IN_APP = true;
+const inApp = () => ANGLES_IN_APP && globalThis.document?.documentElement?.dataset?.platform === 'app';
+
 const queryFlag = (search, name) =>
   new URLSearchParams(search ?? globalThis.location?.search ?? '').get(name) === '1';
 
 /** Whether Campaign III (Angles) may be offered. `force` is for the preview harness and tests. */
 export function anglesEnabled({ search, force = false } = {}) {
-  return force || ANGLES_ENABLED || queryFlag(search, 'angles');
+  return force || ANGLES_ENABLED || inApp() || queryFlag(search, 'angles');
 }
 
 /** Whether Campaign IV (Trigonometry) may be offered. */
