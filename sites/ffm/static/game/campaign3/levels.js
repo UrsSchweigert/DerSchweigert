@@ -12,15 +12,16 @@
 // correct swipe can never also match a wrong option.
 import { lcg } from '../levels.js';
 import { SIDES as SIDE_NAMES } from './triangle-draw.js';
+import { val, surd, valKey } from '../campaign2/exact.js';
 
 export const TOTAL_LEVELS_3 = 30;
-export const IMPLEMENTED_LEVELS_3 = 20;
+export const IMPLEMENTED_LEVELS_3 = 25;
 
 /** Question kinds the drawing pad can answer: a cut to a size, a partner angle, a clockwise cut. */
 /** Kinds answered by tapping a word: naming a side of a right triangle. */
-export const TAP_KINDS_3 = Object.freeze(['side']);
+export const TAP_KINDS_3 = Object.freeze(['side', 'ratio', 'special', 'solve']);
 
-export const PAD_KINDS_3 = Object.freeze(['construct', 'complement', 'supplement', 'clockwise', 'triangle', 'isosceles', 'exterior']);
+export const PAD_KINDS_3 = Object.freeze(['construct', 'complement', 'supplement', 'clockwise', 'triangle', 'isosceles', 'exterior', 'inverse']);
 export const OPTION_COUNT_3 = 4;
 export const BOSS_ROUND_LEVELS_3 = Object.freeze([10, 20, 30]);
 export const BOSS_ROUND_HITS_3 = 3;
@@ -60,6 +61,10 @@ const MIX = {
   16: { triangle: 1 }, 17: { isosceles: 1 }, 18: { exterior: 1 },
   // 19 names the sides of a right triangle (tap a word); 20 is the act boss.
   19: { side: 1 }, 20: { triangle: 1, isosceles: 1, exterior: 1, side: 2 },
+  // Act 5: ratios. Sin and cos of a 3-4-5 triangle, then tan and the other triples, the exact values of
+  // 30/45/60, finding a side, and finding an angle from its ratio (drawn). 25 reviews them all.
+  21: { ratio: 1 }, 22: { ratio: 1 }, 23: { special: 1 }, 24: { solve: 1 },
+  25: { ratio: 1, special: 1, solve: 1, inverse: 2 },
 };
 
 export const ANGLE_CLASSES = Object.freeze(['acute', 'right', 'obtuse', 'straight', 'reflex']);
@@ -237,6 +242,92 @@ function drawTriangle(kind, level, rng, avoid) {
   };
 }
 
+const gcd = (a, b) => (b ? gcd(b, a % b) : a);
+const ratioKey = (n, d) => valKey(val(n / gcd(n, d), d / gcd(n, d)));
+const TRIPLES = Object.freeze([[3, 4, 5], [5, 12, 13], [8, 15, 17]]);
+const FN_NAME = { sin: 'SIN', cos: 'COS', tan: 'TAN' };
+
+/**
+ * sin, cos or tan of a right triangle with a whole-number triple. Level 21 names the sides in the
+ * question (a 3-4-5 triangle, sin and cos); from 22 the three lengths are listed and the picture
+ * shows which leg is which, so the child reads "opposite" from the drawing. The marked angle is at A:
+ * the opposite leg is BC, the adjacent leg is AC.
+ */
+function drawRatio(level, rng) {
+  const triple = level === 21 ? TRIPLES[0] : TRIPLES[rng.nextInt(0, TRIPLES.length - 1)];
+  const fns = level === 21 ? ['sin', 'cos'] : ['sin', 'cos', 'tan'];
+  const fn = fns[rng.nextInt(0, fns.length - 1)];
+  const [a, b, h] = triple;
+  const flip = rng.nextInt(0, 1) === 1;
+  const [opp, adj] = flip ? [b, a] : [a, b];
+  const [n, d] = fn === 'sin' ? [opp, h] : fn === 'cos' ? [adj, h] : [opp, adj];
+  const answer = ratioKey(n, d);
+  const sides = [opp, adj, h];
+  const all = [];
+  for (const x of sides) for (const y of sides) if (x !== y) all.push(ratioKey(x, y));
+  const distractors = shuffle([...new Set(all)].filter(k => k !== answer), rng).slice(0, OPTION_COUNT_3 - 1);
+  const text = level === 21
+    ? `${FN_NAME[fn]} ${fn === 'cos' ? 'ADJ' : 'OPP'} ${fn === 'cos' ? adj : opp} HYP ${h}`
+    : `${FN_NAME[fn]} OF SIDES ${sides.join(' ')}`;
+  return {
+    kind: 'ratio', inputMode: 'multiple-choice', displayMode: 'triangle', shape: { rot: 15 * rng.nextInt(0, 23), mirror: rng.nextInt(0, 1) === 1, legs: [adj, opp] },
+    highlight: null, base: 0, text, answer, distractors,
+  };
+}
+
+// Exact sin, cos and tan of the angles every trigonometry course learns by heart.
+const SPECIAL = {
+  sin: { 30: val(1, 2), 45: surd(1, 2, 2), 60: surd(1, 2, 3) },
+  cos: { 30: surd(1, 2, 3), 45: surd(1, 2, 2), 60: val(1, 2) },
+  tan: { 30: surd(1, 3, 3), 45: val(1), 60: surd(1, 1, 3) },
+};
+const SPECIAL_KEYS = [...new Set(Object.values(SPECIAL).flatMap(row => Object.values(row).map(valKey)))];
+
+function drawSpecial(level, rng, avoid) {
+  const fn = ['sin', 'cos', 'tan'][rng.nextInt(0, 2)];
+  const angles = [30, 45, 60].filter(a => avoid === undefined || avoid === null || a !== avoid);
+  const angle = angles[rng.nextInt(0, angles.length - 1)];
+  const answer = valKey(SPECIAL[fn][angle]);
+  const distractors = shuffle(SPECIAL_KEYS.filter(k => k !== answer), rng).slice(0, OPTION_COUNT_3 - 1);
+  return { kind: 'special', inputMode: 'multiple-choice', base: 0, target: angle, fn, answer, distractors };
+}
+
+// Finding a side with whole-number answers: 30-60 and 45 triangles whose hypotenuse or leg is even.
+function drawSolve(level, rng) {
+  const k = rng.nextInt(2, 9);
+  const forms = [
+    { text: h => `OPP AT 30° HYP ${h}`, angle: 30, h: 2 * k, x: k },
+    { text: h => `ADJ AT 60° HYP ${h}`, angle: 60, h: 2 * k, x: k },
+    { text: h => `HYP AT 30° OPP ${h}`, angle: 30, h: k, x: 2 * k },
+    { text: h => `HYP AT 60° ADJ ${h}`, angle: 60, h: k, x: 2 * k },
+    { text: h => `OPP AT 45° ADJ ${h}`, angle: 45, h: k + 2, x: k + 2 },
+  ];
+  const f = forms[rng.nextInt(0, forms.length - 1)];
+  const answer = String(f.x);
+  const pool = [f.x * 2, f.x + 2, Math.max(1, f.x - 2), f.h, f.x + 1, Math.round(f.x * 1.5), f.x * 3];
+  const distractors = shuffle([...new Set(pool.map(String))].filter(v => v !== answer && Number(v) > 0), rng).slice(0, OPTION_COUNT_3 - 1);
+  return { kind: 'solve', inputMode: 'multiple-choice', base: 0, target: f.angle, text: f.text(f.h), answer, distractors };
+}
+
+// An angle from its ratio, drawn. Exact values, plus the angles of the 3-4-5 and 5-12-13 triangles
+// (to the nearest degree, well inside the level's tolerance).
+const INVERSE = [
+  { text: 'SIN IS 1/2', label: '1/2', target: 30 }, { text: 'COS IS 1/2', label: '1/2', target: 60 },
+  { text: 'TAN IS 1', label: '1', target: 45 }, { text: 'SIN IS √2/2', label: '√2/2', target: 45 },
+  { text: 'SIN IS √3/2', label: '√3/2', target: 60 }, { text: 'COS IS √3/2', label: '√3/2', target: 30 },
+  { text: 'SIN IS 3/5', label: '3/5', target: 37 }, { text: 'COS IS 3/5', label: '3/5', target: 53 },
+  { text: 'TAN IS 3/4', label: '3/4', target: 37 }, { text: 'TAN IS 4/3', label: '4/3', target: 53 },
+];
+function drawInverse(level, rng, avoid) {
+  const choices = INVERSE.filter(o => avoid === undefined || avoid === null || !sameRay(o.target, avoid));
+  const pick = choices[rng.nextInt(0, choices.length - 1)];
+  const decoys = pickAngleOptions(pick.target, range(-345, 345, 15), toleranceForLevel3(level), rng);
+  return {
+    kind: 'inverse', inputMode: 'swipe', base: baseFor(level, rng), target: pick.target, text: pick.text, label: pick.label,
+    answer: String(pick.target), distractors: decoys.map(String),
+  };
+}
+
 /**
  * Name the highlighted side of a right triangle, relative to the marked angle. The triangle is
  * turned and mirrored so no side is always "the bottom". Answers are words, tapped.
@@ -280,6 +371,10 @@ export function generateProblem3(level, seed, options = {}) {
   const kind = pickKind(MIX[level], options.kinds, rng);
   const body = kind === 'name' ? drawName(level, rng, options.avoidTarget)
     : kind === 'side' ? drawSide(level, rng)
+    : kind === 'ratio' ? drawRatio(level, rng)
+    : kind === 'special' ? drawSpecial(level, rng, options.avoidTarget)
+    : kind === 'solve' ? drawSolve(level, rng)
+    : kind === 'inverse' ? drawInverse(level, rng, options.avoidTarget)
     : kind === 'complement' || kind === 'supplement' || kind === 'clockwise' ? drawPartner(kind, level, rng, options.avoidTarget)
       : kind === 'triangle' || kind === 'isosceles' || kind === 'exterior' ? drawTriangle(kind, level, rng, options.avoidTarget)
       : drawSized(kind, level, rng, options.avoidTarget);

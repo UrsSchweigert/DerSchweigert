@@ -3,6 +3,8 @@
 // Angles are maths degrees (0° = +x, counter-clockwise); screen y grows downward, so y is
 // flipped here once, in `polar`.
 
+import { answerHtml } from '../campaign2/math-render.js';
+
 const rad = deg => (deg * Math.PI) / 180;
 const r1 = n => Math.round(n * 10) / 10;
 
@@ -56,6 +58,7 @@ export function angleOptionSvg(base, target) {
 export function angleOptionsHtml(problem, t) {
   return problem.options.map(option => {
     if (problem.kind === 'name') return esc(t(`angle.class.${option}`));
+    if (['ratio', 'special', 'solve'].includes(problem.kind)) return answerHtml(option);
     if (problem.kind === 'side') return esc(t(`trig.side.${option}`));
     const degrees = Number(option);
     if (!Number.isInteger(degrees)) throw new TypeError(`Not an angle option: ${option}`);

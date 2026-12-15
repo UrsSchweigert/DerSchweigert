@@ -36,10 +36,10 @@ test('angle classes', () => {
 });
 
 test('levels beyond the implemented acts are refused, not guessed', () => {
-  assert.equal(IMPLEMENTED_LEVELS_3, 20);
-  assert.throws(() => generateProblem3(21, 1), /not implemented/);
+  assert.equal(IMPLEMENTED_LEVELS_3, 25);
+  assert.throws(() => generateProblem3(26, 1), /not implemented/);
   assert.throws(() => generateProblem3(0, 1), RangeError);
-  assert.throws(() => levelKinds3(21), /not implemented/);
+  assert.throws(() => levelKinds3(26), /not implemented/);
 });
 
 test('questions are deterministic for a seed', () => {
@@ -55,7 +55,7 @@ test('over 10,000 seeds per level: one correct option, distinct options, legal v
     for (let seed = 1; seed <= 10000; seed++) {
       const p = generateProblem3(level, seed);
       kinds.add(p.kind);
-      assert.equal(p.displayMode, p.kind === 'side' ? 'triangle' : 'angle');
+      assert.equal(p.displayMode, p.kind === 'side' || p.kind === 'ratio' ? 'triangle' : 'angle');
       assert.equal(p.tol, tol);
       // A side question has three words to choose from; everything else has four options.
       const count = p.kind === 'side' ? 3 : OPTION_COUNT_3;
@@ -75,9 +75,15 @@ test('over 10,000 seeds per level: one correct option, distinct options, legal v
         assert.equal(p.inputMode, 'multiple-choice');
         continue;
       }
+      if (['ratio', 'special', 'solve'].includes(p.kind)) {
+        assert.equal(p.inputMode, 'multiple-choice');
+        assert.match(p.answer, /^(\d+(\/\d+)?|(\d*)√\d+(\/\d+)?)$/, p.answer);
+        continue;
+      }
       assert.equal(p.answer, String(p.target));
       assert.equal(p.inputMode, PAD_KINDS_3.includes(p.kind) ? 'swipe' : 'multiple-choice');
       if (p.kind === 'construct') assert.ok(cutPool3(level).includes(p.target), `${p.target} is in level ${level}'s pool`);
+      else if (p.kind === 'inverse') assert.ok([30, 37, 45, 53, 60].includes(p.target));
       else if (PAD_KINDS_3.includes(p.kind)) assert.ok(Number.isInteger(p.target) && p.target % 10 === 0);
       else assert.ok(p.target > 0 && p.target <= 180 && p.target % (level <= 5 ? 45 : 10) === 0, `${p.target}`);
       assert.ok(p.base >= 0 && p.base < 360 && p.base % 15 === 0);
