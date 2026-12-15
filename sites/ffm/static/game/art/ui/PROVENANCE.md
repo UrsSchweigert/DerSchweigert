@@ -102,3 +102,8 @@ other three corners (`styles.css`, `#angle-pad .pad-dragon`; markup in `campaign
 3. Lossless WebP (`method=6`): 7 KB and 17 KB.
 
 Checked on the pad's dark green: no pink halo.
+
+## whats-new-angles.webp
+
+A screenshot of the Angles pad (the real game, headless, 390x844, level 1) scaled to 260 px wide for the app's
+"What is new" notice. No generated art; it shows the pad art above.
