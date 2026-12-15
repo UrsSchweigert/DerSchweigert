@@ -55,9 +55,10 @@ test('sparks fly, fade and are capped', () => {
 test('the pad is wired to the effects: layers, corners, sparks pool, buzz and a reduced-motion check', async () => {
   const { readFileSync } = await import('node:fs');
   const src = readFileSync(new URL('./angle-pad.js', import.meta.url), 'utf8');
-  for (const cls of ['pad-grain', 'pad-ticks', 'pad-corners', 'pad-spikes', 'pad-glow', 'pad-stroke', 'pad-sparks', 'pad-halo']) {
+  for (const cls of ['pad-scales', 'pad-ticks', 'pad-spikes', 'pad-glow', 'pad-stroke', 'pad-sparks', 'pad-halo']) {
     assert.ok(src.includes(`class="${cls}"`), cls);
   }
+  assert.ok(src.includes('pad-dragon pad-dragon--${c}'));
   assert.match(src, /globalThis\.ffmHaptics\?\.pulse\?\.\(ms\)/);
   assert.match(src, /prefers-reduced-motion: reduce/);
   const css = readFileSync(new URL('../../styles.css', import.meta.url), 'utf8');

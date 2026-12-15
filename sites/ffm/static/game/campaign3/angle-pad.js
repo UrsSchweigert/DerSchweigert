@@ -21,10 +21,6 @@ const TICKS = Array.from({ length: 24 }, (_, i) => {
   const y = r => (50 - r * Math.sin(a)).toFixed(2);
   return `<line x1="${x(inner)}" y1="${y(inner)}" x2="${x(46)}" y2="${y(46)}"/>`;
 }).join('');
-// Gold scrollwork in each corner of the square the circle sits in: a bracket, an inner curl, a bead and a diamond.
-const CORNER = '<path d="M1.5 17V7.5Q1.5 1.5 7.5 1.5H17"/><path class="curl" d="M5.5 13Q5.5 5.5 13 5.5"/>'
-  + '<circle cx="19.5" cy="1.5" r="1.1"/><circle cx="1.5" cy="19.5" r="1.1"/><path class="gem" d="M1.5 -0.6 3.6 1.5 1.5 3.6-0.6 1.5Z"/>';
-const CORNERS = [0, 90, 180, 270].map(deg => `<g transform="rotate(${deg} 50 50)">${CORNER}</g>`).join('');
 const STROKE_RULES = Object.freeze({ vertex: PAD_CENTRE, minLength: 18, maxStartDist: 26, minStraightness: 0.85 });
 
 /** Judge raw pad points against a construct question: {ok:false, reason} or {ok:true, hit, clean, error, measured}. */
@@ -52,20 +48,11 @@ export function createAnglePad({ doc = document, parent, before = null, onStroke
   root.setAttribute('role', 'application');
   // Static markup, no data in it: parsing it as HTML puts the <svg> in the right namespace
   // without naming one. The question's own numbers are written with textContent below.
-  root.innerHTML = '<svg viewBox="0 0 100 100" class="angle-pad-svg" aria-hidden="true">'
-    + '<defs>'
-    // Worn stone: fractal noise darkened into the disc, so the pad reads as a slab and not a flat colour.
-    + '<filter id="pad-grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="3" seed="7"/>'
-    + '<feColorMatrix type="matrix" values="0 0 0 0 .02  0 0 0 0 .08  0 0 0 0 .06  0 0 0 .9 -.28" result="n"/>'
-    + '<feComposite in="n" in2="SourceGraphic" operator="in"/></filter>'
-    + '<radialGradient id="pad-sheen" cx="50%" cy="46%" r="60%"><stop offset="0" stop-color="#2c5a49"/><stop offset=".7" stop-color="#17332a"/><stop offset="1" stop-color="#0c1c16"/></radialGradient>'
-    + '<linearGradient id="pad-gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3c4"/><stop offset=".5" stop-color="#e0a92a"/><stop offset="1" stop-color="#8a5f0a"/></linearGradient>'
-    + '</defs>'
+  root.innerHTML = '<span class="pad-scales"></span>'
+    + '<svg viewBox="0 0 100 100" class="angle-pad-svg" aria-hidden="true">'
     + '<circle class="pad-disc" cx="50" cy="50" r="48"/>'
-    + '<circle class="pad-grain" cx="50" cy="50" r="48" filter="url(#pad-grain)"/>'
     + `<g class="pad-ticks">${TICKS}</g>`
     + '<circle class="pad-ring" cx="50" cy="50" r="26"/>'
-    + `<g class="pad-corners">${CORNERS}</g>`
     + '<line class="pad-wall" x1="50" y1="50" x2="50" y2="50"/>'
     + '<line class="pad-base" x1="50" y1="50" x2="90" y2="50"/>'
     + '<line class="pad-ghost" x1="50" y1="50" x2="50" y2="50"/>'
@@ -76,6 +63,8 @@ export function createAnglePad({ doc = document, parent, before = null, onStroke
     + '<text class="pad-label" x="50" y="50"></text>'
     + '<circle class="pad-halo" cx="50" cy="50" r="5"/>'
     + '<circle class="pad-vertex" cx="50" cy="50" r="3"/></svg>'
+    // Four gilded dragons, one image mirrored into each corner of the square (CSS, styles.css).
+    + ['tl', 'tr', 'bl', 'br'].map(c => `<span class="pad-dragon pad-dragon--${c}"></span>`).join('')
     + '<p class="pad-hint" role="status"></p>';
   const baseLine = root.querySelector('.pad-base');
   const wallLine = root.querySelector('.pad-wall');
