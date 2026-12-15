@@ -26,6 +26,9 @@ export function getCampaign3LevelConfig(level) {
     inputMode: 'swipe',
     artLevel: ART_LEVEL_OFFSET_3 + level,
     abilityLevel: ABILITY_LEVEL_3,
+    // Every spell from the start, but the bonuses (shorter cooldowns, storm rank, slower fiends, more
+    // earth targets) are earned on the way: level 1 has none, and each level adds what the ladder grants.
+    bonusLevel: level,
     timerScale: timerScale3(level),
     baseline_score: 0,
   };

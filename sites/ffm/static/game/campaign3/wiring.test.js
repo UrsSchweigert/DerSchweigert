@@ -62,3 +62,23 @@ test('Campaign 3 progress is its own record, apart from Campaign 2', () => {
   assert.throws(() => progress.markCleared(31), /Invalid Campaign 3 level/);
   assert.deepEqual([...store.keys()], ['arithmoslayer:campaign3:p']);
 });
+
+test('every spell from level 1, but the bonuses are earned level by level', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const { bonusForLevel } = await import('../bonus-ladder.js');
+  const { ABILITY_ROSTER } = await import('../cooldown-abilities.js');
+  for (let level = 1; level <= TOTAL_LEVELS_3; level++) {
+    const cfg = getCampaign3LevelConfig(level);
+    assert.equal(cfg.abilityLevel, ABILITY_LEVEL_3);
+    assert.ok(ABILITY_ROSTER.every(a => cfg.abilityLevel >= a.unlockLevel), 'all three spells are unlocked');
+    assert.equal(cfg.bonusLevel, level, 'the bonuses follow the campaign level');
+  }
+  assert.equal(bonusForLevel(getCampaign3LevelConfig(1).bonusLevel), null, 'level 1 starts with no bonus');
+  assert.ok(bonusForLevel(getCampaign3LevelConfig(2).bonusLevel), 'the first bonus arrives at level 2');
+  // The level start must read the bonus level, never the spell-unlock level, for the readouts and the notice.
+  const main = await readFile(new URL('../main.js', import.meta.url), 'utf8');
+  assert.match(main, /const bonusLevel = cfg\.bonusLevel \?\? abilityLevel;/);
+  assert.match(main, /bonusReadoutsForLevel\(bonusLevel\)/);
+  assert.match(main, /\? bonusForLevel\(bonusLevel\)/);
+  assert.doesNotMatch(main, /bonusReadoutsForLevel\(abilityLevel\)|\? bonusForLevel\(abilityLevel\)/);
+});
