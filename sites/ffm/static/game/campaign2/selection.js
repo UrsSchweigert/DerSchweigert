@@ -24,23 +24,3 @@ export function createCampaignSelection({ storage = globalThis.localStorage, pla
     },
   };
 }
-
-// The dragons that frame the campaign switch: a young one for Campaign I (Arithmetic), an
-// ancient one for Campaign II (Genius). Each is a left and a right piece (game/art/ui/, see
-// its PROVENANCE.md); width/height are the files' pixel sizes, so the <img> keeps its
-// aspect before the picture has loaded.
-export const CAMPAIGN_DRAGONS = Object.freeze({
-  1: Object.freeze({ kind: 'young', width: 402, height: 480 }),
-  2: Object.freeze({ kind: 'ancient', width: 354, height: 480 }),
-});
-
-/** The dragon of a campaign (an unknown or missing id is Campaign I's young dragon). */
-export function campaignDragon(campaign) {
-  // Campaigns without art of their own wear the ancient dragon until they get one.
-  return CAMPAIGN_DRAGONS[campaign] ?? CAMPAIGN_DRAGONS[campaign > 1 ? 2 : 1];
-}
-
-/** The page-relative path of one piece: side is 'left' or 'right'. */
-export function campaignDragonSrc(kind, side) {
-  return `game/art/ui/campaign-dragon-${kind}-${side}.webp`;
-}

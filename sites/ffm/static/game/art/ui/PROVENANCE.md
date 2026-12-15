@@ -1,17 +1,20 @@
-# Campaign switch dragons: provenance
+# Campaign pennants: provenance
 
-Two dragons for the campaign button: a young dragon frames Campaign I ("Arithmetic"), an ancient dragon frames
-Campaign II ("Genius"). Each comes as a left piece and a right piece. The right piece is the left one mirrored, so
-the two ends match exactly.
+Three pennants (crimson I "Arithmetic", violet II "Genius", teal III "Angles") for the campaign switch and the
+title-screen picture. They replace the young and ancient dragon pairs of the first switch. The dragon files stay because the promo page's
+Campaign I and II sections still show them; the apps no longer bundle them.
+They are the promo page's flags (`static/promo/art/ui/flag-*.webp`, generated with `fal-ai/nano-banana-pro`, see
+`static/promo/art/PROVENANCE.md`) resized to 120 px wide with Lanczos, lossless WebP. The numerals are live text.
 
 | File | Size | SHA-256 prefix |
 | --- | --- | --- |
-| `campaign-dragon-young-left.webp` | 402x480 | `11e1aa4743f9` |
-| `campaign-dragon-young-right.webp` | 402x480 | `623b07180d75` |
-| `campaign-dragon-ancient-left.webp` | 354x480 | `c4735d903ea1` |
-| `campaign-dragon-ancient-right.webp` | 354x480 | `24a1f8c46006` |
+| `campaign-flag-1.webp` | 120x198 | `39ab2fc2eae9` |
+| `campaign-flag-2.webp` | 120x185 | `7c03b5f54804` |
+| `campaign-flag-3.webp` | 120x186 | `3aa0a6ebc2d7` |
 
-Wired into the campaign switch and the title-screen Campaign II picture (`static/index.html`, `styles.css`, `game/campaign2/selection.js`); the apps ship all four files (`mobile/scripts/bundle-check.mjs`).
+Wired into the campaign switch and the title picture (`static/index.html`, `styles.css`); the apps ship all three files (`mobile/scripts/bundle-check.mjs`).
+
+The text below describes how the retired dragon art was made; it is kept for the record.
 
 ## Generation
 

@@ -46,11 +46,10 @@ export const BUNDLE_FILES = Object.freeze([
   'game/stage-1.webp',
   'game/stage-6.webp',
   'game/dragon.webp',
-  // The campaign switch's dragon pairs (young: Campaign I, ancient: Campaign II).
-  'game/art/ui/campaign-dragon-young-left.webp',
-  'game/art/ui/campaign-dragon-young-right.webp',
-  'game/art/ui/campaign-dragon-ancient-left.webp',
-  'game/art/ui/campaign-dragon-ancient-right.webp',
+  // The campaign switch's and title picture's pennants (I, II, III).
+  'game/art/ui/campaign-flag-1.webp',
+  'game/art/ui/campaign-flag-2.webp',
+  'game/art/ui/campaign-flag-3.webp',
   // The Angles drawing pad: dragon-scale disc and the gilded corner dragon (mirrored into all four corners).
   'game/art/ui/pad-scales.webp',
   'game/art/ui/pad-corner.webp',

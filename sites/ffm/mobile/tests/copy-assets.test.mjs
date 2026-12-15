@@ -327,19 +327,18 @@ test('the web shell loads Umami after the phone frame; the app bundle does not',
   assert.doesNotMatch(stripAppOnlyDom(raw), /umami/i);
 });
 
-// The campaign switch's dragons (young: Campaign I, ancient: Campaign II) must ship offline.
-test('the app bundle carries every campaign dragon piece the page references', async () => {
+// The campaign switch's pennants (I, II, III) must ship offline.
+test('the app bundle carries every campaign pennant the page references', async () => {
   const { BUNDLE_FILES } = await import('../scripts/bundle-check.mjs');
   const index = stripAppOnlyDom(await readFile(join(staticDir, 'index.html'), 'utf8'));
-  const pieces = ['young', 'ancient'].flatMap((kind) => ['left', 'right']
-    .map((side) => `game/art/ui/campaign-dragon-${kind}-${side}.webp`));
+  const pieces = [1, 2, 3].map((n) => `game/art/ui/campaign-flag-${n}.webp`);
   for (const piece of pieces) {
     assert.ok(BUNDLE_FILES.includes(piece), `${piece} is a required bundle file`);
     assert.ok(!isExcluded(piece), `${piece} is copied`);
     await stat(join(staticDir, piece));
   }
-  const referenced = [...index.matchAll(/src="(game\/art\/ui\/[^"]+)"/g)].map((match) => match[1]);
-  assert.equal(referenced.length, 4, 'two pieces on the switch, two on the title picture');
+  const referenced = [...index.matchAll(/src="(game\/art\/ui\/campaign-flag-[^"]+)"/g)].map((match) => match[1]);
+  assert.equal(referenced.length, 6, 'three pennants on the switch, three on the title picture');
   for (const src of referenced) assert.ok(pieces.includes(src), src);
   assert.ok(isExcluded('game/art/ui/PROVENANCE.md'), 'provenance stays in the repository');
 });
