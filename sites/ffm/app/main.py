@@ -12,7 +12,7 @@ from .models import (
     get_user_by_email, set_password_hash, set_pending_email,
     create_token, delete_user,
     get_level_scores, put_level_score,
-    get_high_score, put_high_score,
+    CAMPAIGN_IDS, get_high_score, put_high_score,
     put_score_history, get_score_history,
     get_leaderboard,
     SPEEDRUN_MAX_LEVEL_MS, SPEEDRUN_MIN_LEVEL_MS, SPEEDRUN_TOTAL_TOLERANCE_MS,
@@ -72,6 +72,24 @@ def private_api_response(response):
     return response
 
 
+# Levels per campaign and how many of them anyone may play (keep equal to the game's TOTAL_LEVELS /
+# FREE_LEVELS constants: static/game/levels.js, campaign2/, campaign3/). Campaign I's free levels are
+# entitlements.FREE_LEVELS.
+CAMPAIGN_LEVELS = {1: 60, 2: 40, 3: 30}
+CAMPAIGN_FREE_LEVELS = {2: 3, 3: 3}
+
+
+def campaign_arg(source, default=1):
+    """The `campaign` value of a request (query or JSON), or None when it is not a campaign we have."""
+    raw = source.get('campaign', default)
+    # Only a whole number: JSON 2.5 or true must not be truncated into a valid campaign.
+    if isinstance(raw, str) and re.fullmatch(r'[0-9]{1,3}', raw):
+        raw = int(raw)
+    if isinstance(raw, bool) or not isinstance(raw, int):
+        return None
+    return raw if raw in CAMPAIGN_IDS else None
+
+
 HERO_ID_RE = re.compile(r'[a-z][a-z0-9-]{0,31}')
 
 
@@ -84,6 +102,11 @@ def profile():
 
     scores = get_level_scores(username)
     hs = get_high_score(username)
+    # One personal best per campaign. `high_score` stays campaign I's, as it always was.
+    bests = {}
+    for campaign in CAMPAIGN_IDS:
+        best = hs if campaign == 1 else get_high_score(username, campaign)
+        bests[str(campaign)] = {"score": best['high_score'], "achieved_at": best['achieved_at']} if best else None
 
     return jsonify({
         "user": {
@@ -95,6 +118,7 @@ def profile():
             "pending_email": user['pending_email'],
         },
         "high_score": {"score": hs['high_score'], "achieved_at": hs['achieved_at']} if hs else None,
+        "high_scores": bests,
         "scores": scores,
     }), 200
 
@@ -277,21 +301,32 @@ def submit_high_score():
     if not is_valid_int(score, min_value=0):
         return jsonify({"error": "Invalid input"}), 400
 
+    campaign = campaign_arg(data)
+    if campaign is None:
+        return jsonify({"error": "Invalid input"}), 400
+
     if current_app.config.get('ACCESS_CONTROL_ENABLED'):
         level = data.get('level')
-        if not is_valid_int(level, 1, 60):
+        if not is_valid_int(level, 1, CAMPAIGN_LEVELS[campaign]):
             return jsonify({"error": "level_required"}), 400
-        allowed, code, status = entitlements.require_level_access(username, level)
+        if campaign == 1:
+            allowed, code, status = entitlements.require_level_access(username, level)
+        else:
+            # Genius and Angles are web-subscription content: the same switch as Campaign I's, with their own free levels.
+            status = entitlements.get_access_status(username)
+            allowed = level <= CAMPAIGN_FREE_LEVELS[campaign] or not status['access_control_enabled'] or status['premium_access']
+            code = 403 if status['reason'] == 'unverified' else 402
         if not allowed:
             return jsonify({"error": "premium_access_required", "access": status}), code
 
     user = get_user(username)
     first_grade_year = user['first_grade_year'] if user else None
 
-    saved, record = put_high_score(username, score, first_grade_year)
-    put_score_history(username, score)
+    saved, record = put_high_score(username, score, first_grade_year, campaign)
+    put_score_history(username, score, campaign)
     return jsonify({
         "saved": saved,
+        "campaign": campaign,
         "high_score": record['high_score'],
         "achieved_at": record['achieved_at'],
     }), 200
@@ -309,9 +344,14 @@ def leaderboard():
         if not (MIN_FIRST_GRADE_YEAR <= first_grade_year_filter <= MAX_FIRST_GRADE_YEAR):
             return jsonify({"error": "Invalid first_grade_year filter"}), 400
 
-    global_entries, grouped_entries = get_leaderboard(first_grade_year_filter)
+    campaign = campaign_arg(request.args)
+    if campaign is None:
+        return jsonify({"error": "Invalid campaign"}), 400
+
+    global_entries, grouped_entries = get_leaderboard(first_grade_year_filter, campaign)
 
     return jsonify({
+        "campaign": campaign,
         "first_grade_year_filter": first_grade_year_filter,
         "global_entries": global_entries,
         "grouped_entries": grouped_entries,
@@ -385,7 +425,10 @@ def score_history():
     if not user:
         abort(404)
 
-    history = get_score_history(username)
+    campaign = campaign_arg(request.args)
+    if campaign is None:
+        return jsonify({"error": "Invalid campaign"}), 400
+    history = get_score_history(username, campaign=campaign)
     return jsonify({"history": history}), 200
 
 
