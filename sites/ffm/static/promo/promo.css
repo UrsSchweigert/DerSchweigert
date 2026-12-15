@@ -1993,9 +1993,9 @@ ul {
 .phone-flags {
   position: absolute;
   z-index: 3;
-  right: -38px;
+  right: -44px;
   top: 56px;
-  width: 25%;
+  width: 28.75%;
   display: flex;
   flex-direction: column;
   align-items: stretch;
