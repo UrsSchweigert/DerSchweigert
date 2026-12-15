@@ -179,8 +179,8 @@ export function cutPool3(level) {
   return range(-reach, reach, 10).filter(v => v !== 0);
 }
 
-/** The base arm: level 1 keeps it at 0° (a turn from "3 o'clock"); from level 2 it is any multiple of 15°, so "up" is not learned as 90°. */
-const baseFor = (level, rng) => (level >= 2 ? 15 * rng.nextInt(0, 23) : 0);
+/** The base arm: levels 1-2 keep it at 0° (a turn from "3 o'clock"); from level 3 it is any multiple of 15°, so "up" is not learned as 90°. */
+const baseFor = (level, rng) => (level >= 3 ? 15 * rng.nextInt(0, 23) : 0);
 
 // Never the angle just asked. Equal rays count as equal: 0 and 360, or -90 and 270, look the same on the pad.
 const sameRay = (a, b) => ((a % 360) + 360) % 360 === ((b % 360) + 360) % 360;

@@ -71,11 +71,18 @@ import { generateProblem3, bossRoundKinds3, TAP_KINDS_3 } from './levels.js';
 import { getSkillIntro3, INTRO_TEXT_3 } from './intro-text.js';
 import { angleOptionsHtml } from './angle-draw.js';
 
-test('level 11 has the radians intro, in English and German, and no other level does', () => {
+test('level 11 has the radians intro, in English and German; only level 2 (partners) has another', () => {
   const intro = getSkillIntro3(11);
   assert.equal(intro.level, 11);
   for (const stage of intro.stages) for (const lang of ['en', 'de']) assert.ok(INTRO_TEXT_3[stage.localizationKey][lang].includes('π'));
-  for (let l = 1; l <= 30; l++) if (l !== 11) assert.equal(getSkillIntro3(l), null, `level ${l}`);
+  for (let l = 1; l <= 30; l++) if (l !== 11 && l !== 2) assert.equal(getSkillIntro3(l), null, `level ${l}`);
+  const partners = getSkillIntro3(2);
+  assert.equal(partners.localizationKey, 'c3Intro.partners');
+  for (const stage of partners.stages) {
+    assert.ok(INTRO_TEXT_3[stage.localizationKey].en && INTRO_TEXT_3[stage.localizationKey].de, stage.localizationKey);
+  }
+  assert.match(INTRO_TEXT_3['c3Intro.partners.explanation'].de, /Ergänzung/);
+  assert.match(INTRO_TEXT_3['c3Intro.partners.explanation'].de, /Nebenwinkel/);
   assert.throws(() => getSkillIntro3(31), RangeError);
 });
 
