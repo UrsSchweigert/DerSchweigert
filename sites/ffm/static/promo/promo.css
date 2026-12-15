@@ -1646,6 +1646,13 @@ ul {
   margin-bottom: clamp(28px, 4vw, 48px);
 }
 
+/* Four cards (web, Campaign I, II, III) sit as a 2x2 grid, not three and an orphan. */
+@media (min-width: 720px) {
+  .price-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 .price-card {
   position: relative;
   display: flex;
@@ -2940,4 +2947,17 @@ ul {
   font-family: var(--mono);
   font-size: 0.9rem;
   color: var(--ivory-muted);
+}
+
+/* Campaign III (#winkel) has no dragon pair of its own: the in-app-purchase picture (sword, ruler scale,
+   right-angle mark, castle) stands as a rounded badge beside the campaign's name. */
+.camp-emblem--badge {
+  align-items: center;
+}
+
+.camp-emblem--badge img {
+  height: clamp(110px, 22vw, 200px);
+  aspect-ratio: 1;
+  border-radius: 20px;
+  border: 1px solid var(--hairline-soft);
 }
