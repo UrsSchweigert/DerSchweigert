@@ -851,6 +851,40 @@ test('the Campaign II section matches the campaign\'s curriculum', async () => {
   }
 });
 
+// Campaign III gets its own section too, built from the campaign's own tables: the act starts,
+// the boss rounds, the level count and the stretched timer, so the page cannot drift from the game.
+test('the Campaign III section matches the campaign\'s curriculum', async () => {
+  const { ACTS_3, TOTAL_LEVELS_3, BOSS_ROUND_LEVELS_3 } = await import('../game/campaign3/levels.js');
+  const { timerScale3, WAVE_SIZE_3 } = await import('../game/campaign3/config.js');
+  const { FREE_LEVELS_3 } = await import('../game/campaign3/access.js');
+  assert.match(html, /<section class="section section-angles" id="winkel"/);
+  const topics = [...html.matchAll(/data-i18n="angles\.t(\d+)\.name"/g)];
+  assert.equal(topics.length, ACTS_3.length, 'one card per act');
+  ACTS_3.forEach((act, i) => {
+    const to = i + 1 < ACTS_3.length ? ACTS_3[i + 1].from - 1 : TOTAL_LEVELS_3;
+    assert.ok(html.includes(`data-i18n="angles.t${act.act}.lv">Level <span class="nb">${act.from}–${to}</span>`), `act ${act.act} card shows levels ${act.from}–${to}`);
+  });
+  const stretch = timerScale3(1) === 1.4 && timerScale3(TOTAL_LEVELS_3) === 2;
+  assert.ok(stretch, 'the copy says 40 percent up to double');
+  assert.ok(WAVE_SIZE_3 > 0);
+  for (const locale of SUPPORTED_LOCALES) {
+    assert.match(DICTIONARY['angles.lead'][locale], new RegExp(`${TOTAL_LEVELS_3}`));
+    for (const level of BOSS_ROUND_LEVELS_3) {
+      assert.ok(DICTIONARY['angles.f3.text'][locale].includes(String(level)), `${locale} names boss level ${level}`);
+    }
+    assert.match(DICTIONARY['angles.f3.text'][locale], /(40 Prozent|40 percent)/);
+    assert.match(DICTIONARY['angles.f4.text'][locale], new RegExp(`${FREE_LEVELS_3}`), 'the free levels');
+    assert.match(DICTIONARY['angles.f4.text'][locale], /(Web-Abo|web subscription)/);
+    assert.match(DICTIONARY['angles.f2.text'][locale], /11/, 'radians start at level 11');
+    for (const key of ['faq.q9', 'prices.web.f1', 'prices.footnote', 'prices.compare.row11']) {
+      assert.match(DICTIONARY[key][locale], /(Abenteuer III|Campaign III)/, `${locale} ${key} names Campaign III`);
+    }
+  }
+  assert.ok(existsSync(join(webRoot, 'promo/art/ui/angles-emblem.webp')));
+  assert.match(html, /data-i18n="faq\.q9"/);
+  assert.match(html, /data-i18n="prices\.compare\.row11"/);
+});
+
 // Campaign I's description is derived from the real curve: the stage starts are the levels
 // where an operation first appears, the boss rounds and the missing-operand start come
 // from levels.js.
@@ -885,7 +919,7 @@ test('the Campaign I section matches the level curve', async () => {
 // in the web subscription already included (game/campaign2/access.js).
 test('the price grid offers Campaign II as its own card', () => {
   const grid = html.match(/<div class="price-grid">[\s\S]*?<div class="table-wrap/)[0];
-  assert.equal((grid.match(/<article class="price-card/g) || []).length, 3, 'web, app and Campaign II');
+  assert.equal((grid.match(/<article class="price-card/g) || []).length, 4, 'web, app, Campaign II and Campaign III');
   assert.match(grid, /data-i18n="prices\.c2\.name"/);
   assert.match(grid, /href="#genie"/);
   for (const locale of SUPPORTED_LOCALES) {
@@ -906,9 +940,25 @@ test('prices: Campaign I 2,99 EUR and Campaign II 1,99 EUR, each its own purchas
     const campaign1 = `${gameT('campaign.switch.eyebrow1')}: ${gameT('campaign.switch.title1')}`;
     setGameLocale(locale, { persist: false });
     assert.equal(DICTIONARY['prices.app.name'][locale], `${gameT('campaign.switch.eyebrow1')}: ${gameT('campaign.switch.title1')}`, `${locale} app card is ${campaign1}`);
-    assert.match(DICTIONARY['prices.compare.r2app'][locale], /2[.,]99.*1[.,]99/);
+    assert.match(DICTIONARY['prices.compare.r2app'][locale], /2[.,]99.*1[.,]99.*1[.,]99/, 'Campaign I, II and III prices');
     assert.match(DICTIONARY['prices.c2.note'][locale], /(Abenteuer I ist nicht nötig|Campaign I is not needed)/);
     assert.match(DICTIONARY['prices.app.f1'][locale], /1–6/, 'the free levels belong to Campaign I');
   }
   assert.doesNotMatch(DICTIONARY['prices.c2.period'].de, /Store/, 'the price is stated, not deferred to the store');
+  // Campaign III (owner, 2026-12-15): one-time EUR 1.99 in the apps like Campaign II, part of the web
+  // subscription, first 3 levels free, and no Campaign I needed.
+  assert.equal(DICTIONARY['prices.c3.price'].de, '1,99 EUR');
+  assert.equal(DICTIONARY['prices.c3.price'].en, 'EUR 1.99');
+  for (const locale of SUPPORTED_LOCALES) {
+    setGameLocale(locale, { persist: false });
+    assert.equal(DICTIONARY['prices.c3.period'][locale], DICTIONARY['prices.c2.period'][locale]);
+    assert.match(DICTIONARY['prices.c3.note'][locale], /(Abenteuer I ist nicht nötig|Campaign I is not needed)/);
+    assert.match(DICTIONARY['prices.c3.f1'][locale], /(30)/);
+    assert.match(DICTIONARY['prices.c3.f1'][locale], /3 (gratis|free)|first 3|ersten 3/);
+    assert.match(DICTIONARY['prices.c3.f3'][locale], /(Web-Abo|web subscription)/);
+    assert.match(DICTIONARY['faq.a9'][locale], /1[.,]99/, `${locale} the FAQ states the price`);
+    assert.ok(DICTIONARY['prices.c3.name'][locale].includes(`${gameT('campaign.switch.eyebrow3')}: ${gameT('campaign.switch.title3')}`), `${locale} card is named like the game`);
+  }
+  assert.match(html, /data-i18n="prices\.c3\.name"/);
+  assert.match(html, /href="#winkel"/);
 });

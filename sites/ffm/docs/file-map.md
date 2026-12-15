@@ -28,14 +28,13 @@ boss rounds, skill intro, answer style, ability level, release flag) and
 `campaigns/index.js` registers Campaign I and II; `main.js` asks the registry instead of
 testing `campaign === 2`. A new campaign is one `registerCampaign` call in `index.js` plus
 its own folder like `campaign2/`. Campaigns still being built sit behind `campaigns/flags.js`
-(`ANGLES_ENABLED`, `TRIG_ENABLED`, both `false`; `?angles=1` / `?trig=1` open them for
-review), because production ships whatever `main` holds. Tests that run `main.js`
+(`TRIG_ENABLED`, `false`; `?trig=1` opens it for review; `ANGLES_ENABLED` is `true` since
+Angles shipped), because production ships whatever `main` holds. Tests that run `main.js`
 functions in a bare `vm` context take the lookups from `campaigns/test-globals.js`.
-Campaign III (Angles) is registered in `campaigns/index.js` behind `ANGLES_ENABLED`
-(`?angles=1` opens it for review): `campaign3/angle-geometry.js` (swipe to ray, `judgeCut`,
+Campaign III (Angles) is registered in `campaigns/index.js` (released: `ANGLES_ENABLED` is `true`): `campaign3/angle-geometry.js` (swipe to ray, `judgeCut`,
 tolerance scaling; pure, y flipped once), `levels.js` (30-level act table, generators for
-acts 1-2), `config.js`, `problem.js`, `access.js` (a placeholder until the owner decides how
-Angles is sold; `campaigns.test.js` blocks flipping the flag before then). Client-side
+acts 1-2), `config.js`, `problem.js`, `access.js` (3 free levels; part of the web
+subscription, one product in the apps). Client-side
 campaigns share the progress store (`campaigns/progress.js`), the Levels page and title
 line, the access gate and the switch button, which goes round the released campaigns.
 `campaign3/angle-draw.js` holds the drawing geometry and the answer buttons (a word, a number,

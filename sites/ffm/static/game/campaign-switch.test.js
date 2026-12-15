@@ -274,3 +274,21 @@ test('no caption under the switch, and the Genius purchase note appears only und
   assert.match(main, /status\.hidden = true; status\.textContent = '';/);
   assert.match(main, /note\.hidden = selectedAccess\.granted \|\| selectedCampaign !== 2;/);
 });
+
+test('the title emblem names the campaign being played, not always Genius', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const main = await readFile(new URL('./main.js', import.meta.url), 'utf8');
+  assert.match(main, /emblem\.querySelector\(selector\)/);
+  assert.match(main, /`campaign\.switch\.eyebrow\$\{selectedCampaign\}`/);
+  assert.match(main, /`campaign\.switch\.title\$\{selectedCampaign\}`/);
+  const { _resetForTests, setLocale, t } = await import('./i18n.js');
+  _resetForTests();
+  for (const lang of ['en', 'de']) {
+    setLocale(lang, { persist: false });
+    // Campaign II keeps its keys; Campaign III has its own, spoken label included.
+    assert.match(t('campaign.switch.title3'), /Angles|Winkel/);
+    assert.match(t('campaign.emblem3'), /III/);
+    assert.match(t('campaign.emblem3.web'), /III/);
+    assert.doesNotMatch(t('campaign.emblem3'), /Genius|Genie/);
+  }
+});
