@@ -6,7 +6,7 @@
 import { actForLevel3, TOTAL_LEVELS_3 } from './levels.js';
 import { chapterForLevel } from '../levels.js';
 
-export const WAVE_SIZE_3 = 25;
+export const WAVE_SIZE_3 = 26;
 export const ART_LEVEL_OFFSET_3 = 30;
 export const ABILITY_LEVEL_3 = 60;
 

@@ -78,6 +78,13 @@ export function createAnglePad({ doc = document, parent, before = null, onStroke
   const label = root.querySelector('.pad-label');
   const hint = root.querySelector('.pad-hint');
   parent.insertBefore(root, before);
+  // The sword columns beside the pad (styles.css) need its real diameter, which the free height decides.
+  if (typeof globalThis.ResizeObserver === 'function') {
+    new globalThis.ResizeObserver(() => {
+      const d = root.offsetWidth;
+      if (d > 0) parent.style?.setProperty?.('--pad-d', `${d}px`);
+    }).observe(root);
+  }
 
   let active = false;
   let points = [];

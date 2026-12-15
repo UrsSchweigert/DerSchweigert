@@ -4071,10 +4071,51 @@ body:not(.legal-body) {
   max-width: 88vw;
   margin-block: auto 1.9em;
 }
-/* On a short phone (an iPhone SE) the decorative sword row would cost the circle 25px of its diameter; the
- * header's progress bar already says how far through the level the child is. */
+/* While the angle pad is up, the swords leave their row and stand in two columns either side of it, lying
+ * straight on their side with the tip towards the pad. Odd swords take
+ * the left column and even ones the right, so the pairs fill from the top and the two sides stay level.
+ * Only on a short phone: a tall one is as narrow as it is wide, the pad fills the width and the row above it
+ * costs nothing. The overlay covers the zone but not its clicks, and the padding keeps the stacks level with the pad
+ * (the spell row above and the readout line below shift the circle's centre). */
 @media (max-height: 720px) {
-  #game-wrap[data-layout="portrait"] #input-zone:has(> #angle-pad:not([hidden])) > .app-encounter-swords { display: none !important; }
+  #game-wrap[data-layout="portrait"] #input-zone:has(> #angle-pad:not([hidden])) > .app-encounter-swords {
+    position: absolute;
+    inset: 0;
+    height: auto;
+    margin: 0;
+    padding: var(--pad-swords-top, 74px) 0 calc(1.9em + 8px);
+    display: grid !important;
+    grid-template-columns: 1fr var(--pad-d, min(88vw, 46vh, 420px)) 1fr;
+    grid-auto-rows: 12px;
+    grid-auto-flow: row dense;
+    align-content: center;
+    gap: 0;
+    z-index: 1;
+  }
+  #game-wrap[data-layout="portrait"] #input-zone:has(> #angle-pad:not([hidden])) > .app-encounter-swords > .app-encounter-sword {
+    grid-column: 1;
+    justify-self: center;
+    width: min(30px, 100%);
+    height: 12px;
+    flex: none;
+  }
+  #game-wrap[data-layout="portrait"] #input-zone:has(> #angle-pad:not([hidden])) > .app-encounter-swords > .app-encounter-sword:nth-child(even) {
+    grid-column: 3;
+    justify-self: center;
+  }
+  /* Mirrored on the silhouette, not the slot: the fill pop animates the slot's own transform. */
+  #game-wrap[data-layout="portrait"] #input-zone:has(> #angle-pad:not([hidden])) > .app-encounter-swords > .app-encounter-sword:nth-child(even)::before {
+    transform: scaleX(-1);
+  }
+  /* The upright silhouette turned on its side, tip to the right (as in the landscape column). */
+  #game-wrap[data-layout="portrait"] #input-zone:has(> #angle-pad:not([hidden])) > .app-encounter-swords > .app-encounter-sword::before {
+    clip-path: polygon(100% 50%, 91% 62%, 38% 62%, 38% 90%, 29% 90%, 29% 58%, 12% 58%,
+      12% 66%, 0 66%, 0 34%, 12% 34%, 12% 42%, 29% 42%, 29% 10%, 38% 10%,
+      38% 38%, 91% 38%);
+  }
+  #game-wrap[data-layout="portrait"] #input-zone:has(> #angle-pad:not([hidden])) > .app-encounter-swords > .app-encounter-sword--filled::before {
+    background: linear-gradient(270deg, #c8f7c5 0%, #5fd068 45%, #2e8b3a 100%);
+  }
 }
 
 /* Drawing needs an upright phone. Where the lock was refused, a sideways phone gets a full-screen

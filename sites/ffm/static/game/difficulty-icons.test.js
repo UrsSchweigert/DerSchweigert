@@ -73,8 +73,8 @@ describe('difficulty picker sword icons', () => {
     const css = await readStyles();
     const polygons = css.match(/clip-path:\s*polygon\(/g) ?? [];
     // The upright silhouette, plus the same silhouette lying on its side for the
-    // landscape column (tip towards the hero).
-    assert.equal(polygons.length, 2, 'one upright sword and its rotated twin');
+    // landscape column (tip towards the hero) and for the two columns beside the angle pad.
+    assert.equal(polygons.length, 3, 'one upright sword and its two lying twins');
     const shared = css.replace(/\/\*[\s\S]*?\*\//g, '').match(/([^{}]*)\{([^}]*clip-path:\s*polygon\([^}]*)\}/);
     assert.ok(shared, 'the clip-path sits in a rule');
     const selectors = shared[1].trim().split(/\s*,\s*/);
