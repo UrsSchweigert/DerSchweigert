@@ -3868,8 +3868,8 @@ body:not(.legal-body) {
   --flag-scale: 2.1;
   --flag-h: calc(var(--switch-h) * var(--flag-scale));
   --flag-w: calc(var(--flag-h) * 0.62);
-  /* Each pennant starts 72% of a pennant's width after the one before it, so they overlap. */
-  --flag-step: calc(var(--flag-w) * 0.72);
+  /* Each pennant starts 40% of a pennant's width after the one before it, so they overlap heavily: three campaigns are there, but they should not shout it. */
+  --flag-step: calc(var(--flag-w) * 0.4);
   --flags-w: calc(var(--flag-w) + 2 * var(--flag-step));
   /* The stack sticks 30% of its width out of the frame, and the frame shifts right by half of that to stay centred. */
   --flag-out: calc(var(--flags-w) * 0.3);
