@@ -77,7 +77,7 @@ test('every angle class has an English and a German word', () => {
 test('main.js draws an angle bubble and asks the registry for the answer pictures', () => {
   const main = readFileSync(new URL('../main.js', import.meta.url), 'utf8');
   assert.match(main, /f\.problem\.displayMode === 'angle' && f\.state !== 'reveal'/);
-  assert.match(main, /showRay: f\.problem\.kind !== 'construct'/);
+  assert.match(main, /showRay: f\.problem\.inputMode !== 'swipe'/);
   assert.match(main, /campaignEntry\(campaignIdOf\(fiend\.problem\)\)\.optionsHtml\?\.\(fiend\.problem, t\)/);
 });
 

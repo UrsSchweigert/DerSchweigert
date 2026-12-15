@@ -11,7 +11,7 @@ import { FREE_LEVELS_2 } from '../levels.js';
 import { campaign2Access } from '../campaign2/access.js';
 import { createCampaign2Progress } from '../campaign2/progress.js';
 import { generateGameProblem3 } from '../campaign3/problem.js';
-import { bossRoundKinds3, isBossRoundLevel3, TOTAL_LEVELS_3 } from '../campaign3/levels.js';
+import { bossRoundKinds3, isBossRoundLevel3, PAD_KINDS_3, TOTAL_LEVELS_3 } from '../campaign3/levels.js';
 import { getCampaign3LevelConfig, ABILITY_LEVEL_3 } from '../campaign3/config.js';
 import { campaign3Access, FREE_LEVELS_3 } from '../campaign3/access.js';
 import { angleOptionsHtml } from '../campaign3/angle-draw.js';
@@ -25,7 +25,7 @@ let lastTarget3 = null;
 let lastLevel3 = null;
 function nextProblem3(cfg, seed, kind) {
   if (cfg.level !== lastLevel3) { lastLevel3 = cfg.level; lastTarget3 = null; }
-  const problem = generateGameProblem3(cfg.level, seed, { ...kind, kinds: ['construct'], avoidTarget: lastTarget3 });
+  const problem = generateGameProblem3(cfg.level, seed, { ...kind, kinds: PAD_KINDS_3, avoidTarget: lastTarget3 });
   lastTarget3 = problem.target;
   return problem;
 }

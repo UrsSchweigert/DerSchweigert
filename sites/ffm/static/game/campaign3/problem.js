@@ -7,11 +7,19 @@ import { generateProblem3 } from './levels.js';
 export function generateGameProblem3(level, seed, options = {}) {
   const p = generateProblem3(level, seed, options);
   const sized = p.kind === 'name' ? null : `${p.target}°`;
+  const questions = {
+    construct: `CUT ${sized}`,
+    complement: `COMPLEMENT OF ${p.given}°`,
+    supplement: `SUPPLEMENT OF ${p.given}°`,
+    clockwise: `CUT ${p.given}° CLOCKWISE`,
+    name: 'WHAT KIND?',
+    measure: 'HOW WIDE?',
+  };
   return {
     ...p,
     campaign: 3,
     operation: null,
-    question: p.kind === 'construct' ? `CUT ${sized}` : p.kind === 'name' ? 'WHAT KIND?' : 'HOW WIDE?',
+    question: questions[p.kind],
     revealText: sized ?? p.answer.toUpperCase(),
   };
 }

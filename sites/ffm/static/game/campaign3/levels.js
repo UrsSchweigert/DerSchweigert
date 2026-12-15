@@ -13,7 +13,10 @@
 import { lcg } from '../levels.js';
 
 export const TOTAL_LEVELS_3 = 30;
-export const IMPLEMENTED_LEVELS_3 = 10;
+export const IMPLEMENTED_LEVELS_3 = 15;
+
+/** Question kinds the drawing pad can answer: a cut to a size, a partner angle, a clockwise cut. */
+export const PAD_KINDS_3 = Object.freeze(['construct', 'complement', 'supplement', 'clockwise']);
 export const OPTION_COUNT_3 = 4;
 export const BOSS_ROUND_LEVELS_3 = Object.freeze([10, 20, 30]);
 export const BOSS_ROUND_HITS_3 = 3;
@@ -45,6 +48,10 @@ const MIX = {
   4: { name: 2, construct: 8 }, 5: { name: 3, construct: 7 },
   6: { construct: 6, measure: 4 }, 7: { construct: 5, measure: 5 }, 8: { construct: 5, measure: 5 },
   9: { construct: 6, measure: 4 }, 10: { construct: 5, measure: 5 },
+  // Act 3: reflex cuts, then partners (what completes a right angle / a straight line), then a review
+  // that adds clockwise cuts.
+  11: { construct: 1 }, 12: { construct: 1 }, 13: { complement: 1 }, 14: { supplement: 1 },
+  15: { construct: 3, complement: 2, supplement: 2, clockwise: 2 },
 };
 
 export const ANGLE_CLASSES = Object.freeze(['acute', 'right', 'obtuse', 'straight', 'reflex']);
@@ -142,6 +149,8 @@ export function cutPool3(level) {
   if (level === 3) return [0, 45, 90, 135, 180, 225, 270, 315, 360];
   if (level === 4) return [0, 45, 90, 135, 180, 225, 270, 315, 360, -90, -180, -270];
   if (level === 5) return range(-360, 360, 45);
+  if (level === 11) return range(190, 270, 10);
+  if (level >= 12 && level <= 15) return range(190, 350, 10);
   const reach = 50 * (level - 5);
   return range(-reach, reach, 10).filter(v => v !== 0);
 }
@@ -164,6 +173,29 @@ function drawName(level, rng, avoid) {
   return { kind: 'name', inputMode: 'multiple-choice', base: 0, target, answer, distractors };
 }
 
+/**
+ * A partner or clockwise question. A fixed "wall" arm and the base arm are drawn; the child draws the
+ * ray. complement: the wall and the ray make a right angle, the base arm sits `given` degrees from the
+ * wall, so the ray is 90 - given from the base arm. supplement: the same with a straight line. clockwise:
+ * a plain cut of `given` degrees the other way. `given` is the number the question names.
+ */
+function drawPartner(kind, level, rng, avoid) {
+  const whole = kind === 'complement' ? 90 : 180;
+  const sizes = kind === 'clockwise' ? range(10, 180, 10) : range(10, whole - 10, 10);
+  const targetOf = g => (kind === 'clockwise' ? -g : whole - g);
+  const choices = sizes.filter(g => avoid === undefined || avoid === null || !sameRay(targetOf(g), avoid));
+  const given = choices[rng.nextInt(0, choices.length - 1)];
+  const target = targetOf(given);
+  const base = baseFor(level, rng);
+  const tol = toleranceForLevel3(level);
+  const decoys = pickAngleOptions(target, range(-345, 345, 15), tol, rng);
+  return {
+    kind, inputMode: 'swipe', base, target, given, answer: String(target), distractors: decoys.map(String),
+    // The wall arm: `given` degrees clockwise from the base arm (a clockwise cut has none).
+    ...(kind === 'clockwise' ? {} : { wall: (((base - given) % 360) + 360) % 360 }),
+  };
+}
+
 function drawSized(kind, level, rng, avoid) {
   const act1 = level <= 5;
   const pool = kind === 'construct' ? cutPool3(level) : act1 ? BENCHMARKS : TENS;
@@ -179,7 +211,7 @@ function drawSized(kind, level, rng, avoid) {
 /**
  * One Campaign 3 question.
  *
- * @param {number} level - 1-based Campaign 3 level (acts 1-2 only so far).
+ * @param {number} level - 1-based Campaign 3 level (acts 1-3 so far).
  * @param {number} seed
  * @param {{kinds?: string[], avoidTarget?: number}} [options] - kinds restricts the question type (boss rounds);
  *   avoidTarget is an angle that must not come up (the one asked last)
@@ -188,7 +220,9 @@ export function generateProblem3(level, seed, options = {}) {
   assertImplemented(level);
   const rng = lcg(seed);
   const kind = pickKind(MIX[level], options.kinds, rng);
-  const body = kind === 'name' ? drawName(level, rng, options.avoidTarget) : drawSized(kind, level, rng, options.avoidTarget);
+  const body = kind === 'name' ? drawName(level, rng, options.avoidTarget)
+    : kind === 'complement' || kind === 'supplement' || kind === 'clockwise' ? drawPartner(kind, level, rng, options.avoidTarget)
+      : drawSized(kind, level, rng, options.avoidTarget);
   const { distractors, ...rest } = body;
   return {
     level, displayMode: 'angle', direction: 'ccw', tol: toleranceForLevel3(level), bonus: 0,
