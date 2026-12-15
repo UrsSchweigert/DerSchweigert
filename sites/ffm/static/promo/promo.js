@@ -163,8 +163,8 @@ export const DICTIONARY = {
   'play.kicker': { de: 'So spielt es sich', en: 'How it plays' },
   'play.title': { de: 'Drei Schwierigkeiten, ein Formen-Modus', en: 'Three difficulties, a shapes mode' },
   'play.lead': {
-    de: 'Du wählst das Tempo, das Spiel liefert die Fragen: Leicht, Mittel und Schwer führen durch dieselben 60 Level in sechs Akten von Abenteuer I – Formen ist der freie Zähl-Modus daneben, und Abenteuer II: Genie wartet weiter unten.',
-    en: 'You pick the tempo, the game brings the questions: Easy, Medium and Hard lead through the same 60 levels in six acts of Campaign I – Shapes is the free-form practice mode alongside, and Campaign II: Genius follows below.',
+    de: 'Du wählst das Tempo, das Spiel liefert die Fragen: Leicht, Mittel und Schwer führen durch dieselben 60 Level in sechs Akten von Abenteuer I – Formen ist der freie Zähl-Modus daneben, und Abenteuer II: Genie und Abenteuer III: Winkel warten weiter unten.',
+    en: 'You pick the tempo, the game brings the questions: Easy, Medium and Hard lead through the same 60 levels in six acts of Campaign I – Shapes is the free-form practice mode alongside, and Campaign II: Genius and Campaign III: Angles follow below.',
   },
   'play.shapes.name': {
     de: 'Formen',
@@ -378,6 +378,55 @@ export const DICTIONARY = {
     en: 'You need neither own nor have played Campaign I: Campaign II is playable straight away, and you switch on the app\'s Players page, or in your profile on the web.',
   },
 
+  // Campaign III: facts from static/game/campaign3 (30 levels, six acts, boss rounds 10/20/30, drawn cuts, radians from level 11, timer 1.4x-2x)
+  'angles.kicker': { de: 'Abenteuer III', en: 'Campaign III' },
+  'angles.title': { de: 'Winkel: vom rechten Winkel bis zur Trigonometrie', en: 'Angles: from right angles to trigonometry' },
+  'angles.lead': {
+    de: 'Das dritte Abenteuer hat 30 Level in sechs Akten zu je fünf Leveln. Du zeichnest jeden Winkel mit dem Finger auf einen runden Drachenschuppen-Kreis – und lernst ganz nebenbei Bogenmaß, Dreiecke, Sinus und Kosinus.',
+    en: 'The third campaign has 30 levels in six acts of five. You draw every angle with your finger on a round dragon-scale pad – and pick up radians, triangles, sine and cosine along the way.',
+  },
+  'angles.emblemEyebrow': { de: 'Abenteuer III', en: 'Campaign III' },
+  'angles.emblemTitle': { de: 'Winkel', en: 'Angles' },
+  'angles.topicsLabel': { de: 'Die sechs Akte von Abenteuer III', en: 'The six acts of Campaign III' },
+  'angles.t1.lv': { de: 'Level 1–5', en: 'Levels 1–5' },
+  'angles.t2.lv': { de: 'Level 6–10', en: 'Levels 6–10' },
+  'angles.t3.lv': { de: 'Level 11–15', en: 'Levels 11–15' },
+  'angles.t4.lv': { de: 'Level 16–20', en: 'Levels 16–20' },
+  'angles.t5.lv': { de: 'Level 21–25', en: 'Levels 21–25' },
+  'angles.t6.lv': { de: 'Level 26–30', en: 'Levels 26–30' },
+  'angles.t1.name': { de: 'Wichtige Winkel', en: 'Benchmark angles' },
+  'angles.t1.ex': { de: '90° · 180° · 270° · −45°', en: '90° · 180° · 270° · −45°' },
+  'angles.t2.name': { de: 'Winkel schätzen', en: 'Estimating angles' },
+  'angles.t2.ex': { de: '130° · −70° · 250°', en: '130° · −70° · 250°' },
+  'angles.t3.name': { de: 'Ergänzen und Bogenmaß', en: 'Partners and radians' },
+  'angles.t3.ex': { de: '90° − 35° = 55° · π/3 = 60°', en: '90° − 35° = 55° · π/3 = 60°' },
+  'angles.t4.name': { de: 'Dreiecke', en: 'Triangles' },
+  'angles.t4.ex': { de: 'α + β + γ = 180°', en: 'α + β + γ = 180°' },
+  'angles.t5.name': { de: 'Sinus, Kosinus, Tangens', en: 'Sine, cosine, tangent' },
+  'angles.t5.ex': { de: 'sin 30° = 1/2', en: 'sin 30° = 1/2' },
+  'angles.t6.name': { de: 'Der Einheitskreis', en: 'The unit circle' },
+  'angles.t6.ex': { de: 'cos 120° = −1/2', en: 'cos 120° = −1/2' },
+  'angles.f1.title': { de: 'Mit dem Finger zeichnen', en: 'Draw with your finger' },
+  'angles.f1.text': {
+    de: 'Statt eine Antwort anzutippen, schneidest du den Winkel mit dem Finger auf den runden Kreis. Nach jedem Schnitt zeigt das Spiel die Lösung – bei einem Fehler zeichnet es den richtigen Strich als rote Zickzacklinie nach.',
+    en: 'Instead of tapping an answer, you cut the angle onto the round pad with your finger. After every cut the game shows the solution – on a miss it traces the right stroke as a red zigzag.',
+  },
+  'angles.f2.title': { de: 'Bogenmaß Schritt für Schritt', en: 'Radians, step by step' },
+  'angles.f2.text': {
+    de: 'Ab Level 11 kommen die ersten Winkel im Bogenmaß dazu, mit jedem Level ein paar mehr. Nach jedem Schnitt zeigt der Kreis Grad und Bogenmaß nebeneinander.',
+    en: 'From level 11 the first angles come in radians, a few more with every level. After every cut the pad shows degrees and radians side by side.',
+  },
+  'angles.f3.title': { de: 'Boss-Runden und mehr Zeit', en: 'Boss rounds and more time' },
+  'angles.f3.text': {
+    de: 'Auf Level 10, 20 und 30 wartet eine Boss-Runde, die den Stoff der letzten fünf Level zusammenfasst. Ein Schnitt braucht länger als ein Tipp, darum wird der Timer deiner Schwierigkeit gedehnt: anfangs um 40 Prozent, am Ende auf das Doppelte.',
+    en: 'Levels 10, 20 and 30 end in a boss round that pulls the last five levels together. A cut takes longer than a tap, so your difficulty\'s timer is stretched: by 40 percent at first, up to double at the end.',
+  },
+  'angles.f4.title': { de: 'Zum Ausprobieren und unabhängig', en: 'Free to try, and independent' },
+  'angles.f4.text': {
+    de: 'Die ersten 3 Level sind gratis. Im Web-Abo ist Abenteuer III enthalten, in der App ist es ein eigener Einmalkauf – Abenteuer I brauchst du dafür weder zu besitzen noch gespielt zu haben.',
+    en: 'The first 3 levels are free. In the web subscription Campaign III is included; in the app it is a separate one-time purchase – you need neither own nor have played Campaign I.',
+  },
+
   'prices.kicker': { de: 'Preise', en: 'Pricing' },
   'prices.title': { de: 'Ein Modell für jeden Weg', en: 'A model for every route' },
   'prices.lead': {
@@ -393,8 +442,8 @@ export const DICTIONARY = {
     en: 'Taxes included · renews automatically · cancel anytime',
   },
   'prices.web.f1': {
-    de: 'Level 1–6 gratis, Premium schaltet Level 7–60 und Abenteuer II: Genie frei',
-    en: 'Levels 1–6 free, premium unlocks levels 7–60 and Campaign II: Genius',
+    de: 'Level 1–6 gratis, Premium schaltet Level 7–60, Abenteuer II: Genie und Abenteuer III: Winkel frei',
+    en: 'Levels 1–6 free, premium unlocks levels 7–60, Campaign II: Genius and Campaign III: Angles',
   },
   'prices.web.f2': { de: 'Cloud-Konto mit synchronisiertem Fortschritt', en: 'Cloud account with synced progress' },
   'prices.web.f3': { de: 'Bestenliste inklusive', en: 'Leaderboard included' },
@@ -447,6 +496,21 @@ export const DICTIONARY = {
   },
   'prices.c2.f3': { de: 'Im Web-Abo ist Abenteuer II schon enthalten', en: 'In the web subscription Campaign II is already included' },
   'prices.c2.cta': { de: 'Mehr zu Abenteuer II', en: 'More about Campaign II' },
+  'prices.c3.tag': { de: 'Auch in der App', en: 'Also in the app' },
+  'prices.c3.name': { de: 'Abenteuer III: Winkel', en: 'Campaign III: Angles' },
+  'prices.c3.price': { de: '1,99 EUR', en: 'EUR 1.99' },
+  'prices.c3.period': { de: 'einmalig', en: 'one-time' },
+  'prices.c3.note': {
+    de: 'Einmalig freigeschaltet · kein Abo · Abenteuer I ist nicht nötig',
+    en: 'Unlocked once · no subscription · Campaign I is not needed',
+  },
+  'prices.c3.f1': { de: '30 Level rund um Winkel und Trigonometrie, gezeichnet mit dem Finger – die ersten 3 gratis', en: '30 levels of angles and trigonometry, drawn with your finger – the first 3 free' },
+  'prices.c3.f2': {
+    de: 'Sofort spielbar: Abenteuer I musst du weder besitzen noch gespielt haben',
+    en: 'Playable straight away: you need neither own nor have played Campaign I',
+  },
+  'prices.c3.f3': { de: 'Im Web-Abo ist Abenteuer III schon enthalten', en: 'In the web subscription Campaign III is already included' },
+  'prices.c3.cta': { de: 'Mehr zu Abenteuer III', en: 'More about Campaign III' },
   'prices.app.cta': { de: 'Mehr zur Familien-App', en: 'More about the family app' },
   'prices.compare.title': { de: 'Abo und Einmalkauf im Vergleich', en: 'Subscription and one-time purchase compared' },
   'prices.compare.regionLabel': {
@@ -462,8 +526,8 @@ export const DICTIONARY = {
   'prices.compare.row2': { de: 'Abrechnung', en: 'Billing' },
   'prices.compare.r2web': { de: '1,99 EUR alle 3 Monate', en: 'EUR 1.99 every 3 months' },
   'prices.compare.r2app': {
-    de: 'Abenteuer I: 2,99 EUR · Abenteuer II: 1,99 EUR, je einmalig',
-    en: 'Campaign I: EUR 2.99 · Campaign II: EUR 1.99, each once',
+    de: 'Abenteuer I: 2,99 EUR · Abenteuer II: 1,99 EUR · Abenteuer III: 1,99 EUR, je einmalig',
+    en: 'Campaign I: EUR 2.99 · Campaign II: EUR 1.99 · Campaign III: EUR 1.99, each once',
   },
   'prices.compare.row3': { de: 'Konto nötig', en: 'Account needed' },
   'prices.compare.r3web': { de: 'Ja, für Premium', en: 'Yes, for premium' },
@@ -492,12 +556,18 @@ export const DICTIONARY = {
     de: 'Eigener Einmalkauf, Abenteuer I nicht nötig',
     en: 'Separate one-time purchase, Campaign I not needed',
   },
+  'prices.compare.row11': { de: 'Abenteuer III: Winkel', en: 'Campaign III: Angles' },
+  'prices.compare.r11web': { de: 'Ja, im Abo enthalten', en: 'Yes, included in the subscription' },
+  'prices.compare.r11app': {
+    de: 'Eigener Einmalkauf, Abenteuer I nicht nötig',
+    en: 'Separate one-time purchase, Campaign I not needed',
+  },
   'prices.compare.row8': { de: 'Kündigung', en: 'Cancellation' },
   'prices.compare.r8web': { de: 'Jederzeit im Konto', en: 'Anytime in your account' },
   'prices.compare.r8app': { de: 'Nicht nötig – kein Abo', en: 'Not needed – no subscription' },
   'prices.footnote': {
-    de: 'Alle Preise inklusive Steuern, hier die Preise in Deutschland; im Store gilt der jeweils lokale Preis. Abenteuer I und Abenteuer II: Genie sind in der App zwei getrennte Einmalkäufe, und Genie braucht Abenteuer I nicht. Die iPhone-App gibt es im App Store, die Android-App folgt bei Google Play.',
-    en: 'All prices include taxes and are the prices in Germany; the store shows the local price. In the app, Campaign I and Campaign II: Genius are two separate one-time purchases, and Genius does not need Campaign I. The iPhone app is on the App Store; the Android app follows on Google Play.',
+    de: 'Alle Preise inklusive Steuern, hier die Preise in Deutschland; im Store gilt der jeweils lokale Preis. Abenteuer I, Abenteuer II: Genie und Abenteuer III: Winkel sind in der App drei getrennte Einmalkäufe, und weder Genie noch Winkel brauchen Abenteuer I. Die iPhone-App gibt es im App Store, die Android-App folgt bei Google Play.',
+    en: 'All prices include taxes and are the prices in Germany; the store shows the local price. In the app, Campaign I, Campaign II: Genius and Campaign III: Angles are three separate one-time purchases, and neither Genius nor Angles needs Campaign I. The iPhone app is on the App Store; the Android app follows on Google Play.',
   },
 
   // Familie
@@ -564,6 +634,11 @@ export const DICTIONARY = {
   'faq.a8': {
     de: 'Das zweite Abenteuer: 40 Level mit Brüchen, Potenzen, Wurzeln und Logarithmen, mit vier Antworten pro Aufgabe und mehr Zeit. Es hängt nicht vom ersten ab: Du musst Abenteuer I weder besitzen noch gespielt haben. Im Web-Abo ist es enthalten; in der App ist es ein eigener Einmalkauf für 1,99 EUR in Deutschland. Gewechselt wird auf der Spieler-Seite der App, im Web im Profil.',
     en: 'The second campaign: 40 levels of fractions, powers, roots and logarithms, with four answers per question and more time. It does not depend on the first one: you need neither own nor have played Campaign I. It is included in the web subscription; in the app it is a separate one-time purchase for EUR 1.99 in Germany. You switch campaigns on the app\'s Players page, or in your profile on the web.',
+  },
+  'faq.q9': { de: 'Was ist Abenteuer III: Winkel?', en: 'What is Campaign III: Angles?' },
+  'faq.a9': {
+    de: 'Das dritte Abenteuer: 30 Level rund um Winkel und Trigonometrie. Du zeichnest die Winkel mit dem Finger auf einen runden Kreis und lernst vom rechten Winkel über das Bogenmaß und Dreiecke bis zu Sinus, Kosinus und dem Einheitskreis. Die ersten 3 Level sind gratis. Im Web-Abo ist es enthalten; in der App ist es ein eigener Einmalkauf für 1,99 EUR in Deutschland, Abenteuer I brauchst du dafür nicht.',
+    en: 'The third campaign: 30 levels about angles and trigonometry. You draw the angles with your finger on a round pad and work from the right angle through radians and triangles to sine, cosine and the unit circle. The first 3 levels are free. It is included in the web subscription; in the app it is a separate one-time purchase for EUR 1.99 in Germany, and you do not need Campaign I.',
   },
   'faq.a7': { de: 'Nein. In der App legst du lokale Profile an – ohne E-Mail-Adresse und ohne Passwort.', en: 'No. In the app you create local profiles – no email address, no password.' },
 
