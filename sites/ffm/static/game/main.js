@@ -98,6 +98,7 @@ import { campaignEntry, campaignIdOf, enabledCampaignIds, isClientSide, totalLev
 import { createCampaignSelection, campaignDragon, campaignDragonSrc } from './campaign2/selection.js';
 import { campaignSwitchVisible } from './campaign2/access.js';
 import { createCampaignBest } from './campaigns/best-score.js';
+import { createCampaignLevelScores } from './campaigns/level-scores.js';
 import { expressionHtml } from './campaign2/math-render.js';
 import { runestoneDataUri } from './runestone.js';
 import { createLevelNumerals } from './level-numerals.js';
@@ -626,9 +627,14 @@ function campaignProgress(campaign = selectedCampaign) {
 function campaignBest(campaign = selectedCampaign) {
   return createCampaignBest({ playerId: campaign2PlayerId(), campaign });
 }
+function campaignLevelScores(campaign = selectedCampaign) {
+  return createCampaignLevelScores({ playerId: campaign2PlayerId(), campaign });
+}
 async function bankCampaignScore(st, { server = true } = {}) {
   if (practiceRun || st.isShapesMode || !isClientSide(st)) return;
   campaignBest(st.campaign).record(st.score, st.level);
+  // What this level alone earned, for the Practice page's per-level list and chart (the run's score above is the total).
+  campaignLevelScores(st.campaign).record(st.level, Math.max(0, st.score - levelStartScore));
   if (!server || platform.isApp || !platform.isLoggedIn) return;
   // A locked level answers 402/403 without throwing; the device record above already has the score.
   try { await platform.postHighScore(st.score, st.level, st.campaign); } catch { /* offline: kept locally */ }
@@ -1696,23 +1702,32 @@ function entriesForSelectedFilter(data) {
   return group ? group.entries : [];
 }
 
-// A client-side campaign has no per-level scores or history on the device, only its best score
-// and how many levels are cleared; Campaign I's list and chart below are untouched.
+// A client-side campaign keeps its per-level bests and their history on this device (level-scores.js),
+// so it is drawn like Campaign I's: the list, the total-score chart and the cleared count. A level that
+// was played but not cleared reads as unfinished.
 function renderCampaignDevelopment() {
-  const best = campaignBest(selectedCampaign).get();
-  personalBestList.innerHTML = `<li>${best
-    ? t('personalDevelopment.campaignBest', { score: best.score, level: best.level ?? '–' })
-    : t('personalDevelopment.noProgress')}</li>`;
-  renderScoreHistory(null, personalScoreHistoryChart);
-  personalCompletedOverview.textContent = t('personalDevelopment.completed', {
-    completed: campaignProgress(selectedCampaign).progress().cleared.length,
+  const { best, history } = campaignLevelScores(selectedCampaign).state();
+  const cleared = campaignProgress(selectedCampaign).progress().cleared;
+  drawPersonalDevelopment({
+    best: best.map((entry) => ({ ...entry, unfinished: !cleared.includes(entry.level) })),
+    history,
+    completed: cleared,
     total: totalLevelsOf(selectedCampaign),
   });
+  // A best kept before per-level scores existed (the total and its level) is still shown, never dropped.
+  const earlier = best.length === 0 ? campaignBest(selectedCampaign).get() : null;
+  if (earlier) {
+    personalBestList.innerHTML = `<li>${t('personalDevelopment.campaignBest', { score: earlier.score, level: earlier.level ?? '–' })}</li>`;
+  }
 }
 
 function renderPersonalDevelopment(state) {
   if (!personalDevelopment) return;
   if (selectedCampaign !== 1) { renderCampaignDevelopment(); return; }
+  drawPersonalDevelopment(state);
+}
+
+function drawPersonalDevelopment(state) {
   const best = state?.best || [];
   const completed = state?.completed || [];
 
@@ -1736,7 +1751,7 @@ function renderPersonalDevelopment(state) {
 
   personalCompletedOverview.textContent = t('personalDevelopment.completed', {
     completed: completed.length,
-    total: Math.max(TOTAL_LEVELS, completed.length),
+    total: state?.total ?? Math.max(TOTAL_LEVELS, completed.length),
   });
   scrollPersonalBestToHighest();
 }

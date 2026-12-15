@@ -104,7 +104,8 @@ test('the panel renders per-level best, the chart and the completed overview', a
   // The local chart reuses the existing SVG builder through renderScoreHistory,
   // fed with the cumulative total high score (the sum of the level bests)
   // instead of single level scores in play order.
-  const renderPersonal = source.match(/function renderPersonalDevelopment\([\s\S]*?\n\}/)?.[0];
+  // renderPersonalDevelopment picks the campaign; drawPersonalDevelopment draws the list and chart (shared with II and III).
+  const renderPersonal = source.match(/function renderPersonalDevelopment\([\s\S]*?\n\}\n\nfunction drawPersonalDevelopment\([\s\S]*?\n\}/)?.[0];
   assert.ok(renderPersonal, 'renderPersonalDevelopment must exist');
   assert.match(renderPersonal, /renderScoreHistory\(\{ trend: highScoreTrend\(state\?\.history \|\| \[\], best\) \}, personalScoreHistoryChart\)/);
   const renderHistory = source.match(/function renderScoreHistory\([\s\S]*?\n\}/)?.[0];
