@@ -176,3 +176,15 @@ cloak with a brass plus-sign clasp, and a slender straight sword with the four
 arithmetic signs engraved down the blade. The two paintings keep the reference
 image's own linework and rendering style, which is the anime key-art style of
 `title-art-wide.webp`, not the paper-cutout style used inside the story scenes.
+
+## In-app purchase icon (Angles)
+
+`app-store/iap-angles-1024x1024.png`: the 1024×1024 image for the Campaign III
+("Angles and Trigonometry") in-app purchase. Text-free. Generated 2026-12-15 with
+fal `fal-ai/nano-banana-pro/edit` (an approved generator; never FLUX.1 [dev]),
+one reference image, `static/game/title-art.webp`, and a prompt that keeps its
+moon, floating castle, forest, hero and sword and swaps the golden arithmetic
+signs for a golden angle sign, theta, pi and a protractor wedge. Two renders
+were made; the first was kept. Saved as RGB PNG with no alpha and square corners
+(App Store Connect rounds the icon itself). The blade still carries the four
+arithmetic runes, as in the title art.
