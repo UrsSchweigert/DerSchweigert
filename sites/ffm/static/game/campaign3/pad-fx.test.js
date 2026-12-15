@@ -65,3 +65,11 @@ test('the pad is wired to the effects: layers, corners, sparks pool, buzz and a 
   assert.match(css, /@media \(prefers-reduced-motion: no-preference\) \{\s*#angle-pad\.live \.pad-halo \{ animation: pad-pulse/);
   assert.match(css, /--pad-power/);
 });
+
+test('a miss scatters a real burst of red embers, not a cough', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const src = await readFile(new URL('./angle-pad.js', import.meta.url), 'utf8');
+  const m = src.match(/else burst\(head, (\d+), ([\d.]+), MISS_SPARKS\)/);
+  assert.ok(m, 'miss uses the MISS_SPARKS burst');
+  assert.ok(Number(m[1]) >= 18, 'at least 18 embers on a miss');
+});

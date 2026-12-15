@@ -81,6 +81,7 @@ export function buzzesBetween(from, to) {
 
 export const MAX_SPARKS = 72;
 export const SPARK_COLOURS = Object.freeze(['#ffffff', '#bfe0ff', '#6aa8ff']);
+export const MISS_SPARKS = Object.freeze(['#ffb3a7', '#ff6b57', '#d92f2f']);
 export const GOLD_SPARKS = Object.freeze(['#fff3c4', '#f5d36b', '#d6a100']);
 
 /**

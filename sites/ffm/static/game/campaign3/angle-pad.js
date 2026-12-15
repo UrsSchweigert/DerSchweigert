@@ -7,7 +7,7 @@
 // an angle. The vertex is the pad's centre: a cut starts there and runs outward.
 import { clientToPad, judgeCut, norm360, strokeToRay } from './angle-geometry.js';
 import { polar } from './angle-draw.js';
-import { strokeLength, strokePower, spikeOutline, buzzesBetween, createSparks, MAX_SPARKS, GOLD_SPARKS } from './pad-fx.js';
+import { strokeLength, strokePower, spikeOutline, buzzesBetween, createSparks, MAX_SPARKS, GOLD_SPARKS, MISS_SPARKS } from './pad-fx.js';
 
 export const PAD_SIZE = 100;
 export const PAD_CENTRE = Object.freeze({ x: 50, y: 50 });
@@ -155,8 +155,8 @@ export function createAnglePad({ doc = document, parent, before = null, onStroke
   function flash(kind) {
     clearFlash();
     root.classList.add(kind);
-    // A hit bursts gold from where the cut ended; a miss only coughs a few dull sparks.
-    if (kind === 'hit') burst(head, 26, 1, GOLD_SPARKS); else burst(head, 6, 0.2, ['#ff8a7d', '#ff5d4d']);
+    // A hit bursts gold from where the cut ended; a miss scatters red embers, nearly as many, so it reads as a result too.
+    if (kind === 'hit') burst(head, 26, 1, GOLD_SPARKS); else burst(head, 22, 0.8, MISS_SPARKS);
     // The stroke stays visible while the fiend reacts; the next problem's show() wipes it.
     timer = setTimeout(clearFlash, 600);
   }
