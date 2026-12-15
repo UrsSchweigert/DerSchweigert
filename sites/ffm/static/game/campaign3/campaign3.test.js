@@ -134,8 +134,8 @@ test('pickAngleOptions refuses to invent options it cannot space', () => {
 test('cut pools climb: right angles, then 45s, then negatives, then multiples of 10 that reach further', () => {
   assert.deepEqual(cutPool3(1), [0, 90, 180, 270, 360]);
   assert.deepEqual(cutPool3(2), [0, 90, 180, 270, 360], 'level 2 draws the same angles as 1 (the mix shifts to drawing)');
-  assert.deepEqual(cutPool3(3), [0, 45, 90, 135, 180, 270, 360], 'level 3 adds the first 45s');
-  assert.ok([225, 315].every(v => cutPool3(4).includes(v)) && cutPool3(4).every(v => v >= 0));
+  assert.deepEqual(cutPool3(3), [0, 45, 90, 135, 180, 225, 270, 315, 360], 'level 3 brings in every 45, all positive');
+  assert.ok([-90, -180, -270].every(v => cutPool3(4).includes(v)) && cutPool3(3).every(v => v >= 0));
   assert.deepEqual(cutPool3(5), [-360, -315, -270, -225, -180, -135, -90, -45, 0, 45, 90, 135, 180, 225, 270, 315, 360]);
   for (let level = 6; level <= 10; level++) {
     const pool = cutPool3(level);

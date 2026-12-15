@@ -161,14 +161,14 @@ const TENS = range(10, 180, 10);
 
 /**
  * The angles a drawn cut may ask, signed: a negative angle turns clockwise, and 0 and 360 are the
- * same ray (the pad accepts either). Levels 1-2 stay on right angles (2 draws more and names less), 3 adds 45 and 135,
- * 4 the rest of the 45s, and 5 every 45 degrees in both directions; levels 6-10 use multiples of 10, reaching 50 degrees further each level.
+ * same ray (the pad accepts either). Levels 1-2 stay on right angles (2 draws more and names less), 3 brings in every 45 (all positive),
+ * 4 the first clockwise cuts, and 5 every 45 degrees in both directions; levels 6-10 use multiples of 10, reaching 50 degrees further each level.
  */
 export function cutPool3(level) {
   assertImplemented(level);
   if (level <= 2) return [0, 90, 180, 270, 360];
-  if (level === 3) return [0, 45, 90, 135, 180, 270, 360];
-  if (level === 4) return [0, 45, 90, 135, 180, 225, 270, 315, 360];
+  if (level === 3) return [0, 45, 90, 135, 180, 225, 270, 315, 360];
+  if (level === 4) return [0, 45, 90, 135, 180, 225, 270, 315, 360, -90, -180, -270];
   if (level === 5) return range(-360, 360, 45);
   if (level === 11) return range(190, 270, 10);
   if (level >= 12 && level <= 15) return range(190, 350, 10);
