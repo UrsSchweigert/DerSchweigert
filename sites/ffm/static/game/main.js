@@ -6190,6 +6190,7 @@ const ensureLocalProfiles = createRetryableInitialization(async () => {
         onExtrasRestored: () => renderCampaignSwitch(),
         // Campaign II is listed next to the full unlock and bought on its own.
         onCampaign2Granted: () => renderCampaignSwitch(),
+        onAnglesGranted: () => renderCampaignSwitch(),
       });
     }
   }

@@ -11,7 +11,7 @@
 // ./lifecycle.js and is wired by main.js inside its platform.isApp branch.
 import { createPreferencesBackend } from './progress-store.js';
 import { createLocalProfileAdapter } from './local-profile-adapter.js';
-import { createPurchasesPlugin, CAMPAIGN2_PRODUCT_ID } from './purchase.js';
+import { createPurchasesPlugin, ANGLES_PRODUCT_ID, CAMPAIGN2_PRODUCT_ID } from './purchase.js';
 import { createEntitlementStore } from './entitlement.js';
 
 // Progress and the entitlement cache share the Capacitor Preferences store.
@@ -29,6 +29,14 @@ const campaign2Entitlement = createEntitlementStore({
   getPurchases: () => purchases.getPurchases(),
   productId: CAMPAIGN2_PRODUCT_ID,
   key: 'arithmoslayer:entitlement:campaign2',
+});
+
+// Campaign III (Angles and Trigonometry) is a third non-consumable, cached the same way.
+const anglesEntitlement = createEntitlementStore({
+  backend: createPreferencesBackend(),
+  getPurchases: () => purchases.getPurchases(),
+  productId: ANGLES_PRODUCT_ID,
+  key: 'arithmoslayer:entitlement:angles',
 });
 
 // level-data.js is generated into www/ at build time, so premium configs are
@@ -256,15 +264,17 @@ const platform = {
     return entitlement.refresh();
   },
 
-  // The extra store products this player owns (today: Campaign II). Reads the store and
+  // The extra store products this player owns (Campaigns II and III). Reads the store and
   // keeps the cached answer when it is unreachable. Never rejects.
   async getOwnedProductIds() {
-    try {
-      const status = await campaign2Entitlement.refresh();
-      return status?.premium_access === true ? [CAMPAIGN2_PRODUCT_ID] : [];
-    } catch {
-      return [];
-    }
+    // Each product is read on its own, so one that cannot be read never hides the other.
+    const read = async (entitlement, id) => {
+      try { return (await entitlement.refresh())?.premium_access === true ? [id] : []; } catch { return []; }
+    };
+    return [
+      ...await read(campaign2Entitlement, CAMPAIGN2_PRODUCT_ID),
+      ...await read(anglesEntitlement, ANGLES_PRODUCT_ID),
+    ];
   },
 };
 

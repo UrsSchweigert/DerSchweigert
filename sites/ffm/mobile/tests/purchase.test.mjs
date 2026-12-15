@@ -413,7 +413,7 @@ test('classifyError covers the store-specific failure families', () => {
 
 test('the catalogue is frozen and holds the full unlock and Campaign II', () => {
   assert.equal(PRODUCT_ID, 'arithmoslayer_full_unlock');
-  assert.deepEqual([...CATALOGUE_IDS], [PRODUCT_ID, 'arithmoslayer_genius_unlock']);
+  assert.deepEqual([...CATALOGUE_IDS], [PRODUCT_ID, 'arithmoslayer_genius_unlock', 'arithmoslayer_angles_unlock']);
   assert.equal(Object.isFrozen(CATALOGUE_IDS), true);
 });
 
