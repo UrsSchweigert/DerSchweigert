@@ -39,9 +39,16 @@ Angles is sold; `campaigns.test.js` blocks flipping the flag before then). Clien
 campaigns share the progress store (`campaigns/progress.js`), the Levels page and title
 line, the access gate and the switch button, which goes round the released campaigns.
 `campaign3/angle-draw.js` holds the drawing geometry and the answer buttons (a word, a number,
-or a picture of an angle for the tap fallback); `Renderer.drawAngleBubble` draws the angle in
-the bubble. Levels are playable by tapping. Not built yet: the cut pad (swipe), the slash effect,
-the big-monster dial, skill intros.
+or a picture of an angle); `Renderer.drawAngleBubble` draws the angle in the bubble.
+`campaign3/angle-pad.js` is the cut pad: a big circle that replaces the answer buttons
+(`inputMode: 'swipe'`, built lazily by `InputManager.setPad`); the child draws a ray from its
+centre, `judgePadStroke` judges it against the base arm, and `main.js` `handleCut` scores it.
+A stroke that is not a cut (tap, scribble, far from the centre) asks for another try with no
+penalty. Arrow keys and Enter are the keyboard fallback. `campaign3/orientation.js` locks
+portrait where the browser allows it and otherwise sets `html.draw-mode`, which makes a sideways
+phone show `#rotate-hint`. Every Angles question is a cut for now (`campaigns/index.js` forces
+`kinds: ['construct']`); the tap-to-name and tap-to-measure kinds return when they get a drawn
+answer. Not built yet: the slash effect, the big-monster dial, skill intros.
 
 ### Change a practice mode or add one
 

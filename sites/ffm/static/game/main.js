@@ -112,6 +112,9 @@ import { createDomBurst } from './dom-burst.js';
 import { TOTAL_RUN_LEVELS, createSpeedrunRecords, createSpeedrunTimer, formatRunTime } from './speedrun.js';
 import { createSpeedrunUi } from './speedrun-ui.js';
 import { scrollToHighestLevel } from './scroll-focus.js';
+import { judgePadStroke } from './campaign3/angle-pad.js';
+import { judgeCut, scaleTolerance } from './campaign3/angle-geometry.js';
+import { createOrientationLock } from './campaign3/orientation.js';
 
 // The active platform: web (api.js + access-flow.js) or the app bundle's
 // local-only adapter. Resolved once, before any game code runs.
@@ -1315,7 +1318,8 @@ function resetTurnstileWidget(key) {
 }
 
 // --- Input ---
-const input = new InputManager(handleAnswer);
+const input = new InputManager(handleAnswer, handleCut);
+const drawOrientation = createOrientationLock();
 document.getElementById('input-zone').hidden = true;
 
 function setAnswerInputVisible(visible) {
@@ -4165,7 +4169,7 @@ function resetHealHold() {
 // pointerup/cancel/leave only ever tears down the heal-hold side of it.
 canvas.addEventListener('pointerdown', (e) => {
   if (!gameRunning || paused || practiceRun) return;
-  if (getCurrentInputMode() !== 'multiple-choice') return;
+  if (!['multiple-choice', 'swipe'].includes(getCurrentInputMode())) return;
   const x = canvasLogicalX(e.clientX);
   if (isInHealZone(x, CANVAS_W)) {
     isHealHolding = true;
@@ -4305,6 +4309,7 @@ function advanceGameplayTimers(dt) {
 // heal tip is up and after game over; only a running level keeps it awake.
 function syncKeepAwake() {
   appLifecycle?.setKeepAwake(gameRunning && !paused);
+  if (typeof drawOrientation !== 'undefined') drawOrientation.sync(gameRunning && getCurrentInputMode() === 'swipe');
 }
 
 // Android Back: while playing it pauses, while paused it backs out of the
@@ -4622,6 +4627,24 @@ function handleAnswer(value, point) {
   } else {
     handleWrongAnswer({ origin });
   }
+}
+
+// Angles: a drawn cut. Returns {ok:false, reason} for a stroke that is not a cut at all (a tap,
+// a scribble, one that starts far from the vertex), so the child tries again without a penalty.
+function handleCut(points, point) {
+  if (!activeFiend || activeFiend.isDead || ['retreat', 'reveal', 'death'].includes(activeFiend.state)) {
+    return { ok: false, reason: 'busy' };
+  }
+  const p = activeFiend.problem;
+  if (p.kind !== 'construct') return { ok: false, reason: 'busy' };
+  const verdict = Array.isArray(points)
+    ? judgePadStroke(points, { base: p.base, target: p.target, tol: scaleTolerance(p.tol, state.difficulty) })
+    : { ok: true, ...judgeCut({ target: p.target, base: p.base, stroke: points, tol: scaleTolerance(p.tol, state.difficulty) }) };
+  if (!verdict.ok) return verdict;
+  const origin = globalThis.ffmFx?.worldFromPoint(point);
+  if (verdict.hit) handleCorrectAnswer(origin);
+  else handleWrongAnswer({ origin });
+  return verdict;
 }
 
 // Shared resolution for a lightning strike, whether it was triggered by the
@@ -5024,6 +5047,13 @@ function activatePendingProblem() {
     // A campaign may draw its answers (Angles shows pictures): ask its registry entry, translated now.
     const optionsHtml = fiend.problem.optionsHtml ?? campaignEntry(campaignIdOf(fiend.problem)).optionsHtml?.(fiend.problem, t) ?? null;
     input.setMCOptions(mcOptions, optionsHtml);
+  }
+  if (mode === 'swipe') {
+    const p = fiend.problem;
+    input.setPad({
+      base: p.base, target: p.target, ariaLabel: `${t('angle.pad.label')} ${p.target}°`,
+      messages: { short: t('angle.pad.short'), curved: t('angle.pad.curved'), 'far-from-vertex': t('angle.pad.far') },
+    });
   }
   input.enable(mode);
 }
@@ -5627,7 +5657,7 @@ function gameLoop(ts) {
     // unresponsive if a player starts holding pre-emptively — any heart it
     // would grant while already full is simply a harmless no-op (capped
     // below), not a dead/silent interaction.
-    const isMCLevel = getCurrentInputMode() === 'multiple-choice';
+    const isMCLevel = getCurrentInputMode() === 'multiple-choice' || getCurrentInputMode() === 'swipe';
     const canHeal = !practiceRun && isMCLevel && hero.state !== 'hurt';
     const healResult = updateHealHold(healHoldProgress, dt, {
       isHolding: isHealHolding,
