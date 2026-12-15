@@ -10,6 +10,7 @@ import { readFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { campaignGlobals } from '../../static/game/campaigns/test-globals.js';
 import {
   LAYOUT,
   LIFECYCLE_EVENTS,
@@ -378,7 +379,7 @@ test('the shared authorized startup activates keep-awake for finite and Endless 
       flushDeferredMusicVolume() {},
       syncKeepAwake: () => calls.push(context.gameRunning && !context.paused),
     };
-    vm.createContext(context);
+    vm.createContext(Object.assign(context, campaignGlobals));
     // finishStartLevel resets the pacing constant from main.js's module scope.
     vm.runInContext(`const SPAWN_INTERVAL_SECONDS = 0.5;\n${finish}`, context);
     context.finishStartLevel(0, { level: 1, chapter: 1, waveSize: 30 });
