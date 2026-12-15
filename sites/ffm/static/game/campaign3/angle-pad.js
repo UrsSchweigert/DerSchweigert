@@ -7,7 +7,7 @@
 // an angle. The vertex is the pad's centre: a cut starts there and runs outward.
 import { clientToPad, judgeCut, norm360, strokeToRay } from './angle-geometry.js';
 import { polar } from './angle-draw.js';
-import { strokeLength, strokePower, spikeOutline, buzzesBetween, createSparks, MAX_SPARKS, GOLD_SPARKS, MISS_SPARKS } from './pad-fx.js';
+import { strokeLength, strokePower, spikeOutline, buzzesBetween, createSparks, MAX_SPARKS, GOLD_SPARKS, MISS_SPARKS, zigzagPoints } from './pad-fx.js';
 
 export const PAD_SIZE = 100;
 export const PAD_CENTRE = Object.freeze({ x: 50, y: 50 });
@@ -56,6 +56,7 @@ export function createAnglePad({ doc = document, parent, before = null, onStroke
     + '<line class="pad-wall" x1="50" y1="50" x2="50" y2="50"/>'
     + '<line class="pad-base" x1="50" y1="50" x2="90" y2="50"/>'
     + '<line class="pad-ghost" x1="50" y1="50" x2="50" y2="50"/>'
+    + '<polyline class="pad-answer" points=""/>'
     + '<polygon class="pad-spikes" points=""/>'
     + '<polyline class="pad-glow" points=""/>'
     + '<polyline class="pad-stroke" points=""/>'
@@ -71,6 +72,7 @@ export function createAnglePad({ doc = document, parent, before = null, onStroke
   const ghost = root.querySelector('.pad-ghost');
   const stroke = root.querySelector('.pad-stroke');
   const glow = root.querySelector('.pad-glow');
+  const answerLine = root.querySelector('.pad-answer');
   const spikes = root.querySelector('.pad-spikes');
   const sparkEls = [...root.querySelectorAll('.pad-spark')];
   const label = root.querySelector('.pad-label');
@@ -134,7 +136,7 @@ export function createAnglePad({ doc = document, parent, before = null, onStroke
     buzzed = length;
   };
   const setHint = text => { hint.textContent = text || ''; };
-  const clearFlash = () => { root.classList.remove('hit', 'miss'); };
+  const clearFlash = () => { root.classList.remove('hit', 'miss'); answerLine.setAttribute('points', ''); };
   const rayEnd = angle => { const e = polar(50, 50, BASE_LEN, angle); return e; };
   const toPad = e => clientToPad(e.clientX, e.clientY, root.getBoundingClientRect(), PAD_SIZE);
 
@@ -158,7 +160,11 @@ export function createAnglePad({ doc = document, parent, before = null, onStroke
     // A hit bursts gold from where the cut ended; a miss scatters red embers, nearly as many, so it reads as a result too.
     if (kind === 'hit') burst(head, 26, 1, GOLD_SPARKS); else burst(head, 22, 0.8, MISS_SPARKS);
     // The stroke stays visible while the fiend reacts; the next problem's show() wipes it.
-    timer = setTimeout(clearFlash, 600);
+    // A miss also shows where the cut belonged (a faded red zigzag), and holds it a little longer to be read.
+    if (kind === 'miss' && Number.isFinite(problem.target)) {
+      answerLine.setAttribute('points', zigzagPoints({ x: 50, y: 50 }, rayEnd(norm360(problem.base + problem.target))));
+    }
+    timer = setTimeout(clearFlash, kind === 'miss' ? 1600 : 600);
   }
 
   root.addEventListener('pointerdown', e => {
