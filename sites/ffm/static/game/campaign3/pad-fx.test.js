@@ -55,14 +55,21 @@ test('sparks fly, fade and are capped', () => {
 test('the pad is wired to the effects: layers, corners, sparks pool, buzz and a reduced-motion check', async () => {
   const { readFileSync } = await import('node:fs');
   const src = readFileSync(new URL('./angle-pad.js', import.meta.url), 'utf8');
-  for (const cls of ['pad-scales', 'pad-ticks', 'pad-spikes', 'pad-glow', 'pad-stroke', 'pad-sparks', 'pad-halo']) {
+  for (const cls of ['pad-scales', 'pad-ticks', 'pad-spikes', 'pad-glow', 'pad-stroke', 'pad-sparks', 'pad-bloom', 'pad-halo']) {
     assert.ok(src.includes(`class="${cls}"`), cls);
   }
   assert.ok(src.includes('pad-dragon pad-dragon--${c}'));
   assert.match(src, /globalThis\.ffmHaptics\?\.pulse\?\.\(ms\)/);
   assert.match(src, /prefers-reduced-motion: reduce/);
   const css = readFileSync(new URL('../../styles.css', import.meta.url), 'utf8');
-  assert.match(css, /@media \(prefers-reduced-motion: no-preference\) \{\s*#angle-pad\.live \.pad-halo \{ animation: pad-pulse/);
+  assert.match(css, /@media \(prefers-reduced-motion: no-preference\) \{\s*#angle-pad\.live:not\(\.drawing\) \.pad-halo \{ animation: pad-pulse/);
+  // Heat: nothing on the pad animates inside the SVG or runs a runtime blur filter while a cut is drawn.
+  assert.doesNotMatch(css, /@keyframes pad-core/, 'the centre dot no longer animates inside the SVG');
+  assert.match(src, /<span class="pad-halo"><\/span>/, 'the pulse is an HTML element on its own layer');
+  assert.match(css, /#angle-pad \.pad-halo \{[^}]*will-change: transform, opacity/);
+  const padRules = css.split('\n').filter(l => /#angle-pad \.(pad-glow|pad-dragon|pad-bloom)\b/.test(l)).join('\n');
+  assert.doesNotMatch(padRules, /drop-shadow/, 'no blur filter on the stroke or the corner dragons');
+  assert.match(css, /#angle-pad\.miss \.pad-answer \{[^}]*drop-shadow/, 'the answer glow exists only while shown');
   assert.match(css, /--pad-power/);
 });
 
