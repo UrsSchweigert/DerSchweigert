@@ -34,5 +34,30 @@ export const seedUnit = seed => {
 /** Does this question, at this level and seed, speak in radians? */
 export const asksInRadians = (level, seed) => seedUnit(seed) < radianChance(level);
 
-/** Levels up to 20 keep to the friendly fractions (denominator 12 or less); after that any whole degree goes. */
-export const maxDenominatorFor = level => (level <= 20 ? 12 : null);
+/** Radians are only ever written with a denominator that reduces cleanly: halves, thirds, quarters, sixths. */
+export const FRIENDLY_DENOMINATORS = Object.freeze([1, 2, 3, 4, 6]);
+
+/** Degrees as radians when the fraction is a friendly one (multiples of 30 and 45); null otherwise, and the question stays in degrees. */
+export function friendlyRadianText(degrees) {
+  const text = radianText(degrees, 6);
+  if (text === null) return null;
+  const d = degrees === 0 ? 1 : 180 / gcd(degrees, 180);
+  return FRIENDLY_DENOMINATORS.includes(d) ? text : null;
+}
+
+/** The most an angle may be *named* as, in degrees: one turn (2π) up to level 25, 4π in levels 26-27, 8π from level 28. */
+export const maxNamedDegrees = level => (level <= 25 ? 360 : level <= 27 ? 720 : 1440);
+
+/**
+ * The same ray named with whole extra turns, so the child has to reduce it (13π/6 is π/6, 405° is 45°). Only from level 26;
+ * the result never passes `maxNamedDegrees` and always points the same way. A stable function of the seed.
+ */
+export function withTurns(level, seed, degrees) {
+  if (level < 26) return degrees;
+  const max = maxNamedDegrees(level);
+  const lo = Math.ceil((-max - degrees) / 360);
+  const hi = Math.floor((max - degrees) / 360);
+  if (hi < lo) return degrees;
+  const k = lo + Math.floor(seedUnit(Number(seed) + 7919) * (hi - lo + 1));
+  return degrees + 360 * k;
+}

@@ -4,7 +4,7 @@
 // (bubble-glyphs.test.js checks this for every level).
 import { generateProblem3 } from './levels.js';
 import { t } from '../i18n.js';
-import { asksInRadians, radianText, maxDenominatorFor } from './radians.js';
+import { asksInRadians, radianText, friendlyRadianText, withTurns } from './radians.js';
 
 // The kinds whose bubble names a bare angle, and so can say it in radians (triangle sums stay in degrees).
 const RADIAN_KINDS = new Set(['construct', 'complement', 'supplement', 'clockwise', 'quadrant', 'circle', 'special', 'reference']);
@@ -13,17 +13,21 @@ const namedAngle = p => (['complement', 'supplement', 'clockwise', 'reference'].
 
 export function generateGameProblem3(level, seed, options = {}) {
   const p = generateProblem3(level, seed, options);
-  // From level 11 some questions name their angle in radians; only the words change, the cut is still drawn.
+  // From level 26 a named angle may carry whole extra turns (up to 4π, then 8π): same ray, so the answer is unchanged.
+  const turns = ['quadrant', 'circle', 'reference'].includes(p.kind);
+  const shown = turns ? withTurns(level, seed, namedAngle(p)) : namedAngle(p);
+  // From level 11 some questions name their angle in radians (only the friendly fractions: halves, thirds, quarters,
+  // sixths); only the words change, the cut is still drawn.
   const rad = options.radians !== false && RADIAN_KINDS.has(p.kind) && asksInRadians(level, seed)
-    ? radianText(namedAngle(p), maxDenominatorFor(level)) : null;
+    ? friendlyRadianText(shown) : null;
   const deg = v => rad ?? `${v}°`;
   // The correction after a miss names the cut itself, so in radians it is the target, not the given angle.
   const target = rad ? (radianText(p.target) ?? `${p.target}°`) : `${p.target}°`;
   const sized = ['name', 'side', 'ratio', 'special', 'solve', 'inverse', 'quadrant', 'circle', 'reference', 'locate'].includes(p.kind) ? null : target;
   // The named angle in both units, for kinds the child draws (awkward fractions allowed here: the readout teaches, the question stays friendly).
   const named = ['construct', 'complement', 'supplement', 'clockwise', 'reference'].includes(p.kind) && level >= 11
-    ? radianText(namedAngle(p)) : null;
-  const conversion = named ? `${named} = ${namedAngle(p)}°` : null;
+    ? friendlyRadianText(shown) : null;
+  const conversion = named ? `${named} = ${shown}°` : null;
   const questions = {
     construct: t('c3.q.cut', { n: sized }),
     complement: t('c3.q.complement', { n: deg(p.given) }),
@@ -35,10 +39,10 @@ export function generateGameProblem3(level, seed, options = {}) {
     ratio: p.text,
     solve: p.text,
     inverse: p.text,
-    reference: rad ? t('c3.q.reference', { n: rad }) : p.text,
+    reference: rad ? t('c3.q.reference', { n: rad }) : (shown !== p.given ? t('c3.q.reference', { n: `${shown}°` }) : p.text),
     locate: p.text,
-    quadrant: t('c3.q.quadrant', { n: deg(p.target) }),
-    circle: `${p.fn ?? ''} ${deg(p.target)}`,
+    quadrant: t('c3.q.quadrant', { n: deg(shown) }),
+    circle: `${p.fn ?? ''} ${deg(shown)}`,
     special: `${p.fn ?? ''} ${deg(p.target)}`,
     compare: t('c3.q.compare'),
     name: t('c3.q.name'),
@@ -51,6 +55,10 @@ export function generateGameProblem3(level, seed, options = {}) {
     ...(rad && ['complement', 'supplement', 'clockwise', 'reference'].includes(p.kind) ? { label: rad } : {}),
     ...(rad && p.kind === 'construct' ? { label: rad } : {}),
     radians: Boolean(rad),
+    // The angle the question names, with any extra turns (the answer and the cut use p.target, the same ray).
+    namedDegrees: shown,
+    // The angle drawn inside the bubble gives the answer away; from level 28 the tap questions go without it.
+    graph: !(level >= 28 && ['quadrant', 'circle', 'special'].includes(p.kind)),
     // From level 11 the pad shows the two units side by side after every cut, hit or miss.
     ...(conversion ? { conversion } : {}),
     campaign: 3,
