@@ -1,4 +1,5 @@
 // Tests for ./story-intro.js — when the campaign intro plays.
+import { campaignGlobals } from './campaigns/test-globals.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -397,7 +398,7 @@ function levelClearContext({ level, campaign = 1, shapes = false, finish = async
     startLevel(index) { events.push(`start:${index}`); },
     console: { error() {} },
   };
-  vm.createContext(context);
+  vm.createContext(Object.assign(context, campaignGlobals));
   vm.runInContext(clearSource, context);
   return { context, events };
 }

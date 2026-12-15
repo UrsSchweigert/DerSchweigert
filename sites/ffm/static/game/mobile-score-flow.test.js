@@ -1,3 +1,4 @@
+import { campaignGlobals } from './campaigns/test-globals.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -40,7 +41,7 @@ function setup({ level = 1, fail = false } = {}) {
     startLevel(index) { context.nextIndex = index; },
     console: { error() {} },
   };
-  vm.createContext(context);
+  vm.createContext(Object.assign(context, campaignGlobals));
   vm.runInContext(clear, context);
   return { context, writes };
 }

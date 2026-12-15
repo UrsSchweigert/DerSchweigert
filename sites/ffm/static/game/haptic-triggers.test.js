@@ -4,6 +4,7 @@
 // main.js is a browser module, so each test extracts the seam it needs and runs
 // it in a bare VM with a recording `globalThis.ffmHaptics`, mirroring the other
 // extracted-function suites.
+import { campaignGlobals } from './campaigns/test-globals.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -34,7 +35,7 @@ function recorder() {
 }
 
 function run(fnSource, context) {
-  vm.createContext(context);
+  vm.createContext(Object.assign(context, campaignGlobals));
   vm.runInContext(fnSource, context);
   return context;
 }

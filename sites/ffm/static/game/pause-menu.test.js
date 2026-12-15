@@ -1,3 +1,4 @@
+import { campaignGlobals } from './campaigns/test-globals.js';
 import { it } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -66,7 +67,7 @@ function setup({ loggedIn = true, app = false, shapes = false, practice = false,
     async refreshProfileAndLeaderboard() { refreshes++; },
     console: { error() {} },
   };
-  vm.createContext(context);
+  vm.createContext(Object.assign(context, campaignGlobals));
   vm.runInContext(block, context);
   vm.runInContext('pauseGame();', context);
   return {

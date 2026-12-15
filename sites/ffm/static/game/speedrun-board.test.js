@@ -1,3 +1,4 @@
+import { campaignGlobals } from './campaigns/test-globals.js';
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -64,7 +65,7 @@ function boardContext({ board, central, isLoggedIn = true, username = 'me', devi
     formatRunTime: (ms) => `t${ms}`,
     console,
   };
-  vm.createContext(context);
+  vm.createContext(Object.assign(context, campaignGlobals));
   vm.runInContext(functionSource('refreshSpeedrunBoard'), context);
   vm.runInContext(functionSource('reportSpeedrunRun'), context);
   return { context, elements };

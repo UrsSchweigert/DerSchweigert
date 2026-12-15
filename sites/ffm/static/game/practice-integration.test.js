@@ -1,3 +1,4 @@
+import { campaignGlobals } from './campaigns/test-globals.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -43,7 +44,7 @@ test('Progress explains every selected training mode in DE/EN alongside the unsc
     document: { getElementById: id => id === 'practice-description' ? description : null },
     t,
   };
-  vm.createContext(context);
+  vm.createContext(Object.assign(context, campaignGlobals));
   vm.runInContext(fn('renderPracticeDescription'), context);
   for (const locale of ['de', 'en']) {
     setLocale(locale, { persist: false });
@@ -87,7 +88,7 @@ function practiceStartContext(kind, targetProblems = []) {
     t: key => key,
     console: { error() {} },
   };
-  vm.createContext(context);
+  vm.createContext(Object.assign(context, campaignGlobals));
   vm.runInContext(fn('startPracticeSession'), context);
   return { context, started: () => started };
 }
@@ -123,7 +124,7 @@ test('the training tab explains the selected level from its authorized config', 
     getArithmeticOptionCount,
     t,
   };
-  vm.createContext(context);
+  vm.createContext(Object.assign(context, campaignGlobals));
   for (const name of ['levelOperationsLabel', 'loadLevelSummary', 'updatePracticeLevelHint']) {
     vm.runInContext(fn(name), context);
   }
@@ -204,7 +205,7 @@ test('Basics Math explains its exercise set and its unlock', async () => {
     syncPracticeControls: () => { synced++; },
     t,
   };
-  vm.createContext(context);
+  vm.createContext(Object.assign(context, campaignGlobals));
   vm.runInContext(fn('updatePracticeLevelHint'), context);
   vm.runInContext(fn('practiceTableList'), context);
   setLocale('de', { persist: false });
@@ -276,7 +277,7 @@ function basicsStartContext(practiceSet, unlocks) {
     t: key => key,
     console: { error() {} },
   };
-  vm.createContext(context);
+  vm.createContext(Object.assign(context, campaignGlobals));
   vm.runInContext(fn('startPracticeSession'), context);
   return { context, started };
 }
@@ -309,7 +310,7 @@ test('a Basics session redraws a question it has already asked', () => {
         : { question: '3 × 3 = ?', answer: 9 };
     },
   };
-  vm.createContext(context);
+  vm.createContext(Object.assign(context, campaignGlobals));
   vm.runInContext(fn('nextBasicsProblem'), context);
   const problem = context.nextBasicsProblem('tables-1-10');
   assert.equal(problem.question, '3 × 3 = ?');
@@ -334,7 +335,7 @@ test('a finished Basics run is stored with its solved count, length and finish t
     renderPracticeResults: () => { context.rendered = true; },
     console: { error() {} },
   };
-  vm.createContext(context);
+  vm.createContext(Object.assign(context, campaignGlobals));
   vm.runInContext(fn('recordCompletedBasicsRun'), context);
   context.recordCompletedBasicsRun({ completed: true });
 
@@ -370,7 +371,7 @@ test('a run stopped early is stored as a stopped run with its played minutes', (
     renderPracticeResults: () => {},
     console: { error() {} },
   };
-  vm.createContext(context);
+  vm.createContext(Object.assign(context, campaignGlobals));
   vm.runInContext(fn('recordCompletedBasicsRun'), context);
   context.recordCompletedBasicsRun({ completed: false });
   const stored = JSON.parse(JSON.stringify(recorded[0]));
@@ -396,7 +397,7 @@ test('a failed write never breaks the completed run', () => {
     renderPracticeResults: () => {},
     console: { error() {} },
   };
-  vm.createContext(context);
+  vm.createContext(Object.assign(context, campaignGlobals));
   vm.runInContext(fn('recordCompletedBasicsRun'), context);
   assert.doesNotThrow(() => context.recordCompletedBasicsRun());
   assert.equal(context.practiceRun.result, undefined);
@@ -406,7 +407,7 @@ test('the run clock ends a Basics run when its time is up, and only then', () =>
   const context = {
     practiceRun: { kind: 'basics', completed: false, durationMs: 60000, elapsedMs: 0 },
   };
-  vm.createContext(context);
+  vm.createContext(Object.assign(context, campaignGlobals));
   vm.runInContext(fn('tickBasicsRunClock'), context);
   assert.equal(context.tickBasicsRunClock(30), false);
   assert.equal(context.practiceRun.elapsedMs, 30000);
@@ -430,7 +431,7 @@ test('a practice session records a Basics run exactly once', () => {
     triggerGameOver: () => calls.push('gameover'),
     savePracticeBadges: () => calls.push('badges'),
   };
-  vm.createContext(context);
+  vm.createContext(Object.assign(context, campaignGlobals));
   vm.runInContext(fn('finishPracticeSession'), context);
   context.finishPracticeSession();
   context.finishPracticeSession();
@@ -445,7 +446,7 @@ test('the completion card names the recorded time only for a recorded run', () =
     t: (key, values) => `${key}|${values.when}`,
     formatBasicsResultTime,
   };
-  vm.createContext(context);
+  vm.createContext(Object.assign(context, campaignGlobals));
   vm.runInContext(fn('renderPracticeRecordLine'), context);
   context.renderPracticeRecordLine();
   assert.equal(line.hidden, false);
@@ -515,7 +516,7 @@ test('targeted misses retain distinct original problems by source level and clea
     practiceOwnerId: () => 'player-a',
     collectTargetedProblems,
   };
-  vm.createContext(context);
+  vm.createContext(Object.assign(context, campaignGlobals));
   vm.runInContext(
     `${fn('clearMissedProblemsForOwner')}\n${fn('rememberMissedProblem')}\n${fn('getTargetedProblems')}`,
     context,
@@ -563,7 +564,7 @@ test('level setup bounds enemy queues and gives every mode the same half-second 
       flushDeferredMusicVolume() {},
       animFrameId: 1, cfg: null,
     };
-    vm.createContext(context);
+    vm.createContext(Object.assign(context, campaignGlobals));
     vm.runInContext(`const SPAWN_INTERVAL_SECONDS = 0.5;\n${fn('finishStartLevel')}`, context);
     context.finishStartLevel(7, { level: 8, chapter: 1, waveSize: 24 });
     return context;
@@ -624,7 +625,7 @@ test('every practice source level goes through authorized level config before se
       finishStartLevel() { finished++; },
       handleLevelConfigError(error) { throw error; },
     };
-    vm.createContext(context);
+    vm.createContext(Object.assign(context, campaignGlobals));
     vm.runInContext(startup, context);
     await context.startLevel(41);
     assert.deepEqual(requested, [[41, false]]);
@@ -648,7 +649,7 @@ test('worked examples render only after authorization and both intro actions sta
       finishStartLevel() { startCount++; },
       clearPendingRecord() {}, setAccountModalVisible() {},
     };
-    vm.createContext(context);
+    vm.createContext(Object.assign(context, campaignGlobals));
     vm.runInContext(`${fn('renderSkillIntro')}\n${fn('showSkillIntro')}\n` +
       `btnSkillIntroContinue.addEventListener('click', () => pendingSkillIntro?.());\n` +
       `btnSkillIntroSkip.addEventListener('click', () => pendingSkillIntro?.());`, context);
@@ -679,7 +680,7 @@ test('denied practice config surfaces an error instead of bypassing entitlement'
     handleLevelConfigError(error) { configError = error; },
     finishStartLevel() { finishCount++; },
   };
-  vm.createContext(context);
+  vm.createContext(Object.assign(context, campaignGlobals));
   vm.runInContext(fn('startLevel'), context);
   await context.startLevel(59);
   assert.equal(configError.statusCode, 403);
@@ -696,7 +697,7 @@ test('practice config errors remain visible and do not write pending campaign re
     updateHUDLogoutVisibility() {},
     authStatusMessage: element(), authStatusModal: { style: {} },
   };
-  vm.createContext(context);
+  vm.createContext(Object.assign(context, campaignGlobals));
   vm.runInContext(fn('handleLevelConfigError'), context);
   context.handleLevelConfigError({ statusCode: 403 }, 59);
   assert.equal(message, 'practice.startFailed');
@@ -721,7 +722,7 @@ test('Shapes timing and hearts cannot leak into the next elite or recovery pract
 test('answer zone is explicitly hidden on title and result transitions and shown on gameplay startup', () => {
   const zone = { hidden: false };
   const context = { document: { getElementById: () => zone } };
-  vm.createContext(context);
+  vm.createContext(Object.assign(context, campaignGlobals));
   vm.runInContext(fn('setAnswerInputVisible'), context);
   context.setAnswerInputVisible(false);
   assert.equal(zone.hidden, true);
@@ -788,7 +789,7 @@ function correctAnswerContext(kind, { hearts = 5, maxHearts = 5, hp = 1 } = {}) 
     platform: { getCurrentLevelConfig: () => ({ level: 1 }) },
     queueProblemActivation: (fiendArg, options) => { context.queued = { fiend: fiendArg, options }; },
   };
-  vm.createContext(context);
+  vm.createContext(Object.assign(context, campaignGlobals));
   vm.runInContext(fn('recordPracticeEncounterDefeated'), context);
   vm.runInContext(fn('shouldPreserveProblemTimer'), context);
   vm.runInContext(fn('handleCorrectAnswer'), context);
@@ -856,7 +857,7 @@ test('assisted and targeted practice leave the clock inactive while timed kinds 
       activeFiend: null, answerClock: { reset() {} },
       input: { setMCOptions(options) { context.options = options; }, enable(mode) { context.mode = mode; } },
     };
-    vm.createContext(context);
+    vm.createContext(Object.assign(context, campaignGlobals));
     vm.runInContext(fn('activatePendingProblem'), context);
     context.activatePendingProblem();
     assert.equal(context.state.timerActive, !['targeted', 'assisted'].includes(kind));
@@ -877,7 +878,7 @@ test('completed bounded practice sessions cannot spawn an eleventh encounter or 
       spawnQueue: [], requeuedFiends: [], fiends: [],
       createFiend() { spawned++; return {}; },
     };
-    vm.createContext(context);
+    vm.createContext(Object.assign(context, campaignGlobals));
     vm.runInContext(spawn, context);
     assert.equal(spawned, 0);
     assert.equal(context.fiends.length, 0);
@@ -891,7 +892,7 @@ test('completed bounded practice sessions cannot spawn an eleventh encounter or 
     spawnQueue: [], requeuedFiends: [], fiends: [],
     createShapesFiend() { shapeSpawns++; return {}; },
   };
-  vm.createContext(context);
+  vm.createContext(Object.assign(context, campaignGlobals));
   vm.runInContext(spawn, context);
   assert.equal(shapeSpawns, 0);
 });
@@ -1000,7 +1001,7 @@ test('badge persistence retries with the captured owner and stable session recei
     t: key => key,
     console: { error() {} },
   };
-  vm.createContext(context);
+  vm.createContext(Object.assign(context, campaignGlobals));
   vm.runInContext(fn('savePracticeBadges'), context);
   await context.savePracticeBadges();
   assert.equal(retryButton.hidden, false);
@@ -1081,7 +1082,7 @@ test('practice completion cannot enter campaign persistence or online score path
     gameOverOverlay: element(), gameOverScore: element(), btnRetryLevel: element(),
     btnReturnTitle: element(), renderAttemptAccomplishment() {}, t: key => key,
   };
-  vm.createContext(context);
+  vm.createContext(Object.assign(context, campaignGlobals));
   vm.runInContext(fn('triggerGameOver'), context);
   context.triggerGameOver(true);
   assert.equal(highScoreWrites, 0);
@@ -1100,7 +1101,7 @@ test('returning from practice clears the separate run flag and shape mode', () =
     refreshProfileAndLeaderboard() {},
     profileUI: null, refreshPracticeBadges() {},
   };
-  vm.createContext(context);
+  vm.createContext(Object.assign(context, campaignGlobals));
   vm.runInContext(fn('returnToTitle'), context);
   context.returnToTitle();
   assert.equal(context.practiceRun, null);
@@ -1133,7 +1134,7 @@ test('audio settings apply and persist effects volume while keeping unverified m
     t: key => key,
     console: { error() {} },
   };
-  vm.createContext(context);
+  vm.createContext(Object.assign(context, campaignGlobals));
   vm.runInContext(`${fn('audioPreferenceStatus')}\n${fn('initializeAudioPreferences')}\n${fn('persistAudioPreferences')}`, context);
   context.initializeAudioPreferences();
   assert.deepEqual(applied, [['effects', 0.4]]);
