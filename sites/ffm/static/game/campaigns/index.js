@@ -14,6 +14,7 @@ import { generateGameProblem3 } from '../campaign3/problem.js';
 import { bossRoundKinds3, isBossRoundLevel3, TOTAL_LEVELS_3 } from '../campaign3/levels.js';
 import { getCampaign3LevelConfig, ABILITY_LEVEL_3 } from '../campaign3/config.js';
 import { campaign3Access } from '../campaign3/access.js';
+import { angleOptionsHtml } from '../campaign3/angle-draw.js';
 import { createCampaignProgress } from './progress.js';
 import { anglesEnabled } from './flags.js';
 
@@ -66,6 +67,7 @@ registerCampaign({
   }),
   i18nPrefix: 'campaign3',
   switchName: 'Angles',
+  optionsHtml: angleOptionsHtml,
   flag: anglesEnabled,
 });
 

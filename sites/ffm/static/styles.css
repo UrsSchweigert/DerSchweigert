@@ -3983,3 +3983,5 @@ body:not(.legal-body) {
 .m2-intro-math { font-size: 1.8em; text-align: center; margin: 0.4em 0; }
 .mc-btn .m2-expr { font-size: 1.15em; justify-content: center; }
 .mc-btn .m2-frac { font-size: 0.85em; }
+/* Campaign III: an answer that is a picture of an angle */
+.mc-btn .angle-opt { display: block; width: 3em; height: 3em; margin: 0 auto; }

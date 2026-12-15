@@ -10,6 +10,7 @@ import {
 } from './level-art.js';
 import { MAX_SHAPE_COUNT } from './shapes.js';
 import { RUNESTONE_HEIGHT, RUNESTONE_WIDTH, drawRunestone } from './runestone.js';
+import { angleDrawing } from './campaign3/angle-draw.js';
 
 export const LOGICAL_PX = 4;
 export const CANVAS_W   = 800;
@@ -320,6 +321,35 @@ export class Renderer {
       const cy=by+padY+row*(cell+gap)+cell/2;
       this._drawShapeIcon(shapeType,cx,cy,cell,isActive);
     }
+  }
+
+  /**
+   * Campaign III (Angles): the bubble draws the angle itself. A line of pixel text, then the
+   * base arm and, unless `showRay` is false, the second arm with a small arc between them.
+   * Used for "what kind?" and "how wide?" (both arms drawn) and for a cut, where only the
+   * base arm shows and the child supplies the second.
+   */
+  drawAngleBubble(x, y, { text = '', base = 0, target = 0, showRay = true } = {}, isActive = true) {
+    const ctx=this.ctx,P=LOGICAL_PX;
+    const art=68,padX=12,padY=8,tW=measurePixelText(text);
+    const bW=Math.max(tW,art*1.5)+padX*2,bH=7*P+padY*2+art+6;
+    let bx=~~(x-bW/2);bx=Math.max(4,Math.min(CANVAS_W-bW-4,bx));
+    const by=~~(y-bH-20);
+    this._drawBubbleChrome(bx,by,bW,bH,isActive);
+    const ink=isActive?'#1020a0':'#303030';
+    if(text)this._text(text,bx+(bW-tW)/2,by+padY+4,ink);
+    const cx=bx+bW/2,cy=by+padY+7*P+6+art/2;
+    const d=angleDrawing({base,target,cx,cy,len:art/2,arcR:art/4});
+    ctx.lineCap='round';
+    if(showRay){
+      ctx.strokeStyle=isActive?"#d02a2a":"#8a8a80";ctx.lineWidth=4;
+      ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(d.rayEnd.x,d.rayEnd.y);ctx.stroke();
+      ctx.strokeStyle=ink;ctx.lineWidth=2;
+      ctx.beginPath();ctx.arc(cx,cy,art/4,d.canvasArc.from,d.canvasArc.to,d.canvasArc.anticlockwise);ctx.stroke();
+    }
+    ctx.strokeStyle=ink;ctx.lineWidth=4;
+    ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(d.baseEnd.x,d.baseEnd.y);ctx.stroke();
+    ctx.fillStyle=ink;ctx.beginPath();ctx.arc(cx,cy,4,0,Math.PI*2);ctx.fill();
   }
 
   // Every counting visual is a runestone, whatever the problem's shapeType says.
