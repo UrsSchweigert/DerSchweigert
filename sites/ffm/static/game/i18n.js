@@ -478,6 +478,9 @@ const DICTIONARY = {
   'campaign.switch.eyebrow2': { en: 'Campaign II', de: 'Abenteuer II' },
   'campaign.switch.title1': { en: 'Arithmetic', de: 'Rechnen' },
   'campaign.switch.title2': { en: 'Genius', de: 'Genie' },
+  'campaign.switch.eyebrow3': { en: 'Campaign III', de: 'Abenteuer III' },
+  'campaign.switch.title3': { en: 'Angles', de: 'Winkel' },
+  'campaign.switch.toAngles': { en: 'Switch to Angles', de: 'Zu Winkel wechseln' },
   'campaign.switch.toGenius': { en: 'Switch to Genius', de: 'Zu Genie wechseln' },
   'campaign.switch.toArithmetic': { en: 'Switch to Arithmetic', de: 'Zu Rechnen wechseln' },
   'campaign.switch.try': { en: 'Try Genius: 3 levels free', de: 'Genie testen: 3 Level gratis' },
@@ -485,6 +488,8 @@ const DICTIONARY = {
   'campaign.emblem.web': { en: 'Campaign II: Genius. Change it in your profile.', de: 'Abenteuer II: Genie. Wechsle es in deinem Profil.' },
   'campaign2.continueAt': { en: 'Campaign II: continue at Level {level}', de: 'Abenteuer II: weiter bei Level {level}' },
   'campaign2.complete': { en: 'Campaign II complete — replay from the start', de: 'Abenteuer II geschafft — spiele von vorn' },
+  'campaign3.continueAt': { en: 'Campaign III: continue at Level {level}', de: 'Abenteuer III: weiter bei Level {level}' },
+  'campaign3.complete': { en: 'Campaign III complete — replay from the start', de: 'Abenteuer III geschafft — spiele von vorn' },
   'campaign2.note.web': {
     en: 'Campaign II (fractions, powers, roots and logarithms): levels 1–3 are free. The rest is included with a subscription.',
     de: 'Abenteuer II (Brüche, Potenzen, Wurzeln und Logarithmen): Level 1–3 sind gratis. Der Rest ist im Abo enthalten.',

@@ -71,3 +71,40 @@ test('main.js no longer branches on the campaign number for rules the registry o
   assert.doesNotMatch(main, /cfg\.campaign === 2 \? (bossRoundKinds2|getSkillIntro2|isBossRoundLevel2)/);
   assert.doesNotMatch(main, /state\.campaign === 2 \? TOTAL_LEVELS_2/);
 });
+
+test('Campaign III is registered but offered only through its flag', async () => {
+  assert.deepEqual(enabledCampaignIds(), [1, 2]);
+  assert.deepEqual(enabledCampaignIds({ search: '?angles=1' }), [1, 2, 3]);
+  assert.deepEqual(enabledCampaignIds({ search: '?trig=1' }), [1, 2], 'the Trig flag does not open Angles');
+  const entry = campaignEntry(3);
+  assert.equal(entry.id, 3);
+  assert.equal(entry.clientSide, true);
+  assert.equal(totalLevelsOf(3), 30);
+  assert.equal(entry.config(1).campaign, 3);
+});
+
+test('Angles cannot be released while its access is still the placeholder', async () => {
+  const { CAMPAIGN3_ACCESS_IS_PLACEHOLDER } = await import('../campaign3/access.js');
+  if (ANGLES_ENABLED) assert.equal(CAMPAIGN3_ACCESS_IS_PLACEHOLDER, false, 'decide how Angles is sold before flipping ANGLES_ENABLED');
+});
+
+test('the switch has its English and German words for every registered campaign', () => {
+  const i18n = readFileSync(new URL('../i18n.js', import.meta.url), 'utf8');
+  for (const id of [1, 2, 3]) {
+    for (const key of [`campaign.switch.eyebrow${id}`, `campaign.switch.title${id}`]) {
+      assert.match(i18n, new RegExp(`'${key.replace(/\./g, '\\.')}': \\{ en: '[^']+', de: '[^']+' \\}`), key);
+    }
+  }
+  for (const id of [2, 3]) {
+    const { i18nPrefix, switchName } = campaignEntry(id);
+    for (const key of [`${i18nPrefix}.continueAt`, `${i18nPrefix}.complete`, `campaign.switch.to${switchName}`]) {
+      assert.match(i18n, new RegExp(`'${key.replace(/\./g, '\\.')}': \\{ en: '[^']+', de: '[^']+' \\}`), key);
+    }
+  }
+});
+
+test('the switch button goes round the released campaigns and back to Campaign I', () => {
+  const main = readFileSync(new URL('../main.js', import.meta.url), 'utf8');
+  assert.match(main, /function nextCampaignId\(current\) \{\s*const ids = enabledCampaignIds\(\);\s*return ids\.find\(id => id > current\) \?\? 1;/);
+  assert.match(main, /chooseCampaign\(nextCampaignId\(selectedCampaign\)\);/);
+});

@@ -382,7 +382,7 @@ function levelClearContext({ level, campaign = 1, shapes = false, finish = async
     renderAttemptAccomplishment() {},
     createCompletionId: () => 'completion-1',
     createLevelCompletion: () => async () => { if (!events.includes('saved')) events.push('saved'); return null; },
-    campaign2Progress: () => ({ markCleared() {} }),
+    campaign2Progress: () => ({ markCleared() {} }), campaignProgress: () => ({ markCleared() {} }),
     TOTAL_LEVELS: 60, TOTAL_LEVELS_2: 40,
     platform: { isApp: true, isLoggedIn: false },
     t: (key) => key,

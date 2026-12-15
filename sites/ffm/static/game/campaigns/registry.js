@@ -12,6 +12,13 @@
 //   exactAnswers  answers are compared as text keys ("7/12") instead of integers
 //   abilityLevel  fixed hero ability level, or null when abilities are earned by level
 //   flag          (opts) -> boolean: whether the campaign may be offered at all
+// Client-side campaigns (clientSide: true) also say how a player gets in and where they are:
+//   config        (level) -> the level config, shaped like Campaign I's
+//   freeLevels    how many levels open without access
+//   access        ({platform, premiumAccess, ownedProductIds}) -> {granted, reason}
+//   progress      ({playerId}) -> the device-local progress store (campaigns/progress.js)
+//   i18nPrefix    'campaign2': the title line keys `<prefix>.continueAt` and `<prefix>.complete`
+//   switchName    the name in the switch button's `campaign.switch.to<Name>` key
 //
 // Campaigns register themselves with registerCampaign (campaigns/register-*.js); the lookups
 // below fall back to Campaign I, the campaign every player can always play.
@@ -23,7 +30,7 @@ export function registerCampaign(entry) {
   if (!Number.isInteger(entry?.id) || entry.id < 1) throw new RangeError('A campaign needs an integer id >= 1');
   if (!Number.isInteger(entry.totalLevels) || entry.totalLevels < 1) throw new RangeError('A campaign needs totalLevels');
   if (campaigns.has(entry.id)) throw new Error(`Campaign ${entry.id} is already registered`);
-  campaigns.set(entry.id, Object.freeze({ clientSide: false, exactAnswers: false, abilityLevel: null, flag: () => true, ...entry }));
+  campaigns.set(entry.id, Object.freeze({ clientSide: false, exactAnswers: false, abilityLevel: null, freeLevels: 0, flag: () => true, ...entry }));
 }
 
 /** The entry for an id, or Campaign I for anything unknown (a stale stored choice, a bad cfg). */
