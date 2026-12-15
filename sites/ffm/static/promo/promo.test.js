@@ -962,3 +962,17 @@ test('prices: Campaign I 2,99 EUR and Campaign II 1,99 EUR, each its own purchas
   assert.match(html, /data-i18n="prices\.c3\.name"/);
   assert.match(html, /href="#winkel"/);
 });
+
+test('the hero phone carries three translated adventure flags that link to their sections', () => {
+  const hero = html.match(/<figure class="hero-phone">[\s\S]*?<\/figure>/)[0];
+  for (const [cls, target, key] of [['arith', '#abenteuer1', 'flags.arith'], ['genius', '#genie', 'flags.genius'], ['angles', '#winkel', 'flags.angles']]) {
+    assert.match(hero, new RegExp(`<a class="flag flag--${cls}" href="${target}"`), cls);
+    assert.match(hero, new RegExp(`data-i18n="${key}"`), `${key} is translated`);
+    assert.ok(existsSync(join(webRoot, `/promo/art/ui/flag-${cls}.webp`)), `${cls} flag art ships`);
+    assert.ok(html.includes(`id="${target.slice(1)}"`), `${target} exists`);
+  }
+  assert.match(hero, /data-i18n-aria-label="flags\.label"/);
+  for (const key of ['flags.label', 'flags.arith', 'flags.genius', 'flags.angles']) {
+    assert.match(js, new RegExp(`'${key.replace('.', '\\.')}': \\{ de: '[^']+', en: '[^']+' \\}`), key);
+  }
+});
