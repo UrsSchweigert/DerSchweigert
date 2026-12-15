@@ -2751,8 +2751,8 @@ async function renderCampaignSwitch() {
   if (emblem) {
     emblem.hidden = wrap.hidden;
     emblem.dataset.campaign = String(selectedCampaign);
-    // The picture names the campaign being played.
-    for (const [selector, key] of [['.campaign-switch-eyebrow', `campaign.switch.eyebrow${selectedCampaign}`], ['.campaign-switch-title', `campaign.switch.title${selectedCampaign}`]]) {
+    // The picture names the campaign being played; the pennants carry its number, so it has no "Campaign III" line.
+    for (const [selector, key] of [['.campaign-switch-title', `campaign.switch.title${selectedCampaign}`]]) {
       const el = emblem.querySelector(selector);
       if (el) { el.dataset.i18n = key; el.textContent = t(key); }
     }

@@ -257,7 +257,10 @@ test('the title emblem names the campaign being played, not always Genius', asyn
   const { readFile } = await import('node:fs/promises');
   const main = await readFile(new URL('./main.js', import.meta.url), 'utf8');
   assert.match(main, /emblem\.querySelector\(selector\)/);
-  assert.match(main, /`campaign\.switch\.eyebrow\$\{selectedCampaign\}`/);
+  // The pennants carry the number: the title picture has no "Campaign III" line (the switch keeps its own).
+  const emblemHtml = html.slice(html.indexOf('id="campaign-emblem"'), html.indexOf('</button>', html.indexOf('id="campaign-emblem"')));
+  assert.doesNotMatch(emblemHtml, /campaign-switch-eyebrow/);
+  assert.doesNotMatch(main, /\['\.campaign-switch-eyebrow'/);
   assert.match(main, /`campaign\.switch\.title\$\{selectedCampaign\}`/);
   const { _resetForTests, setLocale, t } = await import('./i18n.js');
   _resetForTests();
