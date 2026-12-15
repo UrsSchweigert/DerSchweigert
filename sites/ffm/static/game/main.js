@@ -2649,8 +2649,8 @@ function refreshLevelGrid() {
     if (emblem) {
       // No Players page on the web: the picture opens the profile instead.
       emblem.removeAttribute('data-title-target');
-      emblem.dataset.i18nAriaLabel = 'campaign.emblem.web';
-      emblem.setAttribute('aria-label', t('campaign.emblem.web'));
+      emblem.dataset.i18nAriaLabel = campaignEmblemKey(selectedCampaign, true);
+      emblem.setAttribute('aria-label', t(campaignEmblemKey(selectedCampaign, true)));
       emblem.addEventListener('click', () => {
         if (!platform.isLoggedIn) return;
         showAccountTab(tabAccountProfile, accountProfilePanel);
@@ -2658,6 +2658,10 @@ function refreshLevelGrid() {
       });
     }
   }
+}
+// The emblem's spoken label: Campaign II's keys keep their names, later campaigns add a number.
+function campaignEmblemKey(campaign, web) {
+  return `campaign.emblem${campaign > 2 ? campaign : ''}${web ? '.web' : ''}`;
 }
 // One row per released campaign, the played one marked with a filled dot. A row picks that campaign
 // directly (the dragon button above still goes round them in turn).
@@ -2750,7 +2754,19 @@ async function renderCampaignSwitch() {
   // The title shows the Campaign II picture only to a player who chose it; the switch itself
   // is in the player dialog (app) or the profile (web).
   const emblem = document.getElementById('campaign-emblem');
-  if (emblem) emblem.hidden = wrap.hidden || selectedCampaign === 1;
+  if (emblem) {
+    emblem.hidden = wrap.hidden || selectedCampaign === 1;
+    // The picture names the campaign being played (its markup starts as Campaign II).
+    for (const [selector, key] of [['.campaign-switch-eyebrow', `campaign.switch.eyebrow${selectedCampaign}`], ['.campaign-switch-title', `campaign.switch.title${selectedCampaign}`]]) {
+      const el = emblem.querySelector(selector);
+      if (el && selectedCampaign !== 1) { el.dataset.i18n = key; el.textContent = t(key); }
+    }
+    if (selectedCampaign !== 1) {
+      const labelKey = campaignEmblemKey(selectedCampaign, !platform.isApp);
+      emblem.dataset.i18nAriaLabel = labelKey;
+      emblem.setAttribute('aria-label', t(labelKey));
+    }
+  }
   renderTitleDifficulties();
   // The Levels page follows the campaign too, not only the title line.
   refreshLevelGrid();
