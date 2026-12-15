@@ -106,3 +106,16 @@ test('the pad gives way to a short screen instead of wrapping off the right edge
   assert.match(css, /app-encounter-sword:nth-child\(even\) \{\s*grid-column: 3;/);
   assert.doesNotMatch(css, /max-height: 720px\)[\s\S]{0,300}app-encounter-swords \{ display: none/);
 });
+
+test('while drawing, the status header compacts so the circle gets the height', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const css = await readFile(new URL('../../styles.css', import.meta.url), 'utf8');
+  const block = /@media \(orientation: portrait\) \{\s*html\.draw-mode #gameplay-chrome \{[\s\S]*?\n\}\n/.exec(css)?.[0] ?? '';
+  assert.ok(block, 'a portrait draw-mode block exists');
+  assert.match(block, /\.gameplay-readouts \{[^}]*font-size: 12px/, 'the readouts shrink');
+  assert.match(block, /#encounter-progress \{ display: none; \}/, 'the swords already count the fiends');
+  // The pause button keeps its touch target: nothing in the block shrinks it.
+  assert.doesNotMatch(block, /btn-pause-game/);
+  // The sword stacks follow the pad's real diameter.
+  assert.match(css, /grid-auto-rows: calc\(var\(--pad-d, 156px\) \/ 13\)/);
+});
