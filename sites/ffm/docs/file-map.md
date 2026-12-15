@@ -50,7 +50,10 @@ phone show `#rotate-hint`. Every Angles question is drawn for now (`campaigns/in
 `PAD_KINDS_3`: cuts, complement and supplement partners with a dashed "wall" arm, clockwise cuts); the tap-to-name and tap-to-measure kinds return when they get a drawn
 answer. `campaign3/triangle-draw.js` draws the right triangle for the "name the gold side" questions
 (`displayMode: 'triangle'`, answered by tapping a word; a problem's own `inputMode` overrides the
-level's, so one level can mix drawing and tapping). Not built yet: the slash effect, the big-monster dial, skill intros.
+level's, so one level can mix drawing and tapping). Act 5 (levels 21-25, `levels.js` `drawRatio`,
+`drawSpecial`, `drawSolve`, `drawInverse`) answers with Campaign II's exact keys (`"3/5"`, `"√3/2"`, rendered by
+`campaign2/math-render.js` `answerHtml` in `angle-draw.js`); `inverse` (an angle from its ratio) is drawn on the
+pad. Not built yet: act 6 (levels 26-30), the slash effect, the big-monster dial, skill intros.
 
 ### Change a practice mode or add one
 
