@@ -228,3 +228,12 @@ test('the first free Campaign II levels open without the subscription or purchas
   assert.ok(gate.indexOf('entry.freeLevels') < gate.indexOf('getCampaignAccessNow'), 'the free check comes before the access check');
   assert.match(i18n, /'campaign\.switch\.try'/, 'a player without access is invited to try Genius, not told to unlock it');
 });
+
+test('the switch lists every released campaign as a radio row, the played one checked', () => {
+  assert.match(html, /<div class="campaign-list" id="campaign-list" role="radiogroup"/);
+  const render = main.slice(main.indexOf('function renderCampaignList()'), main.indexOf('async function renderCampaignSwitch()'));
+  assert.match(render, /enabledCampaignIds\(\)\.map\(id =>/);
+  assert.match(render, /setAttribute\('aria-checked', String\(id === selectedCampaign\)\)/);
+  assert.match(render, /chooseCampaign\(id\);\s*renderCampaignSwitch\(\);/);
+  assert.match(main, /renderCampaignList\(\);\s*set\('genius-eyebrow'/, 'the list is redrawn with the switch');
+});

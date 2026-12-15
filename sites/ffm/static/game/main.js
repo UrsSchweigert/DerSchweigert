@@ -2591,6 +2591,33 @@ function refreshLevelGrid() {
     }
   }
 }
+// One row per released campaign, the played one marked with a filled dot. A row picks that campaign
+// directly (the dragon button above still goes round them in turn).
+function renderCampaignList() {
+  const list = document.getElementById('campaign-list');
+  if (!list) return;
+  list.replaceChildren(...enabledCampaignIds().map(id => {
+    const row = document.createElement('button');
+    row.type = 'button';
+    row.className = 'campaign-list-row';
+    row.setAttribute('role', 'radio');
+    row.setAttribute('aria-checked', String(id === selectedCampaign));
+    row.dataset.campaign = String(id);
+    const dot = document.createElement('span');
+    dot.className = 'campaign-list-dot';
+    dot.setAttribute('aria-hidden', 'true');
+    const name = document.createElement('span');
+    name.className = 'campaign-list-name';
+    name.textContent = `${t(`campaign.switch.eyebrow${id}`)}: ${t(`campaign.switch.title${id}`)}`;
+    row.append(dot, name);
+    row.addEventListener('click', () => {
+      if (levelStarting || pendingSkillIntro) return;
+      chooseCampaign(id);
+      renderCampaignSwitch();
+    });
+    return row;
+  }));
+}
 async function renderCampaignSwitch() {
   const wrap = document.getElementById('genius-campaign');
   const button = document.getElementById('genius-campaign-btn');
@@ -2612,6 +2639,7 @@ async function renderCampaignSwitch() {
       const el = document.getElementById(id);
       if (el) { el.dataset.i18n = key; el.textContent = t(key); }
     };
+    renderCampaignList();
     set('genius-eyebrow', `campaign.switch.eyebrow${selectedCampaign}`);
     set('genius-title', `campaign.switch.title${selectedCampaign}`);
     // The status line names where the button goes next: Arithmetic, Genius (or its free taste), Angles.
