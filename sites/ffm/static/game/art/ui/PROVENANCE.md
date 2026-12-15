@@ -69,10 +69,11 @@ Pixel art, to match the gold dragons that line the spell bar (`static/game/asset
 
 | File | Size | SHA-256 prefix |
 | --- | --- | --- |
-| `pad-corner.webp` | 200x203, alpha, lossless | `7f7a1d57d4e8` |
+| `pad-corner.webp` | 200x203, alpha, lossless | `a4cbd9db25d2` |
 | `pad-scales.webp` | 176x176, lossless | `dcaedaa97569` |
 
-`pad-scales.webp` fills the pad's disc; `pad-corner.webp` is the top-left corner dragon, mirrored by CSS into the
+The soft drop shadow under the corner dragon is baked into `pad-corner.webp` (it was a runtime CSS `drop-shadow`,
+which a phone has to redraw whenever the pad repaints). `pad-scales.webp` fills the pad's disc; `pad-corner.webp` is the top-left corner dragon, mirrored by CSS into the
 other three corners (`styles.css`, `#angle-pad .pad-dragon`; markup in `campaign3/angle-pad.js`). Both are drawn with
 `image-rendering: pixelated`. Both ship in the apps (`mobile/scripts/bundle-check.mjs`).
 

@@ -58,12 +58,14 @@ export function createAnglePad({ doc = document, parent, before = null, onStroke
     + '<line class="pad-ghost" x1="50" y1="50" x2="50" y2="50"/>'
     + '<polyline class="pad-answer" points=""/>'
     + '<polygon class="pad-spikes" points=""/>'
+    + '<polyline class="pad-bloom" points=""/>'
     + '<polyline class="pad-glow" points=""/>'
     + '<polyline class="pad-stroke" points=""/>'
     + `<g class="pad-sparks">${'<circle class="pad-spark" cx="0" cy="0" r="0"/>'.repeat(MAX_SPARKS)}</g>`
     + '<text class="pad-label" x="50" y="50"></text>'
-    + '<circle class="pad-halo" cx="50" cy="50" r="5"/>'
     + '<circle class="pad-vertex" cx="50" cy="50" r="3"/></svg>'
+    // The breathing centre is HTML, not SVG: see styles.css (.pad-halo).
+    + '<span class="pad-halo"></span>'
     // Four gilded dragons, one image mirrored into each corner of the square (CSS, styles.css).
     + ['tl', 'tr', 'bl', 'br'].map(c => `<span class="pad-dragon pad-dragon--${c}"></span>`).join('')
     + '<p class="pad-hint" role="status"></p>';
@@ -72,6 +74,7 @@ export function createAnglePad({ doc = document, parent, before = null, onStroke
   const ghost = root.querySelector('.pad-ghost');
   const stroke = root.querySelector('.pad-stroke');
   const glow = root.querySelector('.pad-glow');
+  const bloom = root.querySelector('.pad-bloom');
   const answerLine = root.querySelector('.pad-answer');
   const spikes = root.querySelector('.pad-spikes');
   const sparkEls = [...root.querySelectorAll('.pad-spark')];
@@ -130,6 +133,7 @@ export function createAnglePad({ doc = document, parent, before = null, onStroke
     const pts = points.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
     stroke.setAttribute('points', pts);
     glow.setAttribute('points', pts);
+    bloom.setAttribute('points', pts);
     spikes.setAttribute('points', spikeOutline(points));
   };
   // A stroke that grows: the glow, the sparks at the fingertip and the buzz under it all strengthen with its length.
@@ -148,6 +152,7 @@ export function createAnglePad({ doc = document, parent, before = null, onStroke
   const toPad = e => clientToPad(e.clientX, e.clientY, root.getBoundingClientRect(), PAD_SIZE);
 
   function finish(press) {
+    root.classList.remove('drawing');
     const taken = points;
     points = [];
     pointerId = null;
@@ -182,6 +187,7 @@ export function createAnglePad({ doc = document, parent, before = null, onStroke
     pointerId = e.pointerId;
     try { root.setPointerCapture?.(e.pointerId); } catch { /* a synthetic pointer cannot be captured */ }
     setHint('');
+    root.classList.add('drawing');
     points = [toPad(e)];
     buzzed = 0;
     paint();
@@ -233,6 +239,7 @@ export function createAnglePad({ doc = document, parent, before = null, onStroke
       clearFlash();
       problem = { base, target, messages, result };
       keyOffset = 0;
+      root.classList.remove('drawing');
       points = []; pointerId = null; buzzed = 0; head = null; sparks.clear(); drawSparks();
       root.style.setProperty('--pad-power', '0');
       paint();
@@ -250,7 +257,7 @@ export function createAnglePad({ doc = document, parent, before = null, onStroke
     setActive(on) {
       active = Boolean(on);
       root.classList.toggle('live', active);
-      if (!active) { points = []; pointerId = null; paint(); }
+      if (!active) { root.classList.remove('drawing'); points = []; pointerId = null; paint(); }
     },
     hide() { active = false; root.hidden = true; clearTimeout(timer); clearFlash(); },
     reject(reason) { setHint(problem.messages?.[reason] ?? ''); },
