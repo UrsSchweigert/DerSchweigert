@@ -5930,7 +5930,7 @@ function gameLoop(ts) {
         renderer.drawTriangleBubble(f.x, f.y - 20 * LOGICAL_PX, {
           text: f.problem.question, shape: f.problem.shape, highlight: f.problem.highlight,
         }, f === activeFiend);
-      } else if (f.problem.displayMode === 'angle' && f.state !== 'reveal') {
+      } else if (f.problem.displayMode === 'angle' && f.problem.graph !== false && f.state !== 'reveal') {
         // Angles: a cut shows only its base arm (the child draws the other); the rest show both.
         renderer.drawAngleBubble(f.x, f.y - 20 * LOGICAL_PX, {
           text: f.problem.question, base: f.problem.base, target: f.problem.target, showRay: f.problem.inputMode !== 'swipe',

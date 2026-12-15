@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { radianChance, radianText, asksInRadians, seedUnit, maxDenominatorFor } from './radians.js';
+import { radianChance, radianText, asksInRadians, seedUnit, friendlyRadianText, maxNamedDegrees, withTurns } from './radians.js';
 import { generateGameProblem3 } from './problem.js';
 import { pixelGlyphs } from '../renderer.js';
 
@@ -17,9 +17,49 @@ test('degrees become reduced multiples of pi', () => {
   assert.equal(radianText(12.5), null);
 });
 
-test('early radians keep to friendly fractions', () => {
-  assert.equal(radianText(10, maxDenominatorFor(15)), null);
-  assert.equal(radianText(10, maxDenominatorFor(25)), 'π/18');
+test('radians are only written when the fraction reduces to halves, thirds, quarters or sixths', () => {
+  assert.equal(friendlyRadianText(10), null);
+  assert.equal(friendlyRadianText(70), null);
+  assert.equal(friendlyRadianText(130), null);
+  assert.equal(friendlyRadianText(15), null);
+  assert.equal(friendlyRadianText(150), '5π/6');
+  assert.equal(friendlyRadianText(135), '3π/4');
+  assert.equal(friendlyRadianText(-300), '-5π/3');
+  assert.equal(friendlyRadianText(1440), '8π');
+});
+
+test('named reach: 2π to level 25, 4π in 26-27, 8π from 28, same ray as the cut', () => {
+  assert.equal(maxNamedDegrees(25), 360);
+  assert.equal(maxNamedDegrees(27), 720);
+  assert.equal(maxNamedDegrees(28), 1440);
+  assert.equal(withTurns(25, 5, 50), 50);
+  for (let level = 26; level <= 30; level++) for (let seed = 0; seed < 300; seed++) {
+    const v = withTurns(level, seed, 50);
+    assert.ok(Math.abs(v) <= maxNamedDegrees(level));
+    assert.equal(((v - 50) % 360 + 360) % 360, 0);
+  }
+});
+
+test('every radian wording in the late levels has a friendly denominator and stays within 8π', () => {
+  for (let level = 11; level <= 30; level++) for (let seed = 1; seed < 250; seed++) {
+    const q = generateGameProblem3(level, seed).question;
+    for (const m of q.matchAll(/(-?\d*)π(?:\/(\d+))?/g)) {
+      assert.ok([undefined, '2', '3', '4', '6'].includes(m[2]), q);
+      assert.ok(Math.abs(Number(m[1] === '' ? 1 : m[1] === '-' ? 1 : m[1])) <= 48, q);
+    }
+  }
+});
+
+test('from level 28 quadrant and circle questions go without the picture, before that they keep it', () => {
+  let late = 0;
+  for (let seed = 1; seed < 300; seed++) {
+    for (const level of [26, 27, 28, 29, 30]) {
+      const p = generateGameProblem3(level, seed);
+      if (!['quadrant', 'circle', 'special'].includes(p.kind)) continue;
+      if (level >= 28) { assert.equal(p.graph, false); late++; } else assert.equal(p.graph, true);
+    }
+  }
+  assert.ok(late > 0);
 });
 
 test('the choice is stable per seed and its share follows the level', () => {
@@ -118,8 +158,8 @@ test('from level 11 a drawn question shows both units for the cut it names, hit 
     if (p.conversion) {
       seen++;
       assert.match(p.conversion, /^-?\d*π(\/\d+)? = -?\d+°$/);
-      assert.equal(p.conversion, `${radianText(p.target)} = ${p.target}°`);
+      assert.equal(p.conversion, `${friendlyRadianText(p.target)} = ${p.target}°`);
     }
   }
-  assert.ok(seen > 250, 'level 12 cuts are multiples of 15, so nearly all have a readout');
+  assert.ok(seen > 40, 'level 12 cuts are multiples of 15; the ones that are not multiples of 30 or 45 stay in degrees');
 });
