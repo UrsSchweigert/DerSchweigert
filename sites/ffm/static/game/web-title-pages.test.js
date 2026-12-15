@@ -37,7 +37,7 @@ test('the web 📈 history page is filled from the account score history', () =>
   assert.match(body, /if \(platform\.isApp\) return;/);
   assert.match(body, /scoreHistory\.loginRequired/);
   assert.match(body, /renderScoreHistory\(webScoreHistory, personalScoreHistoryChart\)/);
-  assert.match(body, /renderPersonalBest\(currentProfile, personalCompletedOverview\)/);
+  assert.match(body, /renderPersonalBest\(profileForCampaign\(currentProfile\), personalCompletedOverview\)/);
   const refresh = main.match(/async function refreshProfileAndLeaderboard\(\) \{[\s\S]*?\n\}/)?.[0];
   assert.equal((refresh.match(/renderWebHistoryPage\(\);/g) || []).length, 2, 'guest and logged-in paths both render it');
   assert.match(main, /onLocaleChange\(\(\) => \{[\s\S]*?renderWebHistoryPage\(\);/);

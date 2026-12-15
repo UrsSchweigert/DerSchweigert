@@ -160,6 +160,23 @@ describe('web platform adapter', () => {
     assert.equal(webPlatform.isLoggedIn, false);
   });
 
+  it('addresses a client-side campaign by name and leaves Campaign I requests as they were', async () => {
+    calls.length = 0;
+    await webPlatform.postHighScore(900, 7, 3);
+    assert.equal(calls[0].url, 'https://game.example/api/high-score');
+    assert.deepEqual(JSON.parse(calls[0].options.body), { score: 900, level: 7, campaign: 3 });
+    await webPlatform.postHighScore(900, 7, 1);
+    assert.deepEqual(JSON.parse(calls[1].options.body), { score: 900, level: 7 });
+    await webPlatform.getScoreHistory(2);
+    assert.equal(calls[2].url, 'https://game.example/api/profile/score-history?campaign=2');
+    await webPlatform.getLeaderboard(undefined, 3);
+    assert.equal(calls[3].url, 'https://game.example/api/leaderboard?campaign=3');
+    await webPlatform.getLeaderboard(2024, 2);
+    assert.equal(calls[4].url, 'https://game.example/api/leaderboard?first_grade_year=2024&campaign=2');
+    await webPlatform.getLeaderboard(2024);
+    assert.equal(calls[5].url, 'https://game.example/api/leaderboard?first_grade_year=2024');
+  });
+
   it('delegates score, history and billing calls to the existing api.js routes', async () => {
     calls.length = 0;
     await webPlatform.postHighScore(1234, 2);

@@ -3950,6 +3950,9 @@ body:not(.legal-body) {
  * picture's 33px frame at a readable size, so it is the caption under the switch (the
  * button's aria-describedby) and keeps a size of its own that is easy to read. */
 .campaign-list { display: flex; flex-direction: column; gap: 6px; width: min(100%, 320px); margin: 8px auto 0; }
+/* The same list on the leaderboard, history and progress pages: it sits above the scores it selects. */
+.campaign-list--page { margin: 0 auto 10px; }
+.campaign-list--page[hidden] { display: none; }
 .campaign-list-row {
   display: flex; align-items: center; gap: 10px; padding: 8px 12px; min-height: 40px; text-align: left;
   font-family: var(--font-ui); font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase;
