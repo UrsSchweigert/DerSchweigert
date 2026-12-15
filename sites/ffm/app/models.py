@@ -147,7 +147,7 @@ def set_email_verified(username, verified):
 
 def delete_user(username):
     """Permanently delete a user's account: every score item (HIGHSCORE,
-    LEVEL#*, HIST#*, SPEEDRUN#*), the PROFILE item, and its EMAIL# lock — deleted in
+    HIGHSCORE#*, LEVEL#*, HIST#*, HIST<n>#*, SPEEDRUN#*), the PROFILE item, and its EMAIL# lock — deleted in
     that order so a mid-way failure (e.g. a transient DynamoDB error)
     leaves the account still intact/usable rather than half-deleted (profile
     gone but orphaned scores left behind, or vice versa). Raises
@@ -357,25 +357,27 @@ def update_user_first_grade_year(username, first_grade_year):
             UpdateExpression='SET first_grade_year = :v',
             ExpressionAttributeValues={':v': first_grade_year},
         )
-    # Keep the high-score entry in sync (ignore if it doesn't exist yet)
-    try:
-        scores = _scores()
-        if first_grade_year is None:
-            scores.update_item(
-                Key={'pk': f'USER#{username}', 'sk': 'HIGHSCORE'},
-                UpdateExpression='REMOVE first_grade_year',
-                ConditionExpression=Attr('pk').exists(),
-            )
-        else:
-            scores.update_item(
-                Key={'pk': f'USER#{username}', 'sk': 'HIGHSCORE'},
-                UpdateExpression='SET first_grade_year = :v',
-                ExpressionAttributeValues={':v': first_grade_year},
-                ConditionExpression=Attr('pk').exists(),
-            )
-    except ClientError as exc:
-        if exc.response['Error']['Code'] != 'ConditionalCheckFailedException':
-            raise
+    # Keep every campaign's high-score entry in sync (ignore the ones that do not exist yet)
+    scores = _scores()
+    for campaign in CAMPAIGN_IDS:
+        key = {'pk': f'USER#{username}', 'sk': high_score_sk(campaign)}
+        try:
+            if first_grade_year is None:
+                scores.update_item(
+                    Key=key,
+                    UpdateExpression='REMOVE first_grade_year',
+                    ConditionExpression=Attr('pk').exists(),
+                )
+            else:
+                scores.update_item(
+                    Key=key,
+                    UpdateExpression='SET first_grade_year = :v',
+                    ExpressionAttributeValues={':v': first_grade_year},
+                    ConditionExpression=Attr('pk').exists(),
+                )
+        except ClientError as exc:
+            if exc.response['Error']['Code'] != 'ConditionalCheckFailedException':
+                raise
 
 
 def update_user_hero(username, hero):
@@ -472,20 +474,41 @@ def put_level_score(username, level, score, difficulty):
         raise
 
 
-def get_high_score(username):
+# Campaigns keep separate personal bests. Campaign I (Arithmetic) keeps the original item keys, so every
+# score recorded before campaigns existed is read exactly as it always was and is never rewritten;
+# Genius (2) and Angles (3) get items of their own beside it. The history key differs the same way
+# ('HIST#' is campaign I only, so an old query never sees another campaign's entries).
+CAMPAIGN_IDS = (1, 2, 3)
+
+
+def _check_campaign(campaign):
+    if campaign not in CAMPAIGN_IDS:
+        raise ValueError(f'unknown campaign {campaign!r}')
+    return campaign
+
+
+def high_score_sk(campaign=1):
+    return 'HIGHSCORE' if _check_campaign(campaign) == 1 else f'HIGHSCORE#{campaign}'
+
+
+def _history_prefix(campaign=1):
+    return 'HIST#' if _check_campaign(campaign) == 1 else f'HIST{campaign}#'
+
+
+def get_high_score(username, campaign=1):
     """Return {high_score, achieved_at} or None."""
-    resp = _scores().get_item(Key={'pk': f'USER#{username}', 'sk': 'HIGHSCORE'})
+    resp = _scores().get_item(Key={'pk': f'USER#{username}', 'sk': high_score_sk(campaign)})
     item = resp.get('Item')
     if not item:
         return None
     return {'high_score': int(item['high_score']), 'achieved_at': item['achieved_at']}
 
 
-def put_high_score(username, score, first_grade_year=None):
+def put_high_score(username, score, first_grade_year=None, campaign=1):
     """Upsert high score only when score improves. Returns (saved: bool, record: dict)."""
     now = _now()
     item = {
-        'pk': f'USER#{username}', 'sk': 'HIGHSCORE',
+        'pk': f'USER#{username}', 'sk': high_score_sk(campaign),
         'username': username, 'high_score': score, 'achieved_at': now,
     }
     if first_grade_year is not None:
@@ -498,29 +521,29 @@ def put_high_score(username, score, first_grade_year=None):
         return True, {'high_score': score, 'achieved_at': now}
     except ClientError as exc:
         if exc.response['Error']['Code'] == 'ConditionalCheckFailedException':
-            return False, get_high_score(username)
+            return False, get_high_score(username, campaign)
         raise
 
 
-def put_score_history(username, score):
+def put_score_history(username, score, campaign=1):
     """Append a score-history entry. Always writes (unlike put_high_score,
     which only writes on improvement) so the curve reflects every submission."""
     now = _now()
     suffix = uuid.uuid4().hex[:8]
     _scores().put_item(Item={
         'pk': f'USER#{username}',
-        'sk': f'HIST#{now}#{suffix}',
+        'sk': f'{_history_prefix(campaign)}{now}#{suffix}',
         'username': username,
         'score': score,
         'achieved_at': now,
     })
 
 
-def get_score_history(username, limit=SCORE_HISTORY_LIMIT):
+def get_score_history(username, limit=SCORE_HISTORY_LIMIT, campaign=1):
     """Return up to `limit` most recent {score, achieved_at} dicts,
     ordered oldest-to-newest for charting."""
     resp = _scores().query(
-        KeyConditionExpression=Key('pk').eq(f'USER#{username}') & Key('sk').begins_with('HIST#'),
+        KeyConditionExpression=Key('pk').eq(f'USER#{username}') & Key('sk').begins_with(_history_prefix(campaign)),
         ScanIndexForward=False,
         Limit=limit,
     )
@@ -532,8 +555,8 @@ def get_score_history(username, limit=SCORE_HISTORY_LIMIT):
     ]
 
 
-def get_leaderboard(first_grade_year_filter=None):
-    """Scan all-time HIGHSCORE items. Returns (global_entries, grouped_entries).
+def get_leaderboard(first_grade_year_filter=None, campaign=1):
+    """Scan all-time HIGHSCORE items of one campaign. Returns (global_entries, grouped_entries).
 
     Not filtered by recency: `achieved_at` only reflects when a personal best
     was last improved, not when the player last played, so filtering on it
@@ -542,7 +565,7 @@ def get_leaderboard(first_grade_year_filter=None):
     """
     items = []
     kwargs = {
-        'FilterExpression': Attr('sk').eq('HIGHSCORE'),
+        'FilterExpression': Attr('sk').eq(high_score_sk(campaign)),
     }
     resp = _scores().scan(**kwargs)
     items.extend(resp.get('Items', []))
