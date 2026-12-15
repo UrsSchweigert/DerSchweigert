@@ -695,7 +695,7 @@ function createFiend(levelIndex, x) {
     : generateProblem(levelIndex, Date.now(), cfg);
   const spawnIndex = state.fiendsSpawned;
   state.fiendsSpawned++;
-  const fiendTypeKey = String(sampleFiendType(cfg.artLevel ?? cfg.level, spawnIndex) || cfg.fiendType || '').toLowerCase();
+  const fiendTypeKey = String(sampleFiendType(cfg.artLevel ?? cfg.level, spawnIndex, cfg.artFloor) || cfg.fiendType || '').toLowerCase();
   const FiendClass = FIEND_TYPE_CLASS[fiendTypeKey] ?? OPERATOR_FIEND[problem.operation] ?? Slimeling;
   const isElite = Math.random() < GAME_CONFIG.eliteFiendChance;
   const practiceElite = practiceRun?.kind === 'elite';
@@ -717,7 +717,7 @@ function createFiend(levelIndex, x) {
   // instead, for the same reason createShapesFiend does.
   fiend.fiendClassId = cfg.basicsSetId
     ? 1 + Math.floor(Math.random() * FIEND_CLASSES.length)
-    : sampleFiendClassId(cfg.artLevel ?? cfg.level, spawnIndex);
+    : sampleFiendClassId(cfg.artLevel ?? cfg.level, spawnIndex, cfg.artFloor);
   fiend.type = fiendTypeKey;
   audio.prepareFiend?.(fiendTypeKey);
   if (practiceRun && practiceRun.kind !== 'targeted' && problem.operation) {

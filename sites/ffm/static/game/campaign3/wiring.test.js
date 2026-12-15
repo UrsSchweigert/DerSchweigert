@@ -82,3 +82,21 @@ test('every spell from level 1, but the bonuses are earned level by level', asyn
   assert.match(main, /\? bonusForLevel\(bonusLevel\)/);
   assert.doesNotMatch(main, /bonusReadoutsForLevel\(abilityLevel\)|\? bonusForLevel\(abilityLevel\)/);
 });
+
+test('the 50/30/20 fiend mix starts at the campaign\'s own first level, not the one before it', async () => {
+  const { getFiendClassWeights } = await import('../difficulty-classes.js');
+  const { getFiendWeights } = await import('../levels.js');
+  const total = ws => ws.reduce((s, w) => s + w.weight, 0);
+  for (const level of [1, 2, 3, 12, 30]) {
+    const cfg = getCampaign3LevelConfig(level);
+    const classes = getFiendClassWeights(cfg.artLevel, cfg.artFloor);
+    assert.ok(classes.every(w => w.id >= 31), `level ${level} only fields campaign III classes`);
+    assert.equal(classes[0].id, cfg.artLevel);
+    assert.ok(Math.abs(total(classes) - 1) < 1e-9);
+  }
+  assert.deepEqual(getFiendClassWeights(31, 31), [{ id: 31, weight: 1 }]);
+  assert.deepEqual(getFiendClassWeights(33, 31).map(w => w.weight.toFixed(2)), ['0.50', '0.30', '0.20']);
+  assert.ok(getFiendWeights(31, 31).length === 1);
+  // The default is unchanged for Campaigns I and II.
+  assert.equal(getFiendClassWeights(31).length, 3);
+});

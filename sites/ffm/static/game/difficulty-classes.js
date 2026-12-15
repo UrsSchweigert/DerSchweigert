@@ -152,10 +152,12 @@ function classIdForLevel(level) {
   return LEVEL_FIEND_CLASS_ID[clamped] ?? _formulaClassIdForLevel(clamped);
 }
 
-export function getFiendClassWeights(level) {
+// `floor` is the first level of the campaign being played: a campaign that starts partway up the art
+// ladder (Angles, at 31) never borrows the fiends of the level before its own first.
+export function getFiendClassWeights(level, floor = 1) {
   const raw = [{ id: classIdForLevel(level), weight: 0.5 }];
-  if (level - 1 >= 1) raw.push({ id: classIdForLevel(level - 1), weight: 0.3 });
-  if (level - 2 >= 1) raw.push({ id: classIdForLevel(level - 2), weight: 0.2 });
+  if (level - 1 >= floor) raw.push({ id: classIdForLevel(level - 1), weight: 0.3 });
+  if (level - 2 >= floor) raw.push({ id: classIdForLevel(level - 2), weight: 0.2 });
 
   const total = raw.reduce((s, e) => s + e.weight, 0);
   const normalized = raw.map((e) => ({ id: e.id, weight: e.weight / total }));
@@ -182,8 +184,8 @@ function lcg(seed) {
   };
 }
 
-export function sampleFiendClassId(level, spawnIndex) {
-  const weights = getFiendClassWeights(level);
+export function sampleFiendClassId(level, spawnIndex, floor = 1) {
+  const weights = getFiendClassWeights(level, floor);
   // XOR with a distinct constant so this draw doesn't mirror levels.js's
   // sampleFiendType draw for the same (level, spawnIndex) pair.
   const seed = ((level * 100003) ^ (spawnIndex * 7919) ^ 0x9e3779b1) >>> 0;
