@@ -2066,6 +2066,19 @@ button { overflow-wrap: break-word; word-break: normal; hyphens: none; }
 /* Centred copy with a little air above the single action: a calm note rather
    than a wall of left-aligned text. */
 .first-open-notice-card p { text-align: left; }
+.first-open-notice-card .notice-new { border-top: 1px solid rgba(196, 154, 72, 0.35); padding-top: 10px; }
+.first-open-notice-card .notice-new h3 { margin: 0 0 6px; font-size: 1em; color: var(--brass-light); }
+/* The list beside a small screenshot: the picture never pushes the text off a narrow screen. */
+.first-open-notice-card .notice-new-body { display: flex; gap: 12px; align-items: flex-start; }
+.first-open-notice-card .notice-new-body ul { flex: 1 1 0; min-width: 0; margin: 0; padding-left: 1.1em; text-align: left; }
+.first-open-notice-card .notice-new-body li + li { margin-top: 6px; }
+.first-open-notice-card .notice-new-body img {
+  flex: 0 0 auto;
+  width: min(30%, 130px);
+  height: auto;
+  border: 1px solid var(--brass);
+  border-radius: 6px;
+}
 .first-open-notice-card [data-notice-action="continue"] {
   margin-top: 10px;
   /* No double-tap zoom on the one action that closes the dialog. */

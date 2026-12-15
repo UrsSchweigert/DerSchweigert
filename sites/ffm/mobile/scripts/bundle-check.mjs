@@ -54,6 +54,8 @@ export const BUNDLE_FILES = Object.freeze([
   // The Angles drawing pad: dragon-scale disc and the gilded corner dragon (mirrored into all four corners).
   'game/art/ui/pad-scales.webp',
   'game/art/ui/pad-corner.webp',
+  // The "What is new" notice's screenshot.
+  'game/art/ui/whats-new-angles.webp',
   'game/platform.js',
   'game/platform-adapter.js',
   'game/mobile-ui.js',

@@ -177,16 +177,8 @@ const DICTIONARY = {
   // words and describes training instead.
   'notice.title': { en: 'Thank you!', de: 'Danke!' },
   'notice.thanks': {
-    en: 'Thank you for trying Arithmo Slayer.',
-    de: 'Danke, dass du Arithmo Slayer ausprobierst.',
-  },
-  'notice.purpose': {
-    en: 'Mental arithmetic as brain training – at your own pace.',
-    de: 'Kopfrechnen als Gehirntraining – im eigenen Tempo.',
-  },
-  'notice.try': {
-    en: 'Just give it a try: the practice modes are free as well, no account needed.',
-    de: 'Probier es einfach aus: Auch die Übungsarten sind gratis, ohne Konto.',
+    en: 'Thank you for trying Arithmo Slayer – mental arithmetic as brain training, at your own pace.',
+    de: 'Danke, dass du Arithmo Slayer ausprobierst – Kopfrechnen als Gehirntraining, im eigenen Tempo.',
   },
   'notice.unlock': {
     en: 'One purchase unlocks levels {from}–{total} and all hero themes – no subscription, no recurring charges.',
@@ -195,6 +187,20 @@ const DICTIONARY = {
   'notice.unlockAll': {
     en: 'One purchase unlocks the remaining levels and all hero themes – no subscription, no recurring charges.',
     de: 'Ein einmaliger Kauf schaltet alle Level und alle Heldenfarben frei – ohne Abo, ohne laufende Kosten.',
+  },
+  // What changed in this release; bump NOTICE_RELEASE (mobile/game/first-open-notice.js) with the copy.
+  'notice.new.title': { en: 'New in version {version}', de: 'Neu in Version {version}' },
+  'notice.new.scores': {
+    en: 'Detailed high scores for every campaign, level by level, with a chart.',
+    de: 'Detaillierte Highscores für alle Abenteuer – Level für Level, mit Diagramm.',
+  },
+  'notice.new.angles': {
+    en: 'A new campaign: Angles and Trigonometry. Draw each angle with your finger – 30 levels.',
+    de: 'Ein neues Abenteuer: Winkel und Trigonometrie. Zeichne jeden Winkel mit dem Finger – 30 Level.',
+  },
+  'notice.new.shotAlt': {
+    en: 'The drawing pad of the Angles campaign',
+    de: 'Das Zeichenfeld des Abenteuers Winkel',
   },
   'notice.continue': { en: 'Continue', de: 'Weiter' },
   'notice.reopen': { en: 'What is free?', de: 'Was ist kostenlos?' },
