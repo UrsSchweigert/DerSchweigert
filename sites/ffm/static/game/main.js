@@ -5021,7 +5021,9 @@ function activatePendingProblem() {
   if (mode === 'multiple-choice') {
     const mcOptions = fiend.problem.options ??
       [fiend.problem.answer, ...(fiend.problem.distractors || [])].sort(() => Math.random() - 0.5);
-    input.setMCOptions(mcOptions, fiend.problem.optionsHtml ?? null);
+    // A campaign may draw its answers (Angles shows pictures): ask its registry entry, translated now.
+    const optionsHtml = fiend.problem.optionsHtml ?? campaignEntry(campaignIdOf(fiend.problem)).optionsHtml?.(fiend.problem, t) ?? null;
+    input.setMCOptions(mcOptions, optionsHtml);
   }
   input.enable(mode);
 }
@@ -5763,6 +5765,11 @@ function gameLoop(ts) {
     if (f.problem && f.x < FIEND_ENTRY_TRIGGER_X && !f.isDead && f.state !== 'death') {
       if (f.problem.displayMode === 'shapes' && f.state !== 'reveal') {
         renderer.drawShapeBubble(f.x, f.y - 20 * LOGICAL_PX, f.problem.shapeType, f.problem.count, f === activeFiend);
+      } else if (f.problem.displayMode === 'angle' && f.state !== 'reveal') {
+        // Angles: a cut shows only its base arm (the child draws the other); the rest show both.
+        renderer.drawAngleBubble(f.x, f.y - 20 * LOGICAL_PX, {
+          text: f.problem.question, base: f.problem.base, target: f.problem.target, showRay: f.problem.kind !== 'construct',
+        }, f === activeFiend);
       } else if (f.problem.visual && f.state !== 'reveal') {
         renderer.drawStoneSumBubble(f.x, f.y - 20 * LOGICAL_PX, f.problem.visual.a, f.problem.visual.b, f === activeFiend);
       } else {

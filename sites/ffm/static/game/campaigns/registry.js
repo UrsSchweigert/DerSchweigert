@@ -19,6 +19,7 @@
 //   progress      ({playerId}) -> the device-local progress store (campaigns/progress.js)
 //   i18nPrefix    'campaign2': the title line keys `<prefix>.continueAt` and `<prefix>.complete`
 //   switchName    the name in the switch button's `campaign.switch.to<Name>` key
+//   optionsHtml   (problem, t) -> the HTML of each answer button, when a campaign draws its answers
 //
 // Campaigns register themselves with registerCampaign (campaigns/register-*.js); the lookups
 // below fall back to Campaign I, the campaign every player can always play.

@@ -38,7 +38,10 @@ acts 1-2), `config.js`, `problem.js`, `access.js` (a placeholder until the owner
 Angles is sold; `campaigns.test.js` blocks flipping the flag before then). Client-side
 campaigns share the progress store (`campaigns/progress.js`), the Levels page and title
 line, the access gate and the switch button, which goes round the released campaigns.
-Not built yet: drawing the angle in the bubble, the cut pad, the slash effect, intros.
+`campaign3/angle-draw.js` holds the drawing geometry and the answer buttons (a word, a number,
+or a picture of an angle for the tap fallback); `Renderer.drawAngleBubble` draws the angle in
+the bubble. Levels are playable by tapping. Not built yet: the cut pad (swipe), the slash effect,
+the big-monster dial, skill intros.
 
 ### Change a practice mode or add one
 

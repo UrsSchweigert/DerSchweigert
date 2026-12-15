@@ -82,3 +82,18 @@ test('drawShapeBubble keeps all six runestones in one row inside the bubble', ()
   assert.equal(new Set(icons.map((icon) => icon.cy)).size, 1, 'six stones share one row');
   assert.equal(new Set(icons.map((icon) => icon.cx)).size, 6, 'six distinct columns');
 });
+
+test('drawAngleBubble draws the base arm alone for a cut and both arms otherwise', () => {
+  const calls = [];
+  const ctx = new Proxy({ fillRect() {} }, {
+    get: (target, name) => (name in target ? target[name] : (...args) => calls.push([name, ...args])),
+    set: (target, name, value) => { target[name] = value; return true; },
+  });
+  const make = () => { calls.length = 0; const r = new Renderer({ getContext: () => ctx, parentElement: null }); r._drawBubbleChrome = () => {}; r._text = () => {}; return r; };
+  const strokes = () => calls.filter(c => c[0] === 'stroke').length;
+  make().drawAngleBubble(400, 200, { text: 'CUT 65°', base: 0, target: 65, showRay: false });
+  const cutStrokes = strokes();
+  make().drawAngleBubble(400, 200, { text: 'HOW WIDE?', base: 0, target: 65, showRay: true });
+  assert.equal(cutStrokes, 1, 'a cut shows only the base arm');
+  assert.equal(strokes(), 3, 'a drawn angle shows both arms and the arc');
+});
