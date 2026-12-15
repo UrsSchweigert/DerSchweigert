@@ -38,7 +38,7 @@ test('circle: the exact value, with the right sign for the quadrant', () => {
 
 test('reference: the acute angle to the x axis, drawn, and the question does not give the answer away', () => {
   for (const seed of SEEDS) {
-    const p = generateGameProblem3(28, seed);
+    const p = generateGameProblem3(28, seed, { radians: false });
     const given = Number(/(\d+)°/.exec(p.question)[1]);
     const n = norm(given);
     const ref = Math.min(n % 180, 180 - (n % 180));

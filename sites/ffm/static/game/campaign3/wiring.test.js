@@ -40,7 +40,7 @@ test('the degree sign has a glyph, and every bubble and reveal text is drawable'
 test('the game problem keeps the question and its single correct answer key', () => {
   for (let level = 1; level <= IMPLEMENTED_LEVELS_3; level++) {
     for (const seed of SEEDS.slice(0, 40)) {
-      const p = generateGameProblem3(level, seed);
+      const p = generateGameProblem3(level, seed, { radians: false });
       assert.equal(p.campaign, 3);
       assert.equal(typeof p.answer, 'string');
       assert.equal(p.options.filter(o => o === p.answer).length, 1);

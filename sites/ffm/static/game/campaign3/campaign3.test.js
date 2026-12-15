@@ -173,12 +173,12 @@ test('act 3: reflex cuts, partners and clockwise cuts are consistent with what t
 
 test('act 3 asks in plain English in the bubble', () => {
   for (let seed = 1; seed < 400; seed++) {
-    const c = generateGameProblem3(13, seed, { kinds: PAD_KINDS_3 });
+    const c = generateGameProblem3(13, seed, { kinds: PAD_KINDS_3, radians: false });
     assert.equal(c.question, `Complement of ${c.given}°`);
-    const s = generateGameProblem3(14, seed, { kinds: PAD_KINDS_3 });
+    const s = generateGameProblem3(14, seed, { kinds: PAD_KINDS_3, radians: false });
     assert.equal(s.question, `Supplement of ${s.given}°`);
   }
-  const cw = generateGameProblem3(15, 3, { kinds: ['clockwise'] });
+  const cw = generateGameProblem3(15, 3, { kinds: ['clockwise'], radians: false });
   assert.match(cw.question, /^Cut \d+° clockwise$/);
 });
 

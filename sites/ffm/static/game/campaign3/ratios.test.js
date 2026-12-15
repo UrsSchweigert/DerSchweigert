@@ -33,7 +33,7 @@ test('ratio: the key is the reduced fraction of the sides the picture marks', ()
 test('special: sin, cos and tan of 30, 45 and 60 are exact', () => {
   const fns = { sin: Math.sin, cos: Math.cos, tan: Math.tan };
   for (const seed of SEEDS) {
-    const p = generateGameProblem3(23, seed);
+    const p = generateGameProblem3(23, seed, { radians: false });
     const [fn, angle] = p.question.split(' ');
     assert.ok(Math.abs(num(p.answer) - fns[fn](Number(angle.replace('°', '')) * Math.PI / 180)) < 1e-9, p.question);
   }
