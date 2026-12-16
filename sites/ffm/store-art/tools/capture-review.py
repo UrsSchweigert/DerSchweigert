@@ -5,7 +5,9 @@ Build the bundle first (`cd sites/ffm/mobile && npm ci && npm run copy-assets`),
 
   python3 sites/ffm/store-art/tools/capture-review.py sites/ffm/mobile/www OUT_DIR en players
 
-LOCALE is en or de; SCENE is players | paywall | title. The default viewport 414x896 at
+LOCALE is en or de; SCENE is players | paywall | title | bundle. SCENE bundle scrolls the Players page to the
+bundle offer: nothing bought shows "All adventures", FULL=1 (one campaign owned) shows "Complete your
+collection". The fake store reports no price, so the buy buttons show their generic labels. CHANNEL= (empty) uses the bundled Chromium instead of Chrome. The default viewport 414x896 at
 3x gives 1242x2688 PNGs; convert them to JPEG for store-art/review/.
 
 The default install is a fresh one: one player, no level cleared, nothing bought. That is
@@ -73,7 +75,8 @@ with socketserver.TCPServer(("127.0.0.1", 0), handler) as httpd:
     port = httpd.server_address[1]
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
     with sync_playwright() as p:
-        browser = p.chromium.launch(channel="chrome")
+        channel = os.environ.get("CHANNEL", "chrome")
+        browser = p.chromium.launch(channel=channel) if channel else p.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH") or None)
         ctx = browser.new_context(viewport={"width": width, "height": height}, device_scale_factor=3,
                                   locale='de-DE' if locale == 'de' else 'en-US', is_mobile=True, has_touch=True)
         ctx.add_init_script(init)
@@ -81,7 +84,12 @@ with socketserver.TCPServer(("127.0.0.1", 0), handler) as httpd:
         page.on("console", lambda m: m.type == "error" and print("console:", m.text))
         page.goto(f"http://127.0.0.1:{port}/index.html")
         page.wait_for_timeout(2500)
-        if scene in ("players", "paywall"):
+        # The "what is new" notice shows once per version; a reviewer taps through it, so does the capture.
+        cont = page.get_by_role("button", name="Continue")
+        if cont.count() and cont.first.is_visible():
+            cont.first.click()
+            page.wait_for_timeout(800)
+        if scene in ("players", "paywall", "bundle"):
             page.locator("#title-family-btn").click()
             page.wait_for_timeout(1000)
             page.wait_for_selector("[data-entitlement-campaign2]", timeout=5000)
@@ -96,6 +104,15 @@ with socketserver.TCPServer(("127.0.0.1", 0), handler) as httpd:
               pageEl.scrollTop += sw.getBoundingClientRect().top - inner - 2;
             }""")
             page.wait_for_timeout(400)
+        if scene == "bundle":
+            page.wait_for_selector(".entitlement-bundle", timeout=5000)
+            page.evaluate("""() => {
+              const pageEl = document.getElementById('local-profiles');
+              const b = document.querySelector('.entitlement-bundle').getBoundingClientRect();
+              const r = pageEl.getBoundingClientRect();
+              pageEl.scrollTop += b.top - r.top - (r.height - b.height) / 2;
+            }""")
+            page.wait_for_timeout(500)
         if scene == "paywall":
             page.locator("#genius-campaign-btn").click()
             page.wait_for_selector(".paywall-card", timeout=5000)
