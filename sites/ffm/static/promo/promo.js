@@ -478,8 +478,8 @@ export const DICTIONARY = {
   },
   'prices.c2.name': { de: 'Abenteuer II: Genie', en: 'Campaign II: Genius' },
   'prices.c2.price': {
-    de: '1,99 EUR',
-    en: 'EUR 1.99',
+    de: '2,99 EUR',
+    en: 'EUR 2.99',
   },
   'prices.c2.period': {
     de: 'einmalig',
@@ -498,7 +498,7 @@ export const DICTIONARY = {
   'prices.c2.cta': { de: 'Mehr zu Abenteuer II', en: 'More about Campaign II' },
   'prices.c3.tag': { de: 'Auch in der App', en: 'Also in the app' },
   'prices.c3.name': { de: 'Abenteuer III: Winkel', en: 'Campaign III: Angles' },
-  'prices.c3.price': { de: '1,99 EUR', en: 'EUR 1.99' },
+  'prices.c3.price': { de: '2,99 EUR', en: 'EUR 2.99' },
   'prices.c3.period': { de: 'einmalig', en: 'one-time' },
   'prices.c3.note': {
     de: 'Einmalig freigeschaltet · kein Abo · Abenteuer I ist nicht nötig',
@@ -512,6 +512,30 @@ export const DICTIONARY = {
   'prices.c3.f3': { de: 'Im Web-Abo ist Abenteuer III schon enthalten', en: 'In the web subscription Campaign III is already included' },
   'prices.c3.cta': { de: 'Mehr zu Abenteuer III', en: 'More about Campaign III' },
   'prices.app.cta': { de: 'Mehr zur Familien-App', en: 'More about the family app' },
+  // The two bundles are not in the stores yet: no price is shown until they are.
+  'prices.soon': { de: 'Bald verfügbar', en: 'Coming soon' },
+  'prices.bundle.tag': { de: 'In der App', en: 'In the app' },
+  'prices.bundle.name': { de: 'Alle Abenteuer', en: 'All adventures' },
+  'prices.bundle.note': {
+    de: 'Einmalig freigeschaltet · kein Abo · günstiger als drei Einzelkäufe',
+    en: 'Unlocked once · no subscription · cheaper than three single purchases',
+  },
+  'prices.bundle.f1': {
+    de: 'Abenteuer I, II und III in einem Kauf: alle Level und alle Heldenfarben',
+    en: 'Campaigns I, II and III in one purchase: every level and all hero themes',
+  },
+  'prices.bundle.f2': { de: 'Gilt geräteweit für alle Profile auf dem Gerät', en: 'Device-wide – covers every profile on the device' },
+  'prices.completion.tag': { de: 'In der App', en: 'In the app' },
+  'prices.completion.name': { de: 'Sammlung vervollständigen', en: 'Complete your collection' },
+  'prices.completion.note': {
+    de: 'Einmalig freigeschaltet · kein Abo · für alle, die schon ein Abenteuer besitzen',
+    en: 'Unlocked once · no subscription · for everyone who already owns one campaign',
+  },
+  'prices.completion.f1': {
+    de: 'Schaltet die Abenteuer frei, die dir noch fehlen, zu einem günstigeren Preis',
+    en: 'Unlocks the campaigns you do not have yet, at a lower price',
+  },
+  'prices.completion.f2': { de: 'Was du schon gekauft hast, behältst du', en: 'What you already bought stays yours' },
   'prices.compare.title': { de: 'Abo und Einmalkauf im Vergleich', en: 'Subscription and one-time purchase compared' },
   'prices.compare.regionLabel': {
     de: 'Abo und Einmalkauf im Vergleich, scrollbare Tabelle',
@@ -526,8 +550,8 @@ export const DICTIONARY = {
   'prices.compare.row2': { de: 'Abrechnung', en: 'Billing' },
   'prices.compare.r2web': { de: '1,99 EUR alle 3 Monate', en: 'EUR 1.99 every 3 months' },
   'prices.compare.r2app': {
-    de: 'Abenteuer I: 2,99 EUR · Abenteuer II: 1,99 EUR · Abenteuer III: 1,99 EUR, je einmalig',
-    en: 'Campaign I: EUR 2.99 · Campaign II: EUR 1.99 · Campaign III: EUR 1.99, each once',
+    de: 'Abenteuer I: 2,99 EUR · Abenteuer II: 2,99 EUR · Abenteuer III: 2,99 EUR, je einmalig',
+    en: 'Campaign I: EUR 2.99 · Campaign II: EUR 2.99 · Campaign III: EUR 2.99, each once',
   },
   'prices.compare.row3': { de: 'Konto nötig', en: 'Account needed' },
   'prices.compare.r3web': { de: 'Ja, für Premium', en: 'Yes, for premium' },
@@ -636,13 +660,13 @@ export const DICTIONARY = {
   'faq.q7': { de: 'Brauchen Kinder in der App ein Konto?', en: 'Do kids need an account in the app?' },
   'faq.q8': { de: 'Was ist Abenteuer II: Genie?', en: 'What is Campaign II: Genius?' },
   'faq.a8': {
-    de: 'Das zweite Abenteuer: 40 Level mit Brüchen, Potenzen, Wurzeln und Logarithmen, mit vier Antworten pro Aufgabe und mehr Zeit. Es hängt nicht vom ersten ab: Du musst Abenteuer I weder besitzen noch gespielt haben. Im Web-Abo ist es enthalten; in der App ist es ein eigener Einmalkauf für 1,99 EUR in Deutschland. Gewechselt wird auf der Spieler-Seite der App, im Web im Profil.',
-    en: 'The second campaign: 40 levels of fractions, powers, roots and logarithms, with four answers per question and more time. It does not depend on the first one: you need neither own nor have played Campaign I. It is included in the web subscription; in the app it is a separate one-time purchase for EUR 1.99 in Germany. You switch campaigns on the app\'s Players page, or in your profile on the web.',
+    de: 'Das zweite Abenteuer: 40 Level mit Brüchen, Potenzen, Wurzeln und Logarithmen, mit vier Antworten pro Aufgabe und mehr Zeit. Es hängt nicht vom ersten ab: Du musst Abenteuer I weder besitzen noch gespielt haben. Im Web-Abo ist es enthalten; in der App ist es ein eigener Einmalkauf für 2,99 EUR in Deutschland. Gewechselt wird auf der Spieler-Seite der App, im Web im Profil.',
+    en: 'The second campaign: 40 levels of fractions, powers, roots and logarithms, with four answers per question and more time. It does not depend on the first one: you need neither own nor have played Campaign I. It is included in the web subscription; in the app it is a separate one-time purchase for EUR 2.99 in Germany. You switch campaigns on the app\'s Players page, or in your profile on the web.',
   },
   'faq.q9': { de: 'Was ist Abenteuer III: Winkel?', en: 'What is Campaign III: Angles?' },
   'faq.a9': {
-    de: 'Das dritte Abenteuer: 30 Level rund um Winkel und Trigonometrie. Du zeichnest die Winkel mit dem Finger auf einen runden Kreis und lernst vom rechten Winkel über das Bogenmaß und Dreiecke bis zu Sinus, Kosinus und dem Einheitskreis. Die ersten 3 Level sind gratis. Im Web-Abo ist es enthalten; in der App ist es ein eigener Einmalkauf für 1,99 EUR in Deutschland, Abenteuer I brauchst du dafür nicht.',
-    en: 'The third campaign: 30 levels about angles and trigonometry. You draw the angles with your finger on a round pad and work from the right angle through radians and triangles to sine, cosine and the unit circle. The first 3 levels are free. It is included in the web subscription; in the app it is a separate one-time purchase for EUR 1.99 in Germany, and you do not need Campaign I.',
+    de: 'Das dritte Abenteuer: 30 Level rund um Winkel und Trigonometrie. Du zeichnest die Winkel mit dem Finger auf einen runden Kreis und lernst vom rechten Winkel über das Bogenmaß und Dreiecke bis zu Sinus, Kosinus und dem Einheitskreis. Die ersten 3 Level sind gratis. Im Web-Abo ist es enthalten; in der App ist es ein eigener Einmalkauf für 2,99 EUR in Deutschland, Abenteuer I brauchst du dafür nicht.',
+    en: 'The third campaign: 30 levels about angles and trigonometry. You draw the angles with your finger on a round pad and work from the right angle through radians and triangles to sine, cosine and the unit circle. The first 3 levels are free. It is included in the web subscription; in the app it is a separate one-time purchase for EUR 2.99 in Germany, and you do not need Campaign I.',
   },
   'faq.a7': { de: 'Nein. In der App legst du lokale Profile an – ohne E-Mail-Adresse und ohne Passwort.', en: 'No. In the app you create local profiles – no email address, no password.' },
 

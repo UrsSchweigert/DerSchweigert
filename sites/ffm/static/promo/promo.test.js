@@ -919,7 +919,7 @@ test('the Campaign I section matches the level curve', async () => {
 // in the web subscription already included (game/campaign2/access.js).
 test('the price grid offers Campaign II as its own card', () => {
   const grid = html.match(/<div class="price-grid">[\s\S]*?<div class="table-wrap/)[0];
-  assert.equal((grid.match(/<article class="price-card/g) || []).length, 4, 'web, app, Campaign II and Campaign III');
+  assert.equal((grid.match(/<article class="price-card/g) || []).length, 6, 'web, app, Campaign II, Campaign III and the two bundles');
   assert.match(grid, /data-i18n="prices\.c2\.name"/);
   assert.match(grid, /href="#genie"/);
   for (const locale of SUPPORTED_LOCALES) {
@@ -930,25 +930,25 @@ test('the price grid offers Campaign II as its own card', () => {
   }
 });
 
-// Both campaigns are separate in-app purchases (owner, 2026-11-19): Campaign I EUR 2.99 and
-// Campaign II EUR 1.99 in Germany, and Campaign II needs no Campaign I.
-test('prices: Campaign I 2,99 EUR and Campaign II 1,99 EUR, each its own purchase', () => {
+// The campaigns are separate in-app purchases (owner, 2026-11-19; all three EUR 2.99 from 2026-12-16):
+// Campaign I, II and III each 2,99 EUR in Germany, and Campaign II needs no Campaign I.
+test('prices: each campaign is 2,99 EUR and its own purchase', () => {
   assert.equal(DICTIONARY['prices.app.price'].de, '2,99 EUR');
-  assert.equal(DICTIONARY['prices.c2.price'].de, '1,99 EUR');
-  assert.equal(DICTIONARY['prices.c2.price'].en, 'EUR 1.99');
+  assert.equal(DICTIONARY['prices.c2.price'].de, '2,99 EUR');
+  assert.equal(DICTIONARY['prices.c2.price'].en, 'EUR 2.99');
   for (const locale of SUPPORTED_LOCALES) {
     const campaign1 = `${gameT('campaign.switch.eyebrow1')}: ${gameT('campaign.switch.title1')}`;
     setGameLocale(locale, { persist: false });
     assert.equal(DICTIONARY['prices.app.name'][locale], `${gameT('campaign.switch.eyebrow1')}: ${gameT('campaign.switch.title1')}`, `${locale} app card is ${campaign1}`);
-    assert.match(DICTIONARY['prices.compare.r2app'][locale], /2[.,]99.*1[.,]99.*1[.,]99/, 'Campaign I, II and III prices');
+    assert.match(DICTIONARY['prices.compare.r2app'][locale], /2[.,]99.*2[.,]99.*2[.,]99/, 'Campaign I, II and III prices');
     assert.match(DICTIONARY['prices.c2.note'][locale], /(Abenteuer I ist nicht nötig|Campaign I is not needed)/);
     assert.match(DICTIONARY['prices.app.f1'][locale], /1–6/, 'the free levels belong to Campaign I');
   }
   assert.doesNotMatch(DICTIONARY['prices.c2.period'].de, /Store/, 'the price is stated, not deferred to the store');
-  // Campaign III (owner, 2026-12-15): one-time EUR 1.99 in the apps like Campaign II, part of the web
-  // subscription, first 3 levels free, and no Campaign I needed.
-  assert.equal(DICTIONARY['prices.c3.price'].de, '1,99 EUR');
-  assert.equal(DICTIONARY['prices.c3.price'].en, 'EUR 1.99');
+  // Campaign III: one-time EUR 2.99 in the apps like Campaign II, part of the web subscription, first 3
+  // levels free, and no Campaign I needed.
+  assert.equal(DICTIONARY['prices.c3.price'].de, '2,99 EUR');
+  assert.equal(DICTIONARY['prices.c3.price'].en, 'EUR 2.99');
   for (const locale of SUPPORTED_LOCALES) {
     setGameLocale(locale, { persist: false });
     assert.equal(DICTIONARY['prices.c3.period'][locale], DICTIONARY['prices.c2.period'][locale]);
@@ -956,7 +956,7 @@ test('prices: Campaign I 2,99 EUR and Campaign II 1,99 EUR, each its own purchas
     assert.match(DICTIONARY['prices.c3.f1'][locale], /(30)/);
     assert.match(DICTIONARY['prices.c3.f1'][locale], /3 (gratis|free)|first 3|ersten 3/);
     assert.match(DICTIONARY['prices.c3.f3'][locale], /(Web-Abo|web subscription)/);
-    assert.match(DICTIONARY['faq.a9'][locale], /1[.,]99/, `${locale} the FAQ states the price`);
+    assert.match(DICTIONARY['faq.a9'][locale], /2[.,]99/, `${locale} the FAQ states the price`);
     assert.ok(DICTIONARY['prices.c3.name'][locale].includes(`${gameT('campaign.switch.eyebrow3')}: ${gameT('campaign.switch.title3')}`), `${locale} card is named like the game`);
   }
   assert.match(html, /data-i18n="prices\.c3\.name"/);
@@ -974,5 +974,24 @@ test('the hero phone carries three translated adventure flags that link to their
   assert.match(hero, /data-i18n-aria-label="flags\.label"/);
   for (const key of ['flags.label', 'flags.arith', 'flags.genius', 'flags.angles']) {
     assert.match(js, new RegExp(`'${key.replace('.', '\\.')}': \\{ de: '[^']+', en: '[^']+' \\}`), key);
+  }
+});
+
+// The two bundles are in the app code but not yet in the stores: the page says "coming soon" and shows no price,
+// so it never promises an amount the store has not set.
+test('the bundle cards are labelled coming soon and carry no price', () => {
+  const grid = html.match(/<div class="price-grid">[\s\S]*?<div class="table-wrap/)[0];
+  const cards = grid.match(/<article class="price-card price-card--soon[\s\S]*?<\/article>/g) || [];
+  assert.equal(cards.length, 2, 'bundle and completion');
+  for (const card of cards) {
+    assert.match(card, /data-i18n="prices\.soon"/);
+    assert.doesNotMatch(card, /\d[.,]\d\d/, 'no amount on a coming-soon card');
+  }
+  assert.match(cards[0], /prices\.bundle\.name/);
+  assert.match(cards[1], /prices\.completion\.name/);
+  assert.equal(DICTIONARY['prices.soon'].de, 'Bald verfügbar');
+  assert.equal(DICTIONARY['prices.soon'].en, 'Coming soon');
+  for (const key of Object.keys(DICTIONARY).filter((k) => /^prices\.(bundle|completion)\./.test(k))) {
+    assert.doesNotMatch(DICTIONARY[key].de + DICTIONARY[key].en, /\d[.,]\d\d/, `${key} names no price`);
   }
 });
