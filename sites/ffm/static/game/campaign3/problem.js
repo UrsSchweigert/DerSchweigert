@@ -27,12 +27,14 @@ export function generateGameProblem3(level, seed, options = {}) {
   // The named angle in both units, for kinds the child draws (awkward fractions allowed here: the readout teaches, the question stays friendly).
   const named = ['construct', 'complement', 'supplement', 'clockwise', 'reference'].includes(p.kind) && level >= 11
     ? friendlyRadianText(shown) : null;
-  const conversion = named ? `${named} = ${shown}°` : null;
+  const minus = p.kind === 'clockwise' ? '−' : '';
+  const conversion = named ? `${minus}${named} = ${minus}${shown}°` : null;
   const questions = {
     construct: t('c3.q.cut', { n: sized }),
     complement: t('c3.q.complement', { n: deg(p.given) }),
     supplement: t('c3.q.supplement', { n: deg(p.given) }),
-    clockwise: t('c3.q.cutCw', { n: deg(p.given) }),
+    // A clockwise cut is asked as a negative angle (the sign is the direction).
+    clockwise: t('c3.q.cut', { n: `−${deg(p.given)}` }),
     triangle: p.text,
     isosceles: p.text,
     exterior: p.text,
@@ -52,7 +54,7 @@ export function generateGameProblem3(level, seed, options = {}) {
   return {
     ...p,
     // The pad's centre label names the angle the child is given (the bare target for a plain cut).
-    ...(rad && ['complement', 'supplement', 'clockwise', 'reference'].includes(p.kind) ? { label: rad } : {}),
+    ...(rad && ['complement', 'supplement', 'clockwise', 'reference'].includes(p.kind) ? { label: `${minus}${rad}` } : {}),
     ...(rad && p.kind === 'construct' ? { label: rad } : {}),
     radians: Boolean(rad),
     // The angle the question names, with any extra turns (the answer and the cut use p.target, the same ray).

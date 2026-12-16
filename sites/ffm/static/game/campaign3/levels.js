@@ -216,7 +216,7 @@ function drawPartner(kind, level, rng, avoid) {
   const tol = toleranceForLevel3(level);
   const decoys = pickAngleOptions(target, range(-345, 345, 15), tol, rng);
   return {
-    kind, inputMode: 'swipe', base, target, given, label: `${given}°`, answer: String(target), distractors: decoys.map(String),
+    kind, inputMode: 'swipe', base, target, given, label: `${kind === 'clockwise' ? '−' : ''}${given}°`, answer: String(target), distractors: decoys.map(String),
     // The wall arm: `given` degrees clockwise from the base arm (a clockwise cut has none).
     ...(kind === 'clockwise' ? {} : { wall: (((base - given) % 360) + 360) % 360 }),
   };
