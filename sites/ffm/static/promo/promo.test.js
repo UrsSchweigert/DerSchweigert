@@ -977,21 +977,20 @@ test('the hero phone carries three translated adventure flags that link to their
   }
 });
 
-// The two bundles are in the app code but not yet in the stores: the page says "coming soon" and shows no price,
-// so it never promises an amount the store has not set.
-test('the bundle cards are labelled coming soon and carry no price', () => {
+// The two bundles are in the app code but not yet in the stores: the cards say "coming soon" next to the price the
+// owner set (2026-12-16: All adventures 5,99 EUR, Complete your collection 3,99 EUR).
+test('the bundle cards are labelled coming soon and carry the owner prices', () => {
   const grid = html.match(/<div class="price-grid">[\s\S]*?<div class="table-wrap/)[0];
   const cards = grid.match(/<article class="price-card price-card--soon[\s\S]*?<\/article>/g) || [];
   assert.equal(cards.length, 2, 'bundle and completion');
-  for (const card of cards) {
-    assert.match(card, /data-i18n="prices\.soon"/);
-    assert.doesNotMatch(card, /\d[.,]\d\d/, 'no amount on a coming-soon card');
-  }
+  for (const card of cards) assert.match(card, /<p class="price-tag" data-i18n="prices\.soon">/);
   assert.match(cards[0], /prices\.bundle\.name/);
   assert.match(cards[1], /prices\.completion\.name/);
   assert.equal(DICTIONARY['prices.soon'].de, 'Bald verfügbar');
   assert.equal(DICTIONARY['prices.soon'].en, 'Coming soon');
-  for (const key of Object.keys(DICTIONARY).filter((k) => /^prices\.(bundle|completion)\./.test(k))) {
-    assert.doesNotMatch(DICTIONARY[key].de + DICTIONARY[key].en, /\d[.,]\d\d/, `${key} names no price`);
-  }
+  assert.equal(DICTIONARY['prices.bundle.price'].de, '5,99 EUR');
+  assert.equal(DICTIONARY['prices.bundle.price'].en, 'EUR 5.99');
+  assert.equal(DICTIONARY['prices.completion.price'].de, '3,99 EUR');
+  assert.equal(DICTIONARY['prices.completion.price'].en, 'EUR 3.99');
+  assert.equal(DICTIONARY['prices.bundle.period'].de, DICTIONARY['prices.c2.period'].de);
 });
