@@ -618,13 +618,20 @@ the uploaded build number in the release record.
   and restore flow (Google Play Billing or StoreKit).
 - There are no accounts, no login, no public leaderboard, no ads, no analytics
   and no data collection.
-- Two independent non-consumable in-app purchases, listed side by side on the
+- Independent non-consumable in-app purchases, listed side by side on the
   Players page (title screen, "Players" tab): `arithmoslayer_full_unlock`
-  unlocks levels 7-60 of Campaign I, and `arithmoslayer_genius_unlock` unlocks
-  Campaign II (Genius). Neither needs the other and neither needs any game
-  progress, so both are reachable on a fresh install. One "Restore purchase"
-  on the Players page (and on the paywall) restores both. Screenshots:
-  `store-art/review/`.
+  unlocks levels 7-60 of Campaign I, `arithmoslayer_genius_unlock` unlocks
+  Campaign II (Genius) and `arithmoslayer_angles_unlock` Campaign III (Angles).
+  None needs another and none needs any game progress, so all are reachable
+  on a fresh install. Two further products unlock all three campaigns at once:
+  `arithmoslayer_angles_bundle` ("All adventures", offered to a player who owns
+  no campaign) and `arithmoslayer_angles_completion` ("Complete your collection",
+  offered at a lower price to a player who owns exactly one). The "angles" in
+  those two ids is a slip made when they were created in the stores; they are the
+  real ids and stay. Create both in App Store Connect and Play Console before a
+  build ships: a product that does not exist shows its button without a price.
+  One "Restore purchase" on the Players page (and on the paywall) restores all
+  of them. Screenshots: `store-art/review/`.
 - A parental gate (a written-out multiplication) guards the purchase, the
   restore and every external link, because the audience includes children.
 - Progress is stored on device and included in OS backup (Android Auto Backup /

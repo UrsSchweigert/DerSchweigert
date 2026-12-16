@@ -413,7 +413,10 @@ test('classifyError covers the store-specific failure families', () => {
 
 test('the catalogue is frozen and holds the full unlock and Campaign II', () => {
   assert.equal(PRODUCT_ID, 'arithmoslayer_full_unlock');
-  assert.deepEqual([...CATALOGUE_IDS], [PRODUCT_ID, 'arithmoslayer_genius_unlock', 'arithmoslayer_angles_unlock']);
+  assert.deepEqual([...CATALOGUE_IDS], [
+    PRODUCT_ID, 'arithmoslayer_genius_unlock', 'arithmoslayer_angles_unlock',
+    'arithmoslayer_angles_bundle', 'arithmoslayer_angles_completion',
+  ]);
   assert.equal(Object.isFrozen(CATALOGUE_IDS), true);
 });
 
@@ -448,4 +451,19 @@ test('restore reads the owned unlock with one restore and one read', async () =>
 
   h.state.purchases = [];
   assert.deepEqual(await h.store.restore(), { outcome: RESTORE_OUTCOMES.RESTORED, entitled: false });
+});
+
+test('a bundle is bought like any catalogue product and restoring one counts as owning the unlock', async () => {
+  for (const id of ['arithmoslayer_angles_bundle', 'arithmoslayer_angles_completion']) {
+    const h = createHarness();
+    h.state.purchase = transaction({ productIdentifier: id });
+    const bought = await h.store.purchase({ productId: id });
+    assert.equal(bought.outcome, PURCHASE_OUTCOMES.SUCCESS, id);
+
+    const restored = createHarness();
+    restored.state.purchases = [transaction({ productIdentifier: id })];
+    const result = await restored.store.restore();
+    assert.equal(result.entitled, true, `${id} unlocks the bound full unlock too`);
+    assert.ok(result.ownedProducts.includes(id));
+  }
 });

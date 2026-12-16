@@ -78,12 +78,15 @@ export function createEntitlementStore({
   backend,
   getPurchases,
   productId = PRODUCT_ID,
+  // Other products that unlock the same thing (the bundles unlock every campaign).
+  alsoGrantedBy = [],
   key = ENTITLEMENT_KEY,
   now = () => new Date().toISOString(),
   graceMs = ENTITLEMENT_GRACE_MS,
   timeoutMs = STORE_READ_TIMEOUT_MS,
 } = {}) {
   const unlock = { key, id: productId };
+  const grantingIds = [productId, ...alsoGrantedBy];
   const available = () => Boolean(
     backend
     && typeof backend.get === 'function'
@@ -156,13 +159,13 @@ export function createEntitlementStore({
       return offlineStatus();
     }
     const owned = (Array.isArray(purchases) ? purchases : []).find(
-      (transaction) => transaction?.productIdentifier === productId && isPurchased(transaction),
+      (transaction) => grantingIds.includes(transaction?.productIdentifier) && isPurchased(transaction),
     );
     const checkedAt = now();
     if (!owned) {
       const cached = await read();
       const refunded = (Array.isArray(purchases) ? purchases : []).some(
-        (transaction) => transaction?.productIdentifier === productId
+        (transaction) => grantingIds.includes(transaction?.productIdentifier)
           && typeof transaction.revocationDate === 'string' && transaction.revocationDate,
       );
       const age = cached ? Date.parse(checkedAt) - Date.parse(cached.checked_at) : NaN;
@@ -186,7 +189,7 @@ export function createEntitlementStore({
     }
     const record = {
       entitled: true,
-      product_id: productId,
+      product_id: owned.productIdentifier ?? productId,
       transaction_id: owned.transactionId ?? owned.purchaseToken ?? null,
       checked_at: checkedAt,
     };

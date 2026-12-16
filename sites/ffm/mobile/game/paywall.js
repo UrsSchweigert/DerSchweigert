@@ -11,12 +11,15 @@ import {
   createPurchaseStore,
   createPurchasesPlugin,
 } from './purchase.js';
-import { ANGLES_PRODUCT_ID, CAMPAIGN2_PRODUCT_ID } from './purchase.js';
+import { ANGLES_PRODUCT_ID, BUNDLE_PRODUCT_ID, CAMPAIGN2_PRODUCT_ID, COMPLETION_PRODUCT_ID } from './purchase.js';
 
 // The extra non-consumables, by the `product` option: the store id and the i18n key group.
 const EXTRA_PRODUCTS = Object.freeze({
   campaign2: { id: CAMPAIGN2_PRODUCT_ID, group: 'campaign2' },
   angles: { id: ANGLES_PRODUCT_ID, group: 'angles' },
+  // The bundles unlock every campaign, the full unlock included, so they are granted the way the full unlock is.
+  bundle: { id: BUNDLE_PRODUCT_ID, group: 'bundle', all: true },
+  completion: { id: COMPLETION_PRODUCT_ID, group: 'completion', all: true },
 });
 import { DEFAULT_LOCALE, resolveLocale } from './parental-gate.js';
 
@@ -36,10 +39,20 @@ export const STRINGS = Object.freeze({
   'paywall.angles.success': { en: 'Purchase complete. Campaign III is unlocked.', de: 'Kauf abgeschlossen. Abenteuer III ist freigeschaltet.' },
   'paywall.angles.restored': { en: 'Purchase restored. Campaign III is unlocked.', de: 'Kauf wiederhergestellt. Abenteuer III ist freigeschaltet.' },
   'paywall.campaign2.restored': { en: 'Purchase restored. Campaign II is unlocked.', de: 'Kauf wiederhergestellt. Abenteuer II ist freigeschaltet.' },
+  'paywall.bundle.title': { en: 'All adventures', de: 'Alle Abenteuer' },
+  'paywall.bundle.description': { en: 'All three campaigns, every level and all hero themes in one purchase. Yours to keep.', de: 'Alle drei Abenteuer, jedes Level und alle Heldenfarben in einem Kauf. Für immer.' },
+  'paywall.bundle.buyNoPrice': { en: 'Buy all adventures', de: 'Alle Abenteuer kaufen' },
+  'paywall.bundle.success': { en: 'Purchase complete. All adventures are unlocked.', de: 'Kauf abgeschlossen. Alle Abenteuer sind freigeschaltet.' },
+  'paywall.bundle.restored': { en: 'Purchase restored. All adventures are unlocked.', de: 'Kauf wiederhergestellt. Alle Abenteuer sind freigeschaltet.' },
+  'paywall.completion.restored': { en: 'Purchase restored. All adventures are unlocked.', de: 'Kauf wiederhergestellt. Alle Abenteuer sind freigeschaltet.' },
+  'paywall.completion.title': { en: 'Complete your collection', de: 'Sammlung vervollständigen' },
+  'paywall.completion.description': { en: 'Unlock the campaigns you do not have yet. One purchase, yours to keep.', de: 'Schalte die Abenteuer frei, die dir noch fehlen. Ein Kauf, für immer.' },
+  'paywall.completion.buyNoPrice': { en: 'Complete the collection', de: 'Sammlung vervollständigen' },
+  'paywall.completion.success': { en: 'Purchase complete. All adventures are unlocked.', de: 'Kauf abgeschlossen. Alle Abenteuer sind freigeschaltet.' },
   'paywall.close': { en: 'Not now', de: 'Später' },
   'paywall.success': { en: 'Purchase complete. All levels and hero themes are unlocked.', de: 'Kauf abgeschlossen. Alle Level und Heldenfarben sind freigeschaltet.' },
   'paywall.restored': { en: 'Purchase restored. All levels and hero themes are unlocked.', de: 'Kauf wiederhergestellt. Alle Level und Heldenfarben sind freigeschaltet.' },
-  'paywall.restoredAll': { en: 'Purchases restored. All levels, hero themes and Campaign II are unlocked.', de: 'Käufe wiederhergestellt. Alle Level, Heldenfarben und Abenteuer II sind freigeschaltet.' },
+  'paywall.restoredAll': { en: 'Purchases restored. All levels, hero themes and your campaigns are unlocked.', de: 'Käufe wiederhergestellt. Alle Level, Heldenfarben und deine Abenteuer sind freigeschaltet.' },
   'paywall.cancelled': { en: 'Purchase cancelled.', de: 'Kauf abgebrochen.' },
   'paywall.pending': { en: 'Purchase pending approval. Levels unlock once the store confirms it.', de: 'Kauf wartet auf Bestätigung. Freischaltung folgt, sobald der Store ihn bestätigt.' },
   'paywall.gated': { en: 'Ask an adult to complete the parental gate.', de: 'Bitte einen Erwachsenen, die Elternkontrolle abzuschließen.' },
@@ -195,7 +208,7 @@ export function createPaywall({
   }
   const loc = resolveLocale(locale);
   const extra = EXTRA_PRODUCTS[product] ?? null;
-  if (extra && typeof platform.getOwnedProductIds !== 'function') {
+  if (extra && !extra.all && typeof platform.getOwnedProductIds !== 'function') {
     throw new TypeError('an extra-product paywall needs a platform with getOwnedProductIds');
   }
   const store = purchaseStore ?? createPurchaseStore({
@@ -224,7 +237,7 @@ export function createPaywall({
     }
   };
   const grant = async (outcome, key) => {
-    const status = extra
+    const status = extra && !extra.all
       ? await withBusy(async () => ({ premium_access: (await platform.getOwnedProductIds()).includes(extra.id) }))
       : await withBusy(() => platform.refreshEntitlement());
     if (!status?.premium_access) {

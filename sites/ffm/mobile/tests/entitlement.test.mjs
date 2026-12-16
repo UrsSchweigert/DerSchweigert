@@ -8,7 +8,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ENTITLEMENT_KEY, ENTITLEMENT_SCHEMA_VERSION, createEntitlementStore } from '../game/entitlement.js';
-import { PRODUCT_ID } from '../game/purchase.js';
+import { BUNDLE_IDS, BUNDLE_PRODUCT_ID, CAMPAIGN2_PRODUCT_ID, COMPLETION_PRODUCT_ID, PRODUCT_ID } from '../game/purchase.js';
 
 // The app adapter resolves the Capacitor bridge lazily, so installing this
 // fake before the first call exercises the real Preferences + NativePurchases
@@ -234,4 +234,41 @@ test('a store read that never answers counts as offline and keeps the grant', as
   const status = await store.refresh();
   assert.equal(status.premium_access, true);
   assert.equal(status.offline, true);
+});
+
+test('a bundle grants an entitlement that lists it, and a refund of the bundle revokes it', async () => {
+  for (const id of [BUNDLE_PRODUCT_ID, COMPLETION_PRODUCT_ID]) {
+    const backend = createBackend();
+    const purchases = { items: [owned({ productIdentifier: id })] };
+    const forCampaign2 = createEntitlementStore({
+      backend, getPurchases: async () => purchases.items, productId: CAMPAIGN2_PRODUCT_ID, alsoGrantedBy: BUNDLE_IDS, key: 'k2',
+    });
+    const status = await forCampaign2.refresh();
+    assert.equal(status.premium_access, true, `${id} unlocks Campaign II`);
+    assert.equal(status.product_id, id, 'the cache names the bundle that granted it');
+
+    purchases.items = [owned({ productIdentifier: id, revocationDate: '2026-01-01T00:00:00.000Z' })];
+    assert.equal((await forCampaign2.refresh()).premium_access, false, 'refunded bundle revokes at once');
+  }
+  // Without the list, a bundle alone grants nothing: the other products are not implied.
+  const backend = createBackend();
+  const plain = createEntitlementStore({
+    backend, getPurchases: async () => [owned({ productIdentifier: BUNDLE_PRODUCT_ID })], productId: CAMPAIGN2_PRODUCT_ID, key: 'k3',
+  });
+  assert.equal((await plain.refresh()).premium_access, false);
+});
+
+test('the app adapter reads a bundle as the full unlock, Campaign II and Campaign III', async () => {
+  const before = [...preferences.keys()];
+  fakeStore.items = [owned({ productIdentifier: BUNDLE_PRODUCT_ID })];
+  try {
+    assert.equal((await platform.refreshEntitlement()).premium_access, true);
+    assert.deepEqual(
+      (await platform.getOwnedProductIds()).sort(),
+      [CAMPAIGN2_PRODUCT_ID, 'arithmoslayer_angles_unlock'].sort(),
+    );
+  } finally {
+    fakeStore.items = [];
+    for (const key of [...preferences.keys()]) if (!before.includes(key)) preferences.delete(key);
+  }
 });
