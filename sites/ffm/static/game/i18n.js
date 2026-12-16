@@ -490,7 +490,6 @@ const DICTIONARY = {
   'trig.side.hypotenuse': { en: 'Hypotenuse', de: 'Hypotenuse' },
   // Campaign III question text (the fiend's speech bubble; drawn in the pixel font, so keep to its glyphs).
   'c3.q.cut': { en: 'Cut {n}', de: 'Schneide {n}' },
-  'c3.q.cutCw': { en: 'Cut {n} clockwise', de: 'Schneide {n} rechtsherum' },
   'c3.q.complement': { en: 'Complement of {n}', de: 'Ergänzung von {n}' },
   'c3.q.supplement': { en: 'Supplement of {n}', de: 'Nebenwinkel von {n}' },
   'c3.q.reference': { en: 'Reference of {n}', de: 'Bezugswinkel von {n}' },
@@ -514,6 +513,103 @@ const DICTIONARY = {
   'angle.pad.short': { en: 'Draw a longer line', de: 'Zieh eine längere Linie' },
   'angle.pad.curved': { en: 'Keep the line straight', de: 'Halte die Linie gerade' },
   'angle.pad.negative': { en: 'Minus means turn clockwise', de: 'Minus heißt im Uhrzeigersinn drehen' },
+  'c3.hint.construct.t': { en: "Drawing a cut", de: "Einen Schnitt zeichnen" },
+  'c3.hint.construct.b': {
+    en: "Start in the middle and draw a straight line to the angle you are asked for, measured counter-clockwise from the gold base line. 90° is a quarter turn, 180° a half turn, 270° three quarters.",
+    de: "Starte in der Mitte und zieh eine gerade Linie zum gefragten Winkel, gemessen gegen den Uhrzeigersinn von der goldenen Grundlinie aus. 90° ist eine Vierteldrehung, 180° eine halbe, 270° drei Viertel.",
+  },
+  'c3.hint.measure.t': { en: "Reading an angle", de: "Einen Winkel ablesen" },
+  'c3.hint.measure.b': {
+    en: "Look at how far the second arm has turned counter-clockwise from the gold base arm. A quarter turn is 90°, a half turn 180°. Compare the arm with those two landmarks first.",
+    de: "Sieh nach, wie weit sich der zweite Schenkel gegen den Uhrzeigersinn vom goldenen Grundschenkel gedreht hat. Eine Vierteldrehung sind 90°, eine halbe 180°. Vergleiche den Schenkel zuerst mit diesen beiden Marken.",
+  },
+  'c3.hint.name.t': { en: "Kinds of angle", de: "Winkelarten" },
+  'c3.hint.name.b': {
+    en: "Acute: less than 90°. Right: exactly 90°. Obtuse: between 90° and 180°. Straight: exactly 180°. Reflex: between 180° and 360°.",
+    de: "Spitz: kleiner als 90°. Rechter: genau 90°. Stumpf: zwischen 90° und 180°. Gestreckt: genau 180°. Überstumpf: zwischen 180° und 360°.",
+  },
+  'c3.hint.complement.t': { en: "Complementary angles", de: "Ergänzungswinkel" },
+  'c3.hint.complement.b': {
+    en: "Two angles that make a right angle are complements: they add up to 90°. The complement of 30° is 90° − 30° = 60°. Draw the cut from the base arm.",
+    de: "Zwei Winkel, die zusammen einen rechten Winkel ergeben, ergänzen sich: Sie ergeben zusammen 90°. Die Ergänzung von 30° ist 90° − 30° = 60°. Zeichne den Schnitt vom Grundschenkel aus.",
+  },
+  'c3.hint.supplement.t': { en: "Supplementary angles", de: "Nebenwinkel" },
+  'c3.hint.supplement.b': {
+    en: "Two angles that make a straight line are supplements: they add up to 180°. The supplement of 50° is 180° − 50° = 130°.",
+    de: "Zwei Winkel, die zusammen eine Gerade ergeben, sind Nebenwinkel: Sie ergeben zusammen 180°. Der Nebenwinkel von 50° ist 180° − 50° = 130°.",
+  },
+  'c3.hint.clockwise.t': { en: "Negative angles", de: "Negative Winkel" },
+  'c3.hint.clockwise.b': {
+    en: "A minus sign means turning clockwise, the way a clock hand moves. −40° is a cut of 40° the other way round. Positive angles turn counter-clockwise.",
+    de: "Ein Minus heißt: im Uhrzeigersinn drehen, so wie ein Uhrzeiger läuft. −40° ist ein Schnitt von 40° in die andere Richtung. Positive Winkel drehen gegen den Uhrzeigersinn.",
+  },
+  'c3.hint.triangle.t': { en: "Angles of a triangle", de: "Winkel im Dreieck" },
+  'c3.hint.triangle.b': {
+    en: "The three angles of a triangle always add up to 180°. The third angle is 180° minus the other two.",
+    de: "Die drei Winkel eines Dreiecks ergeben immer zusammen 180°. Der dritte Winkel ist 180° minus die beiden anderen.",
+  },
+  'c3.hint.isosceles.t': { en: "Isosceles triangles", de: "Gleichschenklige Dreiecke" },
+  'c3.hint.isosceles.b': {
+    en: "In an isosceles triangle the two base angles are equal. Take the apex angle away from 180° and halve what is left: base angle = (180° − apex) ÷ 2.",
+    de: "Im gleichschenkligen Dreieck sind die beiden Basiswinkel gleich. Zieh den Winkel an der Spitze von 180° ab und halbiere den Rest: Basiswinkel = (180° − Spitze) ÷ 2.",
+  },
+  'c3.hint.exterior.t': { en: "Exterior angles", de: "Außenwinkel" },
+  'c3.hint.exterior.b': {
+    en: "An exterior angle equals the sum of the two inner angles that are not next to it. Add those two; you do not need the third.",
+    de: "Ein Außenwinkel ist so groß wie die Summe der beiden Innenwinkel, die nicht neben ihm liegen. Addiere diese beiden; den dritten brauchst du nicht.",
+  },
+  'c3.hint.reference.t': { en: "Reference angles", de: "Bezugswinkel" },
+  'c3.hint.reference.b': {
+    en: "The reference angle is the acute angle between the arm and the horizontal axis. In quadrant II it is 180° − θ, in III θ − 180°, in IV 360° − θ. Subtract whole turns (360°) first.",
+    de: "Der Bezugswinkel ist der spitze Winkel zwischen dem Schenkel und der waagerechten Achse. In Quadrant II ist er 180° − θ, in III θ − 180°, in IV 360° − θ. Zieh vorher ganze Umdrehungen (360°) ab.",
+  },
+  'c3.hint.quadrant.t': { en: "Quadrants", de: "Quadranten" },
+  'c3.hint.quadrant.b': {
+    en: "Quadrants count counter-clockwise from the top right: I is 0°–90°, II 90°–180°, III 180°–270°, IV 270°–360°. An angle on an axis belongs to none. A full turn is 360° = 2π and leads back to the same place; π is a half turn.",
+    de: "Quadranten zählen gegen den Uhrzeigersinn ab oben rechts: I ist 0°–90°, II 90°–180°, III 180°–270°, IV 270°–360°. Ein Winkel auf einer Achse gehört zu keinem. Eine volle Drehung ist 360° = 2π und führt an dieselbe Stelle zurück; π ist eine halbe Drehung.",
+  },
+  'c3.hint.circle.t': { en: "The unit circle", de: "Der Einheitskreis" },
+  'c3.hint.circle.b': {
+    en: "On the unit circle the point at angle θ is (cos θ, sin θ): cos is the horizontal, sin the vertical position. Find the reference angle, then give the sign by the quadrant: sin is positive in I and II, cos in I and IV, tan in I and III.",
+    de: "Am Einheitskreis hat der Punkt beim Winkel θ die Koordinaten (cos θ, sin θ): cos ist die waagerechte, sin die senkrechte Lage. Finde den Bezugswinkel und bestimme das Vorzeichen nach dem Quadranten: sin ist in I und II positiv, cos in I und IV, tan in I und III.",
+  },
+  'c3.hint.special.t': { en: "Special values", de: "Besondere Werte" },
+  'c3.hint.special.b': {
+    en: "Learn the special angles: sin 30° = 1/2, sin 45° = √2/2, sin 60° = √3/2. cos runs the other way (cos 60° = 1/2), and tan 45° = 1. Sin and cos swap when the angle is mirrored in 45°.",
+    de: "Lerne die besonderen Winkel: sin 30° = 1/2, sin 45° = √2/2, sin 60° = √3/2. cos läuft umgekehrt (cos 60° = 1/2), und tan 45° = 1. Sin und cos tauschen, wenn man den Winkel an 45° spiegelt.",
+  },
+  'c3.hint.inverse.t': { en: "Inverse functions", de: "Umkehrfunktionen" },
+  'c3.hint.inverse.b': {
+    en: "An inverse function goes from the value back to the angle: if sin x = 1/2, then x = 30°. Use the special values (30°, 45°, 60°) and draw the angle from the base arm.",
+    de: "Eine Umkehrfunktion führt vom Wert zurück zum Winkel: Wenn sin x = 1/2 ist, dann ist x = 30°. Nutze die besonderen Werte (30°, 45°, 60°) und zeichne den Winkel vom Grundschenkel aus.",
+  },
+  'c3.hint.locate.t': { en: "Finding the angle from its value", de: "Winkel aus dem Wert finden" },
+  'c3.hint.locate.b': {
+    en: "Use the sign to find the quadrant: sin is positive in I and II, cos in I and IV, tan in I and III. Find the reference angle for the value, then place it in that quadrant.",
+    de: "Das Vorzeichen verrät den Quadranten: sin ist in I und II positiv, cos in I und IV, tan in I und III. Finde den Bezugswinkel zum Wert und lege ihn in diesen Quadranten.",
+  },
+  'c3.hint.side.t': { en: "Names of the sides", de: "Namen der Seiten" },
+  'c3.hint.side.b': {
+    en: "Opposite is across from the angle, adjacent touches the angle, and the hypotenuse is the longest side, across from the right angle.",
+    de: "Die Gegenkathete liegt dem Winkel gegenüber, die Ankathete liegt am Winkel an, und die Hypotenuse ist die längste Seite, gegenüber dem rechten Winkel.",
+  },
+  'c3.hint.ratio.t': { en: "Sine, cosine, tangent", de: "Sinus, Kosinus, Tangens" },
+  'c3.hint.ratio.b': {
+    en: "sin = opposite ÷ hypotenuse, cos = adjacent ÷ hypotenuse, tan = opposite ÷ adjacent. First name the sides, then divide.",
+    de: "sin = Gegenkathete ÷ Hypotenuse, cos = Ankathete ÷ Hypotenuse, tan = Gegenkathete ÷ Ankathete. Benenne zuerst die Seiten, dann teile.",
+  },
+  'c3.hint.solve.t': { en: "Finding a side", de: "Eine Seite berechnen" },
+  'c3.hint.solve.b': {
+    en: "Pick the ratio that holds the side you know and the side you want. Then rearrange: for example sin = opposite ÷ hypotenuse gives opposite = sin × hypotenuse.",
+    de: "Wähle das Verhältnis, in dem die bekannte und die gesuchte Seite vorkommen. Dann stelle um: Aus sin = Gegenkathete ÷ Hypotenuse wird zum Beispiel Gegenkathete = sin × Hypotenuse.",
+  },
+  'c3.hint.compare.t': { en: "Comparing angles", de: "Winkel vergleichen" },
+  'c3.hint.compare.b': {
+    en: "Put both angles in the same unit first: π = 180°, so π/2 = 90°, π/3 = 60°, π/4 = 45° and π/6 = 30°. Then compare the sizes.",
+    de: "Bringe beide Winkel zuerst in dieselbe Einheit: π = 180°, also π/2 = 90°, π/3 = 60°, π/4 = 45° und π/6 = 30°. Dann vergleiche die Größen.",
+  },
+  'c3.hint.lead': { en: 'Let us look at this again', de: 'Schauen wir uns das noch einmal an' },
+  'angle.pad.answer': { en: 'Right answer: {a}', de: 'Richtig: {a}' },
   'angle.pad.far': { en: 'Start in the middle', de: 'Starte in der Mitte' },
   'angle.rotate': { en: 'Turn your phone upright to draw', de: 'Dreh dein Handy aufrecht, um zu zeichnen' },
   'campaign.list.label': { en: 'Campaigns', de: 'Abenteuer' },

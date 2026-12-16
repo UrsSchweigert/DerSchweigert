@@ -116,6 +116,7 @@ import { TOTAL_RUN_LEVELS, createSpeedrunRecords, createSpeedrunTimer, formatRun
 import { createSpeedrunUi } from './speedrun-ui.js';
 import { scrollToHighestLevel } from './scroll-focus.js';
 import { judgePadStroke } from './campaign3/angle-pad.js';
+import { createConceptTracker } from './campaign3/concept-tracker.js';
 import { judgeCut, scaleTolerance } from './campaign3/angle-geometry.js';
 import { createOrientationLock } from './campaign3/orientation.js';
 
@@ -1234,6 +1235,7 @@ let heroLunge = null; // { phase:'out'|'back', fiend?, targetX, onArrive? }
 let healHoldProgress = 0;   // seconds accumulated toward the next healed heart
 let isHealHolding = false;  // true while a pointer is held down in the heal zone
 let healHoldPointerId = null; // the pointer currently tracked for hold-to-heal (only one at a time)
+const conceptTracker = createConceptTracker();   // Campaign III: two misses in a row of one kind explain it
 let healTipShown = false;   // whether the "hold left edge to heal" tip has been shown this playthrough
 const LUNGE_SPEED = 420;  // px/s for both the dash-in and return
 const LUNGE_MIN_DIST = 140; // skip lunge when fiend is already within this distance of HERO_X
@@ -3675,6 +3677,7 @@ async function startLevel(levelIndex, includeBaseline = false, overrideCfg = nul
   const myGeneration = levelRequestGeneration;
   const originalUsername = platform.username;
 
+  if (typeof conceptTracker !== 'undefined') conceptTracker.reset();
   // Stop any in-flight game state
   gameRunning = false;
   inputDisabled = true;
@@ -4533,7 +4536,24 @@ function resumeFromHelp() {
 // wrong-answer sequence that triggered this (see handleWrongAnswer) already
 // owns that state via its own timers, and confirming this tip must not
 // re-enable input early or interfere with that sequence.
+function setTipText(title, body) {
+  const head = healTipOverlay.querySelector('h2');
+  const text = healTipOverlay.querySelector('p');
+  if (head) head.textContent = title;
+  if (text) text.textContent = body;
+}
+
+// Reuses the heal-tip card: pauses the game and explains the idea behind a question kind that was missed twice.
+function showConceptTip(kind) {
+  setTipText(t(`c3.hint.${kind}.t`), t(`c3.hint.${kind}.b`));
+  paused = true;
+  healTipOverlay.style.display = 'flex';
+  audio.pauseBGM();
+  syncKeepAwake();
+}
+
 function showHealTip() {
+  setTipText(t('overlay.healTipTitle'), t('overlay.healTipBody'));
   paused = true;
   healTipOverlay.style.display = 'flex';
   audio.pauseBGM();
@@ -4836,6 +4856,7 @@ function resolveFireballHit(fiend) {
 function handleCorrectAnswer(origin) {
   globalThis.ffmScreenFx?.play('correctAnswer', origin ? { origin } : undefined);
   attemptSummary.recordAnswer(activeFiend.problem, true);
+  if (!practiceRun && activeFiend.problem.campaign === 3) conceptTracker.record(activeFiend.problem.kind, true);
   audio.playCorrect?.();
   const elapsed = answerClock.read();
   const problem = activeFiend.problem;
@@ -5086,6 +5107,11 @@ function handleWrongAnswer({ timeout = false, origin = null } = {}) {
     healTipShown = true;
     showHealTip();
   }
+  // Campaign III: the second miss in a row of one kind pauses and explains it (not on top of the heal tip).
+  if (!practiceRun && problem.campaign === 3) {
+    const kind = conceptTracker.record(problem.kind, false);
+    if (kind && !paused) showConceptTip(kind);
+  }
 
   scheduleGameplayTimeout(() => {
     if (activeFiend) {
@@ -5177,6 +5203,7 @@ function activatePendingProblem() {
     input.setPad({
       base: p.base, target: p.target, wall: p.wall ?? null, label: p.label ?? null, hint: p.target < 0 ? t('angle.pad.negative') : '', ariaLabel: `${t('angle.pad.label')} ${p.target}°`,
       result: p.conversion ?? '',
+      answerText: t('angle.pad.answer', { a: p.revealText ?? `${p.target}°` }),
       messages: { short: t('angle.pad.short'), curved: t('angle.pad.curved'), 'far-from-vertex': t('angle.pad.far') },
     });
   }

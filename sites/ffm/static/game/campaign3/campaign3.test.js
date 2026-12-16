@@ -205,7 +205,7 @@ test('act 3 asks in plain English in the bubble', () => {
     assert.equal(s.question, `Supplement of ${s.given}°`);
   }
   const cw = generateGameProblem3(15, 3, { kinds: ['clockwise'], radians: false });
-  assert.match(cw.question, /^Cut \d+° clockwise$/);
+  assert.match(cw.question, /^Cut −\d+°$/, 'a clockwise cut is asked as a negative angle');
 });
 
 test('act 4 (16-18): triangle questions have the right answers and show their givens, not the answer', () => {
