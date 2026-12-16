@@ -81,6 +81,9 @@ function volumeValue(value) {
   return Math.min(1, Math.max(0, value));
 }
 
+// Longer than the music fade-out (music-loop.js FADE_OUT, 150 ms) so it can finish.
+const BACKGROUND_SUSPEND_DELAY_MS = 220;
+
 export class AudioEngine {
   constructor({ tracks = null, manifestUrl = null, makeAudio = null, fetchManifest = null,
     levelMusic = null, levelMusicUrl = null, fetchLevelMusic = null, baseUrl,
@@ -1435,8 +1438,21 @@ export class AudioEngine {
    */
   suspendForBackground() {
     this.pauseBGM();
-    const suspended = this._ctx?.suspend?.();
-    suspended?.catch?.(() => {});
+    // pauseBGM() starts a short fade-out. Suspending the context in the same
+    // tick freezes the output mid-fade, and iOS then cuts a non-zero signal:
+    // a sharp click like an error beep. Let the fade finish first.
+    this._cancelPendingSuspend();
+    this._suspendTimer = setTimeout(() => {
+      this._suspendTimer = null;
+      const suspended = this._ctx?.suspend?.();
+      suspended?.catch?.(() => {});
+    }, BACKGROUND_SUSPEND_DELAY_MS);
+  }
+
+  _cancelPendingSuspend() {
+    if (!this._suspendTimer) return;
+    clearTimeout(this._suspendTimer);
+    this._suspendTimer = null;
   }
 
   /**
@@ -1445,6 +1461,7 @@ export class AudioEngine {
    * the player stopped.
    */
   resumeFromBackground(music = true) {
+    this._cancelPendingSuspend();
     this._ensureCtx();
     if (music) this.resumeBGM();
   }

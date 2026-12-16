@@ -1,4 +1,4 @@
-import { describe, it } from 'node:test';
+import { describe, it, mock } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile, access } from 'node:fs/promises';
 import { AudioEngine } from './audio.js';
@@ -1517,8 +1517,12 @@ it('the background seam silences the whole output and keeps a game-owned pause',
   const current = audio._rotation.currentAudio;
   const playsBefore = state.plays;
 
+  mock.timers.enable({ apis: ['setTimeout'] });
   audio.suspendForBackground();
   assert.equal(current.pauses, 1, 'the playlist stops');
+  assert.equal(context.suspends, 0, 'the music fade-out is not frozen mid-way (that clicks on iOS)');
+  mock.timers.tick(250);
+  mock.timers.reset();
   assert.equal(context.suspends, 1, 'the context freezes the victory hymn and any ringing cue');
   assert.equal(audio._musicSession.paused, true);
 
@@ -1526,6 +1530,19 @@ it('the background seam silences the whole output and keeps a game-owned pause',
   assert.equal(state.plays, playsBefore, 'a music pause the game owns is never resumed');
   audio.resumeFromBackground();
   assert.equal(state.plays, playsBefore + 1, 'the menu playlist comes back');
+});
+
+it('coming back before the fade has finished cancels the pending suspend', () => {
+  const audio = new AudioEngine({ tracks: [], levelMusic: { menu: [], levels: {} }, baseUrl: null, makeAudio: () => ({}) });
+  const context = { state: 'running', suspends: 0, suspend() { this.suspends++; return Promise.resolve(); } };
+  audio._ensureCtx = () => {};
+  audio._ctx = context;
+  mock.timers.enable({ apis: ['setTimeout'] });
+  audio.suspendForBackground();
+  audio.resumeFromBackground(false);
+  mock.timers.tick(1000);
+  mock.timers.reset();
+  assert.equal(context.suspends, 0);
 });
 
 it('ships the chosen menu track and repeats every level track for two levels', async () => {
