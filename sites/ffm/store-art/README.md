@@ -130,6 +130,15 @@ bundle (`mobile/www`, Capacitor Preferences shim, Chromium at 414×896 with a 3�
 | `review/campaign2-players-{en,de}-1242x2688.jpg` | Where it is offered: the Players page of a fresh install, with the campaign switch ("Campaign I · Arithmetic · Unlock Genius") and the purchase panel listing the full unlock (Campaign I) and Campaign II side by side, each with its own buy button, and one Restore purchase for both |
 | `review/campaign2-paywall-{en,de}-1242x2688.jpg` | What it unlocks: the "Unlock Campaign II" sheet that a tap on the switch opens |
 
+The two bundles (`arithmoslayer_angles_bundle`, `arithmoslayer_angles_completion`) have their
+own captures and notes, written for the App Review fields:
+
+| File | Shows |
+| --- | --- |
+| `review/bundle-players-en-1242x2688.jpg` | Players page of a fresh install, ending in the "All adventures" offer above Restore purchase |
+| `review/completion-players-en-1242x2688.jpg` | Same page with the full unlock owned: the "Complete your collection" offer |
+| `review/bundles-review-notes-en.md` | Product IDs, names, descriptions and the review notes to paste |
+
 The captured install is fresh: no level cleared and nothing bought. Campaign II is
 independent of Campaign I, so it is offered from the first launch, with no level to beat
 and no need for the full unlock. The fake store reports no price, so the buy buttons read
