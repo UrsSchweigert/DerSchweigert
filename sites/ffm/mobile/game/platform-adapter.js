@@ -11,15 +11,17 @@
 // ./lifecycle.js and is wired by main.js inside its platform.isApp branch.
 import { createPreferencesBackend } from './progress-store.js';
 import { createLocalProfileAdapter } from './local-profile-adapter.js';
-import { createPurchasesPlugin, ANGLES_PRODUCT_ID, CAMPAIGN2_PRODUCT_ID } from './purchase.js';
+import { createPurchasesPlugin, ANGLES_PRODUCT_ID, BUNDLE_IDS, CAMPAIGN2_PRODUCT_ID } from './purchase.js';
 import { createEntitlementStore } from './entitlement.js';
 
 // Progress and the entitlement cache share the Capacitor Preferences store.
 const localProfiles = createLocalProfileAdapter({ backend: createPreferencesBackend() });
 const purchases = createPurchasesPlugin();
+// The bundles unlock every campaign, so each of the three entitlements also reads them as a grant.
 const entitlement = createEntitlementStore({
   backend: createPreferencesBackend(),
   getPurchases: () => purchases.getPurchases(),
+  alsoGrantedBy: BUNDLE_IDS,
 });
 
 // Campaign II is a second non-consumable with its own cached entitlement, so owning it offline
@@ -28,6 +30,7 @@ const campaign2Entitlement = createEntitlementStore({
   backend: createPreferencesBackend(),
   getPurchases: () => purchases.getPurchases(),
   productId: CAMPAIGN2_PRODUCT_ID,
+  alsoGrantedBy: BUNDLE_IDS,
   key: 'arithmoslayer:entitlement:campaign2',
 });
 
@@ -36,6 +39,7 @@ const anglesEntitlement = createEntitlementStore({
   backend: createPreferencesBackend(),
   getPurchases: () => purchases.getPurchases(),
   productId: ANGLES_PRODUCT_ID,
+  alsoGrantedBy: BUNDLE_IDS,
   key: 'arithmoslayer:entitlement:angles',
 });
 

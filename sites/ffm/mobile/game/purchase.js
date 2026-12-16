@@ -34,8 +34,22 @@ export const CAMPAIGN2_PRODUCT_ID = 'arithmoslayer_genius_unlock';
  */
 export const ANGLES_PRODUCT_ID = 'arithmoslayer_angles_unlock';
 
+/**
+ * The two bundles. Each unlocks all three campaigns (the full unlock, Campaign II and Campaign III): the bundle for
+ * a player who owns none, the completion for one who already owns one (the app offers it only then, at a lower
+ * price; the store cannot check that, the panel does). The ids carry "angles" by a slip when they were created in
+ * the stores; they are the real ids, so they stay as they are.
+ */
+export const BUNDLE_PRODUCT_ID = 'arithmoslayer_angles_bundle';
+export const COMPLETION_PRODUCT_ID = 'arithmoslayer_angles_completion';
+
+/** Owning either of these is owning every campaign. */
+export const BUNDLE_IDS = Object.freeze([BUNDLE_PRODUCT_ID, COMPLETION_PRODUCT_ID]);
+
 /** The catalogue ids, in a stable order. */
-export const CATALOGUE_IDS = Object.freeze([PRODUCT_ID, CAMPAIGN2_PRODUCT_ID, ANGLES_PRODUCT_ID]);
+export const CATALOGUE_IDS = Object.freeze([
+  PRODUCT_ID, CAMPAIGN2_PRODUCT_ID, ANGLES_PRODUCT_ID, BUNDLE_PRODUCT_ID, COMPLETION_PRODUCT_ID,
+]);
 
 /** Google Play / StoreKit product type for a one-time purchase. */
 export const PRODUCT_TYPE = 'inapp';
@@ -307,7 +321,8 @@ export function createPurchaseStore({
         for (const id of ownedProducts) {
           if (id !== productId) await settle(owns(purchases, id));
         }
-        const owned = owns(purchases);
+        // A bundle unlocks the full unlock too, so it counts as owning the bound unlock here.
+        const owned = owns(purchases) ?? BUNDLE_IDS.map((id) => owns(purchases, id)).find(Boolean) ?? null;
         if (!owned) {
           return ownedProducts.length
             ? { outcome: RESTORE_OUTCOMES.RESTORED, entitled: false, ownedProducts }

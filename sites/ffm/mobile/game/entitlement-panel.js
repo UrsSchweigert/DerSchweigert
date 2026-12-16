@@ -12,7 +12,9 @@
 
 import {
   ANGLES_PRODUCT_ID,
+  BUNDLE_PRODUCT_ID,
   CAMPAIGN2_PRODUCT_ID,
+  COMPLETION_PRODUCT_ID,
   PURCHASE_OUTCOMES,
   RESTORE_OUTCOMES,
   createPurchaseStore,
@@ -42,6 +44,10 @@ export const STRINGS = Object.freeze({
   'entitlement.angles.title': { en: 'Campaign III: Angles and Trigonometry', de: 'Abenteuer III: Winkel und Trigonometrie' },
   'entitlement.angles.owned': { en: 'Campaign III unlocked', de: 'Abenteuer III freigeschaltet' },
   'entitlement.angles.offer': { en: 'Thirty levels of angles, triangles and trigonometry: draw every cut with your finger. The first three levels are free to try. A separate one-time purchase; it does not need the full unlock.', de: 'Dreißig Level zu Winkeln, Dreiecken und Trigonometrie: Zeichne jeden Schnitt mit dem Finger. Die ersten drei Level kannst du gratis testen. Ein eigener Einmalkauf; die Vollversion ist dafür nicht nötig.' },
+  'entitlement.bundle.title': { en: 'All adventures', de: 'Alle Abenteuer' },
+  'entitlement.bundle.offer': { en: 'All three campaigns, every level and all hero themes in one purchase. Cheaper than buying them one by one.', de: 'Alle drei Abenteuer, jedes Level und alle Heldenfarben in einem Kauf. Günstiger als einzeln.' },
+  'entitlement.completion.title': { en: 'Complete your collection', de: 'Sammlung vervollständigen' },
+  'entitlement.completion.offer': { en: 'You already own one campaign, so the rest come at a lower price. One purchase unlocks everything you do not have yet.', de: 'Du besitzt schon ein Abenteuer, deshalb gibt es den Rest günstiger. Ein Kauf schaltet alles frei, was dir noch fehlt.' },
   'entitlement.campaign2.offer': { en: 'Forty more levels of fractions, powers, roots and logarithms. A separate one-time purchase; it does not need the full unlock.', de: 'Vierzig weitere Level mit Brüchen, Potenzen, Wurzeln und Logarithmen. Ein eigener Einmalkauf; die Vollversion ist dafür nicht nötig.' },
 });
 
@@ -143,6 +149,8 @@ export function buildEntitlementMarkup({
   campaign2 = null,
   // Campaign III, the same shape and rules as campaign2.
   angles = null,
+  // The bundle offer: null (none), or { kind: 'bundle' | 'completion', price }. The panel decides which.
+  bundle = null,
 } = {}) {
   const loc = resolveLocale(locale);
   const buy = price
@@ -201,6 +209,18 @@ export function buildEntitlementMarkup({
   };
   if (campaign2) extraSection('campaign2', campaign2, 'buyCampaign2', 'campaign2');
   if (angles) extraSection('angles', angles, 'buyAngles', 'angles');
+  if (bundle && (bundle.kind === 'bundle' || bundle.kind === 'completion')) {
+    const buyBundle = bundle.price
+      ? paywallText('paywall.buy', loc, { price: bundle.price })
+      : paywallText(`paywall.${bundle.kind}.buyNoPrice`, loc);
+    lines.push(`  <section class="entitlement-product entitlement-bundle" data-entitlement-bundle="${bundle.kind}">`);
+    lines.push(`    <h3 class="entitlement-title">${escapeHtml(entitlementText(`entitlement.${bundle.kind}.title`, loc))}</h3>`);
+    lines.push(`    <p class="entitlement-unlock">${escapeHtml(entitlementText(`entitlement.${bundle.kind}.offer`, loc))}</p>`);
+    lines.push('    <div class="entitlement-actions">');
+    lines.push(`      <button type="button" class="diff-btn action-primary" data-entitlement-action="buyBundle"${disabled}>${escapeHtml(buyBundle)}</button>`);
+    lines.push('    </div>');
+    lines.push('  </section>');
+  }
   if (campaign2 || angles) {
     // One Restore under every product: the store restores every purchase at once.
     lines.push('  <div class="entitlement-actions">', restoreButton, '  </div>');
@@ -242,7 +262,7 @@ export function createDomEntitlementView({ root } = {}) {
   return {
     render(markup, handlers = {}) {
       root.innerHTML = markup;
-      for (const action of ['buy', 'buyCampaign2', 'buyAngles', 'restore']) {
+      for (const action of ['buy', 'buyCampaign2', 'buyAngles', 'buyBundle', 'restore']) {
         root
           .querySelector(`[data-entitlement-action="${action}"]`)
           ?.addEventListener('click', handlers[action]);
@@ -317,6 +337,15 @@ export function createEntitlementPanel({
     restore: (options) => store.restore(options),
   };
 
+  // The bundle offer, bound to whichever of the two bundle products applies (decided in readBundle).
+  const bundleStore = (id) => ({
+    productId: id,
+    queryProduct: () => store.queryProduct(id),
+    purchase: (options = {}) => store.purchase({ ...options, productId: id }),
+    restore: (options) => store.restore(options),
+  });
+  let bundle = null;
+
   let campaign2 = sellsCampaign2 ? { owned: false, price: null } : null;
   let angles = sellsCampaign2 ? { owned: false, price: null } : null;
   let freeCount = null;
@@ -358,8 +387,9 @@ export function createEntitlementPanel({
       showBuy: !premium && statusKey !== 'error',
       campaign2,
       angles,
+      bundle,
     });
-    screen.render(markup, { buy, buyCampaign2, buyAngles, restore });
+    screen.render(markup, { buy, buyCampaign2, buyAngles, buyBundle, restore });
     screen.setBusy(busy);
   }
 
@@ -389,6 +419,7 @@ export function createEntitlementPanel({
       product = queried?.product ?? null;
       await readCampaign2();
       await readAngles();
+      await readBundle();
       if (destroyed || version !== loadVersion) return null;
       return status;
     } catch {
@@ -421,6 +452,20 @@ export function createEntitlementPanel({
     try { owned = ((await platform.getOwnedProductIds()) ?? []).includes(ANGLES_PRODUCT_ID); } catch { owned = false; }
     const queried = owned ? null : await anglesStore.queryProduct().catch(() => ({ product: null }));
     angles = { owned, price: owned ? null : priceLabel(queried?.product) };
+  }
+
+  // Which bundle, if any, is offered: the whole bundle to a player who owns no campaign, the completion to one who
+  // owns exactly one, nothing to one who owns two or all (they buy the missing one, or are done). The store cannot
+  // tell the two apart, so the app does. A store that cannot give the price still offers it, without one.
+  async function readBundle() {
+    bundle = null;
+    if (!sellsCampaign2 || !campaign2 || !angles) return;
+    const owned = [status?.premium_access === true, campaign2.owned, angles.owned].filter(Boolean).length;
+    if (owned > 1) return;
+    const kind = owned === 0 ? 'bundle' : 'completion';
+    const id = kind === 'bundle' ? BUNDLE_PRODUCT_ID : COMPLETION_PRODUCT_ID;
+    const queried = await store.queryProduct(id).catch(() => ({ product: null }));
+    bundle = { kind, price: priceLabel(queried?.product) };
   }
 
   const silentView = () => ({ render() {}, setStatus() {}, setBusy() {}, close() {} });
@@ -473,7 +518,47 @@ export function createEntitlementPanel({
       }).buy();
       const mapped = outcomeFromResult(result, 'buy');
       outcome = result?.granted ? { key: 'paywall.campaign2.success', error: false } : mapped;
-      if (result?.granted) campaign2 = { ...campaign2, owned: true };
+      if (result?.granted) { campaign2 = { ...campaign2, owned: true }; await readBundle(); }
+      return result;
+    } catch {
+      outcome = { key: 'paywall.error', error: true };
+      return null;
+    } finally {
+      if (!destroyed) {
+        busy = false;
+        render();
+      }
+    }
+  }
+
+  // The bundle (or the completion) unlocks every campaign: the full unlock, II and III, so all three callers
+  // that react to a grant are told, and the panel reads everything back from the platform.
+  async function buyBundle() {
+    if (!sellsCampaign2 || !bundle || busy || destroyed) return null;
+    const kind = bundle.kind;
+    busy = true;
+    outcome = null;
+    render();
+    try {
+      const result = await createPaywall({
+        platform,
+        locale: resolveLocale(getLocale()),
+        product: kind,
+        purchaseStore: bundleStore(kind === 'bundle' ? BUNDLE_PRODUCT_ID : COMPLETION_PRODUCT_ID),
+        gateUi,
+        view: silentView(),
+        onGranted: () => onGranted(),
+      }).buy();
+      outcome = result?.granted ? { key: `paywall.${kind}.success`, error: false } : outcomeFromResult(result, 'buy');
+      if (result?.granted) {
+        onCampaign2Granted();
+        onAnglesGranted();
+        if (result.status) status = result.status;
+        await readCampaign2();
+        await readAngles();
+        await readBundle();
+        await computeFreeCount();
+      }
       return result;
     } catch {
       outcome = { key: 'paywall.error', error: true };
@@ -504,7 +589,7 @@ export function createEntitlementPanel({
       }).buy();
       const mapped = outcomeFromResult(result, 'buy');
       outcome = result?.granted ? { key: 'paywall.angles.success', error: false } : mapped;
-      if (result?.granted) angles = { ...angles, owned: true };
+      if (result?.granted) { angles = { ...angles, owned: true }; await readBundle(); }
       return result;
     } catch {
       outcome = { key: 'paywall.error', error: true };
@@ -525,9 +610,10 @@ export function createEntitlementPanel({
     try {
       const result = await paywallForCurrentLocale()[action]();
       outcome = outcomeFromResult(result, action);
-      if (result?.granted && result?.status) await applyStatus(result.status);
+      if (result?.granted && result?.status) { await applyStatus(result.status); await readBundle(); }
       if (action === 'restore') {
         const extras = await restoreExtras(result);
+        await readBundle();
         if (extras.includes(CAMPAIGN2_PRODUCT_ID)) {
           outcome = { key: result?.granted ? 'paywall.restoredAll' : 'paywall.campaign2.restored', error: false };
         } else if (extras.includes(ANGLES_PRODUCT_ID)) {
@@ -574,11 +660,13 @@ export function createEntitlementPanel({
     buy,
     buyCampaign2,
     buyAngles,
+    buyBundle,
     restore,
     destroy,
     getStatus: () => status,
     getCampaign2: () => campaign2,
     getAngles: () => angles,
+    getBundle: () => bundle,
     getFreeCount: () => freeCount,
     getOutcome: () => outcome,
   };

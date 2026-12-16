@@ -14,7 +14,9 @@ import {
   createEntitlementPanel, entitlementText, freeContentText, outcomeFromResult,
   probeFreeLevels, resolveStatus, statusText,
 } from '../game/entitlement-panel.js';
-import { CAMPAIGN2_PRODUCT_ID, PURCHASE_OUTCOMES, RESTORE_OUTCOMES } from '../game/purchase.js';
+import {
+  ANGLES_PRODUCT_ID, BUNDLE_PRODUCT_ID, CAMPAIGN2_PRODUCT_ID, COMPLETION_PRODUCT_ID, PURCHASE_OUTCOMES, RESTORE_OUTCOMES,
+} from '../game/purchase.js';
 import { paywallText } from '../game/paywall.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -439,4 +441,81 @@ test('the purchase list is headed "Your purchases" before the first campaign nam
     assert.equal((html.match(/<h3 /g) || []).length, 3, 'campaign titles sit under the heading');
   }
   assert.ok(!buildEntitlementMarkup({ campaign2: null, angles: null }).includes('Your purchases'));
+});
+
+test('the bundle is offered to a player with no campaign, the completion to one with exactly one, nothing after that', async () => {
+  const cases = [
+    { name: 'none', status: false, owned: [], kind: 'bundle' },
+    { name: 'full unlock only', status: true, owned: [], kind: 'completion' },
+    { name: 'Campaign II only', status: false, owned: [CAMPAIGN2_PRODUCT_ID], kind: 'completion' },
+    { name: 'Campaign III only', status: false, owned: [ANGLES_PRODUCT_ID], kind: 'completion' },
+    { name: 'two campaigns', status: true, owned: [CAMPAIGN2_PRODUCT_ID], kind: null },
+    { name: 'all three', status: true, owned: [CAMPAIGN2_PRODUCT_ID, ANGLES_PRODUCT_ID], kind: null },
+  ];
+  for (const c of cases) {
+    const platform = Object.assign(fakePlatform({ status: { premium_access: c.status } }), { async getOwnedProductIds() { return c.owned; } });
+    const store = fakeStore();
+    const asked = [];
+    const query = store.queryProduct;
+    store.queryProduct = async (id) => { asked.push(id); return query(id); };
+    const { panel, view } = await loadedPanel({ platform, purchaseStore: store, totalLevels: 60 });
+    assert.equal(panel.getBundle()?.kind ?? null, c.kind, c.name);
+    if (c.kind) {
+      assert.match(view.markup, new RegExp(`data-entitlement-bundle="${c.kind}"`), c.name);
+      assert.match(view.markup, /data-entitlement-action="buyBundle"[^>]*>Buy for 4,99 €</, `${c.name}: the store price`);
+      assert.ok(asked.includes(c.kind === 'bundle' ? BUNDLE_PRODUCT_ID : COMPLETION_PRODUCT_ID), c.name);
+    } else {
+      assert.doesNotMatch(view.markup, /entitlement-bundle|buyBundle/, c.name);
+    }
+  }
+});
+
+test('buying the bundle buys that product only, tells every campaign it was granted and then hides the offer', async () => {
+  const gateUi = { ask: async () => 42 };
+  const store = fakeStore({ purchase: { outcome: PURCHASE_OUTCOMES.SUCCESS } });
+  let owned = [];
+  let full = false;
+  const granted = { full: 0, two: 0, three: 0 };
+  const platform = Object.assign(fakePlatform({ status: { premium_access: false } }), {
+    async getOwnedProductIds() { return owned; },
+    async refreshEntitlement() { return { premium_access: full }; },
+  });
+  const { panel, view } = await loadedPanel({
+    platform, purchaseStore: store, gateUi, totalLevels: 60,
+    onGranted: () => { granted.full += 1; },
+    onCampaign2Granted: () => { granted.two += 1; },
+    onAnglesGranted: () => { granted.three += 1; },
+  });
+  const original = store.purchase;
+  store.purchase = async (options) => { owned = [CAMPAIGN2_PRODUCT_ID, ANGLES_PRODUCT_ID]; full = true; return original(options); };
+  const result = await panel.buyBundle();
+  assert.equal(result.granted, true);
+  assert.equal(store.calls[0][1].productId, BUNDLE_PRODUCT_ID);
+  assert.equal(store.calls[0][1].ui, gateUi);
+  assert.equal(panel.getOutcome().key, 'paywall.bundle.success');
+  assert.deepEqual(granted, { full: 1, two: 1, three: 1 });
+  assert.equal(panel.getBundle(), null);
+  assert.doesNotMatch(view.markup, /buyBundle/);
+  assert.match(view.markup, /data-entitlement-campaign2="owned"/);
+  assert.match(view.markup, /data-entitlement-angles="owned"/);
+
+  // A cancelled bundle purchase grants nothing and keeps the offer.
+  const cancelled = await loadedPanel({
+    platform: Object.assign(fakePlatform(), { async getOwnedProductIds() { return []; } }),
+    purchaseStore: fakeStore({ purchase: { outcome: PURCHASE_OUTCOMES.CANCELLED } }), totalLevels: 60,
+  });
+  await cancelled.panel.buyBundle();
+  assert.equal(cancelled.panel.getOutcome().key, 'paywall.cancelled');
+  assert.equal(cancelled.panel.getBundle().kind, 'bundle');
+});
+
+test('the bundle copy is bilingual and never shows a price the store did not give', () => {
+  for (const kind of ['bundle', 'completion']) {
+    for (const locale of ['en', 'de']) {
+      const html = buildEntitlementMarkup({ locale, statusKey: 'free', campaign2: { owned: false }, angles: { owned: false }, bundle: { kind, price: null } });
+      assert.match(html, new RegExp(`data-entitlement-bundle="${kind}"`));
+      assert.doesNotMatch(html, /€|\$\d/, 'no invented amount');
+      assert.ok(html.indexOf('buyBundle') < html.indexOf('data-entitlement-action="restore"'), 'Restore stays last');
+    }
+  }
 });
