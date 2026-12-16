@@ -1707,14 +1707,6 @@ ul {
   border-style: dashed;
 }
 
-/* No price yet: the label is words, not a number, so it is set smaller than an amount. */
-.price-card--soon .price-amount .amount {
-  font-size: 1.15rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--brass-light);
-}
-
 .price-tag--hot {
   border-color: transparent;
   background-image: linear-gradient(180deg, var(--brass-light), var(--brass));

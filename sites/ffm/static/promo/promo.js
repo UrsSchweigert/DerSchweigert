@@ -512,9 +512,10 @@ export const DICTIONARY = {
   'prices.c3.f3': { de: 'Im Web-Abo ist Abenteuer III schon enthalten', en: 'In the web subscription Campaign III is already included' },
   'prices.c3.cta': { de: 'Mehr zu Abenteuer III', en: 'More about Campaign III' },
   'prices.app.cta': { de: 'Mehr zur Familien-App', en: 'More about the family app' },
-  // The two bundles are not in the stores yet: no price is shown until they are.
+  // The two bundles are not in the stores yet: the cards carry the "coming soon" label next to the price.
   'prices.soon': { de: 'Bald verfügbar', en: 'Coming soon' },
-  'prices.bundle.tag': { de: 'In der App', en: 'In the app' },
+  'prices.bundle.price': { de: '5,99 EUR', en: 'EUR 5.99' },
+  'prices.bundle.period': { de: 'einmalig', en: 'one-time' },
   'prices.bundle.name': { de: 'Alle Abenteuer', en: 'All adventures' },
   'prices.bundle.note': {
     de: 'Einmalig freigeschaltet · kein Abo · günstiger als drei Einzelkäufe',
@@ -525,7 +526,8 @@ export const DICTIONARY = {
     en: 'Campaigns I, II and III in one purchase: every level and all hero themes',
   },
   'prices.bundle.f2': { de: 'Gilt geräteweit für alle Profile auf dem Gerät', en: 'Device-wide – covers every profile on the device' },
-  'prices.completion.tag': { de: 'In der App', en: 'In the app' },
+  'prices.completion.price': { de: '3,99 EUR', en: 'EUR 3.99' },
+  'prices.completion.period': { de: 'einmalig', en: 'one-time' },
   'prices.completion.name': { de: 'Sammlung vervollständigen', en: 'Complete your collection' },
   'prices.completion.note': {
     de: 'Einmalig freigeschaltet · kein Abo · für alle, die schon ein Abenteuer besitzen',
