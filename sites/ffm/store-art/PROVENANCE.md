@@ -189,3 +189,18 @@ golden angle signs and theta, and a protractor scale on the blade (two renders,
 the second kept). 2) That render as the only reference, edited to remove the
 stray numerals from the blade (two renders, the first kept). Saved as RGB PNG,
 no alpha, square corners (App Store Connect rounds the icon itself).
+
+## In-app purchase icons (bundles)
+
+`app-store/iap-bundle-1024x1024.png` ("All adventures", `arithmoslayer_angles_bundle`) and
+`app-store/iap-completion-1024x1024.png` ("Complete your collection",
+`arithmoslayer_angles_completion`): the 1024×1024 images for the two bundle in-app
+purchases. Text-free. Generated 2026-12-16 with fal `fal-ai/nano-banana-pro/edit` (an
+approved generator; never FLUX.1 [dev]). Bundle: references `app-store/iap-angles-1024x1024.png`
+and `static/game/art/ui/campaign-flag-{1,2,3}.webp`, prompted to keep the moon, the floating
+castle and the sword and to fan the three banners behind the sword (first render kept).
+Completion: first tried against the same references (a ring on the Angles artwork, too close
+to the Angles icon), then the bundle render as the only reference, edited to remove the
+banners and angle marks and to put a golden ring with a ruby, an amethyst and an emerald
+around the sword with a burst of light (second kept). Saved as RGB PNG, no alpha, square
+corners (App Store Connect rounds the icon itself).
