@@ -204,3 +204,18 @@ to the Angles icon), then the bundle render as the only reference, edited to rem
 banners and angle marks and to put a golden ring with a ruby, an amethyst and an emerald
 around the sword with a burst of light (second kept). Saved as RGB PNG, no alpha, square
 corners (App Store Connect rounds the icon itself).
+
+## In-app purchase icons (Campaigns I, II, III)
+
+`app-store/iap-campaign{1,2,3}-1024x1024.png`: new 1024×1024 purchase icons for the three
+campaigns, in the style of the bundle icons above (moon, floating castle, glowing sword, one
+campaign banner). Text-free apart from the root sign's small 3. Generated 2026-12-16 with fal
+`fal-ai/nano-banana-pro/edit` (an approved generator; never FLUX.1 [dev]). Campaign III: references
+the bundle render, `static/game/art/ui/campaign-flag-3.webp` and `app-store/iap-angles-1024x1024.png`,
+prompted for one teal banner behind the sword with the two golden rays, angle signs, theta and the
+protractor blade (first render kept). Campaigns I and II: the first attempts kept the bundle's three
+banners and a wrong colour mix, so both were edited from the Campaign III render, swapping in the red
+banner (`campaign-flag-1.webp`) with the four arithmetic signs for I, and the purple banner
+(`campaign-flag-2.webp`) with a root sign, a cube-root sign and a fraction bar for II (Campaign II
+needed a second pass to remove stray exponent marks). Saved as RGB PNG, no alpha, square corners.
+`iap-angles-1024x1024.png` stays as the earlier Campaign III icon.
