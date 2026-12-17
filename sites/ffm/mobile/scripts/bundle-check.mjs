@@ -54,6 +54,7 @@ export const BUNDLE_FILES = Object.freeze([
   'game/art/ui/pad-scales.webp',
   'game/art/ui/pad-corner.webp',
   // The "What is new" notice's screenshot.
+  'game/art/ui/whats-new-angles.webp',
   'game/art/ui/whats-new-trophies.webp',
   // The practice badge medals.
   'game/practice-medals/practice-targeted.webp',

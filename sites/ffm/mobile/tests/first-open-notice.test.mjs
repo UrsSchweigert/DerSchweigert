@@ -131,12 +131,17 @@ test('the notice says what is new in this release, with a small screenshot', asy
   assert.match(german, /kleine Abzeichen zum Sammeln/);
   for (const text of [english, german]) {
     assert.match(text, /<li class="notice-new-highlight">/, 'the practice badges line stands out');
-    assert.match(text, /<img src="game\/art\/ui\/whats-new-trophies\.webp" alt="[^"]+"/, 'the screenshot has a description');
+    assert.match(text, /<img src="game\/art\/ui\/whats-new-angles\.webp" alt="[^"]+"/, 'the Angles screenshot has a description');
+    assert.match(text, /<img src="game\/art\/ui\/whats-new-trophies\.webp" alt="[^"]+"/, 'the shelf screenshot has a description');
   }
-  const shot = await stat(join(root, '..', 'static', 'game', 'art', 'ui', 'whats-new-trophies.webp'));
-  assert.ok(shot.size > 0 && shot.size < 80 * 1024, 'the screenshot stays small');
+  for (const name of ['whats-new-angles', 'whats-new-trophies']) {
+    const shot = await stat(join(root, '..', 'static', 'game', 'art', 'ui', `${name}.webp`));
+    assert.ok(shot.size > 0 && shot.size < 80 * 1024, `${name} stays small`);
+  }
   const check = await readFile(join(root, 'scripts', 'bundle-check.mjs'), 'utf8');
-  assert.ok(check.includes("'game/art/ui/whats-new-trophies.webp'"), 'the bundle check requires the screenshot');
+  for (const name of ['whats-new-angles', 'whats-new-trophies']) {
+    assert.ok(check.includes(`'game/art/ui/${name}.webp'`), `the bundle check requires ${name}`);
+  }
 });
 
 test('an upgrade shows the notice once more, a fresh acknowledgement for this release does not', async () => {

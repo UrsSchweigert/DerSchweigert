@@ -194,6 +194,10 @@ const DICTIONARY = {
     en: 'There are small badges to collect in the training sessions, too! Finish a session in Practice to earn one.',
     de: 'Auch in den Übungseinheiten warten kleine Abzeichen zum Sammeln! Schließe eine Einheit im Training ab, um eins zu verdienen.',
   },
+  'notice.new.shotAltAngles': {
+    en: 'The drawing pad of the Angles campaign',
+    de: 'Das Zeichenfeld des Abenteuers Winkel',
+  },
   'notice.new.shotAlt': {
     en: 'The trophy shelf, partly filled',
     de: 'Das Abzeichen-Regal, zum Teil gefüllt',

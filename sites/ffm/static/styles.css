@@ -2081,9 +2081,12 @@ button { overflow-wrap: break-word; word-break: normal; hyphens: none; }
   font-weight: 700;
   list-style: '★ ';
 }
-.first-open-notice-card .notice-new-body img {
-  flex: 0 0 auto;
-  width: min(30%, 130px);
+/* Two screenshots side by side (Angles pad, trophy shelf): together as wide as one used to be. */
+.first-open-notice-card .notice-new-shots { flex: 0 0 auto; display: flex; gap: 6px; width: min(36%, 134px); align-items: flex-start; }
+.first-open-notice-card .notice-new-shots img {
+  flex: 1 1 0;
+  min-width: 0;
+  width: 100%;
   height: auto;
   border: 1px solid var(--brass);
   border-radius: 6px;
