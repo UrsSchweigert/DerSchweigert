@@ -6548,9 +6548,10 @@ if (platform.isApp) {
     .then(([{ createReviewPrompt }, { createDomGateUi }, { createPreferencesBackend }]) => {
       reviewPrompt = createReviewPrompt({
         backend: createPreferencesBackend(),
-        gateUi: createDomGateUi({ doc: document }),
+        gateUi: createDomGateUi({ doc: document, registerOverlay: gameplayModalFocus.registerOverlay }),
         getLocale,
         doc: document,
+        registerOverlay: gameplayModalFocus.registerOverlay,
       });
       const relabel = reviewPrompt.bindSettingsButton(document.getElementById('rate-app-link'));
       if (relabel) onLocaleChange(relabel);

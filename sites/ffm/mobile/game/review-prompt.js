@@ -171,6 +171,7 @@ export function createReviewPrompt({
   getLocale = () => DEFAULT_LOCALE,
   gate = parentalGate,
   doc = globalThis.document,
+  registerOverlay = null,
   now = () => Date.now(),
   openUrl = (url) => { globalThis.location.href = url; },
 } = {}) {
@@ -226,7 +227,10 @@ export function createReviewPrompt({
     host.setAttribute('aria-describedby', 'review-prompt-body');
     host.innerHTML = buildReviewMarkup({ locale: getLocale() });
     doc.body.appendChild(host);
-    const close = () => { open = false; host.remove(); };
+    // The card opens over the level-clear dialog, whose focus trap sets every
+    // other body child inert; without joining it the card cannot be tapped.
+    const unregister = typeof registerOverlay === 'function' ? registerOverlay(host) : null;
+    const close = () => { open = false; unregister?.(); host.remove(); };
     host.querySelector('[data-review-action="later"]')?.addEventListener('click', close);
     host.addEventListener('keydown', (event) => { if (event.key === 'Escape') close(); });
     host.querySelector('[data-review-action="rate"]')?.addEventListener('click', async () => {
