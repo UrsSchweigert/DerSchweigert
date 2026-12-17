@@ -40,18 +40,18 @@ test('shapes resolves ten distinct wrong or timed out problems, not retry count'
   assert.equal(session.snapshot().scored, false);
 });
 
-test('short, assisted, elite and recovery finish after 50 encounters, not multi-HP answers', () => {
+test('short, assisted, elite and recovery finish after 100 encounters, not multi-HP answers', () => {
   for (const kind of ['short', 'assisted', 'elite', 'recovery']) {
     const session = createPracticeSession({ kind });
     for (let i = 0; i < 30; i++) session.recordAnswer({}, true);
     assert.equal(session.isComplete(), false);
-    assert.equal(session.snapshot().targetEncounters, 50);
+    assert.equal(session.snapshot().targetEncounters, 100);
     assert.equal(session.snapshot().untimed, kind === 'assisted');
-    for (let i = 0; i < 49; i++) session.recordEncounterDefeated();
+    for (let i = 0; i < 99; i++) session.recordEncounterDefeated();
     assert.equal(session.isComplete(), false);
     session.recordEncounterDefeated();
     session.recordEncounterDefeated();
-    assert.equal(session.snapshot().encountersDefeated, 50);
+    assert.equal(session.snapshot().encountersDefeated, 100);
     assert.equal(session.isComplete(), true);
   }
   assert.equal(getPracticeEliteHp(1), 3);

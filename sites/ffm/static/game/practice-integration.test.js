@@ -572,8 +572,8 @@ test('level setup bounds enemy queues and gives every mode the same half-second 
   };
   for (const kind of ['short', 'assisted', 'elite', 'recovery']) {
     const context = setup({ kind, targetProblems: [] });
-    assert.equal(context.spawnQueue.length, 50);
-    assert.equal(context.state.levelEnemies, 50, 'the sword row starts with the practice wave');
+    assert.equal(context.spawnQueue.length, 100);
+    assert.equal(context.state.levelEnemies, 100, 'the sword row starts with the practice wave');
     assert.equal(context.spawnInterval, 0.5, 'the stage stays empty for half a second');
   }
   const targets = Array.from({ length: 5 }, () => problem());
