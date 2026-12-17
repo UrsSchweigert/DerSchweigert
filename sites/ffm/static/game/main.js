@@ -50,6 +50,7 @@ import { renderHeroIdentity } from './hero-identity.js';
 import { preloadGameAssets, preloadAbilityIcons, buildCriticalAssetManifest, buildDeferredAssetManifest } from './asset-preload.js';
 import { updateHealHold, getHealHoldRatio, isInHealZone } from './heal-hold.js';
 import { generateShapesProblem } from './shapes.js';
+import { buildBadgeMedal } from './practice-badge-medals.js';
 import { initI18n, t, toggleLocale, translateServerMessage, onLocaleChange, getLocale } from './i18n.js';
 import { initWardenMode } from './boss-run.js';
 import { createGameplayChrome } from './gameplay-chrome.js';
@@ -2210,7 +2211,14 @@ async function refreshPracticeBadges() {
     const result = await platform.localProfiles.getPracticeBadges(profileId);
     if (profileId !== platform.localProfiles.getActiveProfile().id) return;
     const badges = Array.isArray(result?.badges) ? result.badges : [];
-    practiceBadges.textContent = badges.map(id => t(`practice.badge.${id}`)).join(' · ');
+    // A medal and the label per badge; the medal markup is fixed (see practice-badge-medals.js).
+    practiceBadges.replaceChildren(...badges.map((id) => {
+      const chip = document.createElement('span');
+      chip.className = 'practice-badge';
+      chip.innerHTML = buildBadgeMedal(id);
+      chip.append(t(`practice.badge.${id}`));
+      return chip;
+    }));
   } catch (error) {
     console.error('Unable to load practice badges', error);
     showPracticeStatus(t('practice.badgesLoadFailed'), true);
