@@ -3093,7 +3093,7 @@ input:focus-visible, select:focus-visible, button:focus-visible,
   border-radius: 4px;
   background: var(--ink-900);
 }
-#practice-description, #practice-unscored, #practice-badges, #practice-status, #btn-start-practice, #music-volume-status {
+#practice-description, #practice-unscored, #practice-badges, #practice-badge-name, #practice-status, #btn-start-practice, #music-volume-status {
   grid-column: 1 / -1;
 }
 /* Basics Math: one inline row (the grid pairs belong to the two selectors
@@ -3178,11 +3178,23 @@ input:focus-visible, select:focus-visible, button:focus-visible,
   width: 100%;
   min-height: 44px;
 }
-#practice-badges { min-width: 0; overflow-wrap: anywhere; color: var(--brass-light); 
-  display: flex; flex-wrap: wrap; gap: 6px 12px; }
+/* The earned practice badges: one row of medals (it scrolls sideways when there are many);
+   the name shows below only for the medal that is tapped. */
+#practice-badges {
+  min-width: 0; display: flex; flex-wrap: nowrap; gap: 4px; overflow-x: auto;
+  padding: 2px 0; color: var(--brass-light);
+}
 #practice-badges:empty { display: none; }
-.practice-badge { display: inline-flex; align-items: center; gap: 5px; }
-.practice-medal { flex: 0 0 auto; }
+.practice-badge {
+  flex: 0 0 auto; min-width: 44px; min-height: 44px; padding: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: transparent; border: 1px solid transparent; border-radius: 50%;
+  touch-action: manipulation;
+}
+.practice-badge[aria-pressed="true"] { border-color: var(--brass-light); background: rgba(196, 154, 72, 0.18); }
+.practice-medal { width: 30px; height: 35px; }
+.practice-badge-name { margin: 2px 0 0; min-height: 1.3em; color: var(--brass-light); }
+.practice-badge-name:empty { display: none; }
 #practice-description, #practice-unscored {
   margin: 4px 0;
 }
