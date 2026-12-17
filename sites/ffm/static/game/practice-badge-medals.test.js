@@ -17,3 +17,12 @@ test('a medal is a decorative svg and an unknown id cannot inject markup', () =>
   assert.ok(!hostile.includes('script'));
   assert.equal(hasMedalMark('toString'), false);
 });
+
+test('the practice menu has a name line for the tapped medal, and the medals are buttons in one row', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.match(html, /id="practice-badge-name"[^>]*aria-live="polite"/);
+  const main = readFileSync(new URL('./main.js', import.meta.url), 'utf8');
+  assert.match(main, /createElement\('button'\)[\s\S]{0,400}practice-badge/);
+  const css = readFileSync(new URL('../styles.css', import.meta.url), 'utf8');
+  assert.match(css, /#practice-badges \{[^}]*flex-wrap: nowrap/);
+});

@@ -955,6 +955,7 @@ const practiceBasicsResults = document.getElementById('practice-basics-results')
 const practiceBasicsResultsList = document.getElementById('practice-basics-results-list');
 const gameOverRecord = document.getElementById('game-over-record');
 const practiceBadges = document.getElementById('practice-badges');
+const practiceBadgeName = document.getElementById('practice-badge-name');
 const practiceStatus = document.getElementById('practice-status');
 const practiceLevelHint = document.getElementById('practice-level-hint');
 const practicePanel = document.getElementById('practice-panel');
@@ -2211,13 +2212,24 @@ async function refreshPracticeBadges() {
     const result = await platform.localProfiles.getPracticeBadges(profileId);
     if (profileId !== platform.localProfiles.getActiveProfile().id) return;
     const badges = Array.isArray(result?.badges) ? result.badges : [];
-    // A medal and the label per badge; the medal markup is fixed (see practice-badge-medals.js).
+    // One row of medals; a badge's name shows only while its medal is tapped
+    // (tap again to hide). The medal markup is fixed (see practice-badge-medals.js).
+    if (practiceBadgeName) practiceBadgeName.textContent = '';
     practiceBadges.replaceChildren(...badges.map((id) => {
-      const chip = document.createElement('span');
-      chip.className = 'practice-badge';
-      chip.innerHTML = buildBadgeMedal(id);
-      chip.append(t(`practice.badge.${id}`));
-      return chip;
+      const medal = document.createElement('button');
+      const label = t(`practice.badge.${id}`);
+      medal.type = 'button';
+      medal.className = 'practice-badge';
+      medal.setAttribute('aria-label', label);
+      medal.setAttribute('aria-pressed', 'false');
+      medal.innerHTML = buildBadgeMedal(id);
+      medal.addEventListener('click', () => {
+        const showing = medal.getAttribute('aria-pressed') === 'true';
+        for (const other of practiceBadges.children) other.setAttribute('aria-pressed', 'false');
+        medal.setAttribute('aria-pressed', showing ? 'false' : 'true');
+        if (practiceBadgeName) practiceBadgeName.textContent = showing ? '' : label;
+      });
+      return medal;
     }));
   } catch (error) {
     console.error('Unable to load practice badges', error);
