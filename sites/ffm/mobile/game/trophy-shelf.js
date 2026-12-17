@@ -1,7 +1,7 @@
 // trophy-shelf.js — the Players-page summary and the shelf screen. DOM only; the engine decides what is
 // earned. Everything is quiet: no sound, no badge counts shouting for attention, nothing locked behind a price.
 import {
-  CLUSTERS, TROPHIES, MILESTONES, HIDDEN, trophyById, sanitizeRecord, clusterProgress, totals, SHOWCASE_LIMIT,
+  CLUSTERS, TROPHIES, MILESTONES, HIDDEN, trophyById, sanitizeRecord, clusterProgress, SHOWCASE_LIMIT,
 } from './trophies.js';
 import { trophyName, trophyDescription } from './trophy-text.js';
 import { medallionSvg, kindOf } from './trophy-art.js';
@@ -17,8 +17,9 @@ const STRINGS = {
   'trophy.shelf.count': '{earned} / {total}',
   'trophy.shelf.progress': '{have} / {need} correct answers',
   'trophy.shelf.earnedOn': 'Earned {date}',
+  'trophy.shelf.notYet': 'Not earned yet.',
   'trophy.shelf.found': 'Found on your shelf',
-  'trophy.shelf.hint': 'Tap a medallion to read what it is for.',
+  'trophy.shelf.hint': 'Tap any trophy to see what it is for, and when you earned it.',
   'trophy.shelf.hiddenName': 'Surprise',
   'trophy.shelf.hiddenDesc': 'Keep playing to find it.',
   'trophy.shelf.item': '{name}, {state}',
@@ -26,6 +27,7 @@ const STRINGS = {
   'trophy.shelf.state.locked': 'not yet earned',
   'trophy.title.aria': 'Trophies on show',
 };
+const countOf = (record) => ({ earned: Object.keys(record.earned).filter((id) => trophyById(id)).length, total: TROPHIES.length });
 const fill = (text, vars = {}) => text.replace(/\{(\w+)\}/g, (_, key) => String(vars[key] ?? `{${key}}`));
 const dateText = (iso) => { const d = new Date(iso); return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString(); };
 
@@ -76,61 +78,85 @@ export function mountTrophyShelf({
     if (earned) {
       const when = dateText(earned.at);
       box.append(node('p', 'trophy-detail-meta', earned.src === 'retro' ? t('trophy.shelf.found') : t('trophy.shelf.earnedOn', { date: when })));
-    } else if (trophy.group === 'cluster' && trophy.tier !== 'cap') {
-      const progress = clusterProgress(record, trophy.cluster);
-      if (progress) box.append(node('p', 'trophy-detail-meta', t('trophy.shelf.progress', { have: progress.have, need: trophy.need })));
+    } else {
+      box.append(node('p', 'trophy-detail-meta', t('trophy.shelf.notYet')));
+      const progress = trophy.group === 'cluster' && trophy.tier !== 'cap' ? clusterProgress(record, trophy.cluster) : null;
+      if (progress) box.append(node('p', 'trophy-detail-meta', t('trophy.shelf.progress', { have: Math.min(progress.have, trophy.need), need: trophy.need })));
     }
     return box;
   }
 
   async function render() {
     if (!overlay) return;
-    const [{ profileId, record }, open] = await Promise.all([load(), Promise.resolve(isOpen()).catch(() => ({}))]);
+    const { profileId, record } = await load();
     const card = node('div', 'overlay-card trophy-shelf-card');
     const head = node('div', 'trophy-shelf-head');
-    const count = totals(record);
-    head.append(node('h2', '', t('trophy.shelf.title')), node('span', 'trophy-count', t('trophy.shelf.count', { earned: count.earned, total: count.total })));
+    head.append(node('h2', '', t('trophy.shelf.title')), node('span', 'trophy-count', t('trophy.shelf.count', countOf(record))));
     const close = node('button', 'diff-btn trophy-close', t('trophy.shelf.close'));
     close.type = 'button';
     close.addEventListener('click', hide);
     head.append(close);
     card.append(head, detail(record, profileId));
     const pick = (trophy) => { selected = trophy.id; void render(); };
-    const section = (title) => { const s = node('section', 'trophy-section'); s.append(node('h3', '', title)); return s; };
+    const section = (title) => { const sec = node('section', 'trophy-section'); sec.append(node('h3', '', title)); return sec; };
 
+    // One screen, no scrolling: every trophy has its slot, earned ones in colour, the rest as outlines.
     const milestones = section(t('trophy.shelf.milestones'));
-    const row = node('div', 'trophy-row');
+    const row = node('div', 'trophy-row trophy-row-milestones');
     for (const m of MILESTONES) row.append(medallion(trophyById(m.id), record, { onPick: pick }));
     milestones.append(row);
     card.append(milestones);
 
-    let hiddenShelves = false;
+    const grid = node('div', 'trophy-clusters');
     for (const cluster of CLUSTERS) {
-      const started = record.counters[cluster.id] > 0 || TROPHIES.some((tr) => tr.cluster === cluster.id && record.earned[tr.id]);
-      if (open[cluster.id] === false && !started) { hiddenShelves = true; continue; }
-      const sec = section(t(`trophy.cluster.${cluster.id}`));
-      const line = node('div', 'trophy-row');
+      const block = node('section', 'trophy-block');
+      block.append(node('h3', '', t(`trophy.cluster.${cluster.id}`)));
+      const line = node('div', 'trophy-row trophy-row-cluster');
       for (const trophy of TROPHIES.filter((tr) => tr.cluster === cluster.id)) line.append(medallion(trophy, record, { onPick: pick }));
-      sec.append(line);
-      const progress = clusterProgress(record, cluster.id);
-      if (progress) sec.append(node('p', 'trophy-progress', `${t(`trophy.tier.${progress.next}`)}: ${progress.have} / ${progress.need}`));
-      card.append(sec);
+      block.append(line);
+      grid.append(block);
     }
-    if (hiddenShelves) card.append(node('p', 'trophy-more', t('trophy.shelf.moreShelves')));
+    card.append(grid);
 
     const surprises = section(t('trophy.shelf.surprises'));
-    const earnedHidden = HIDDEN.filter((h) => record.earned[h.id]);
-    if (earnedHidden.length) {
-      const line = node('div', 'trophy-row');
-      for (const h of earnedHidden) line.append(medallion(trophyById(h.id), record, { onPick: pick }));
-      surprises.append(line);
-    }
-    if (count.hiddenLeft > 0) surprises.append(node('p', 'trophy-progress', t('trophy.shelf.surprisesLeft', { n: count.hiddenLeft })));
+    const line = node('div', 'trophy-row trophy-row-surprises');
+    for (const h of HIDDEN) line.append(medallion(trophyById(h.id), record, { onPick: pick }));
+    surprises.append(line);
     card.append(surprises);
 
     overlay.replaceChildren(card);
+    fitShelf();
     if (profileId) void adapter.markTrophiesSeen(profileId).catch(() => {});
   }
+
+  // One screen, no scrolling: the largest medallion size at which the whole card fits the window, found by trying
+  // sizes (labels, the detail panel and the safe areas all differ per device, so a formula would only guess).
+  function fitShelf() {
+    if (!overlay) return;
+    const cardBox = () => overlay.firstElementChild?.getBoundingClientRect();
+    const fits = () => {
+      const box = cardBox();
+      if (!box) return true;
+      const card = overlay.firstElementChild;
+      return box.bottom + 8 <= overlay.clientHeight && box.right <= overlay.clientWidth
+        && card.scrollWidth <= card.clientWidth + 1
+        && [...overlay.querySelectorAll('.trophy-row')].every((row) => row.scrollWidth <= row.clientWidth + 1);
+    };
+    let lo = 28;
+    let hi = 56;
+    overlay.style.setProperty('--cell', `${hi}px`);
+    overlay.style.overflowY = 'hidden';
+    if (fits()) return;
+    while (hi - lo > 1) {
+      const mid = Math.floor((lo + hi) / 2);
+      overlay.style.setProperty('--cell', `${mid}px`);
+      if (fits()) lo = mid; else hi = mid;
+    }
+    overlay.style.setProperty('--cell', `${lo}px`);
+    // Smaller than this is too small to tap: a very short window may scroll instead.
+    if (!fits()) overlay.style.overflowY = 'auto';
+  }
+  const onResize = () => fitShelf();
 
   function onKey(event) { if (event.key === 'Escape') hide(); }
   async function show() {
@@ -143,6 +169,7 @@ export function mountTrophyShelf({
     selected = null;
     (root ?? doc.body).append(overlay);
     doc.addEventListener('keydown', onKey);
+    globalThis.addEventListener?.('resize', onResize);
     const sync = adapter.syncTrophies ? Promise.resolve(getCleared()).then(async (cleared) => {
       const profileId = (await adapter.getActiveProfile())?.id;
       if (profileId) await adapter.syncTrophies({ profileId, cleared });
@@ -154,6 +181,7 @@ export function mountTrophyShelf({
   function hide() {
     if (!overlay) return;
     doc.removeEventListener('keydown', onKey);
+    globalThis.removeEventListener?.('resize', onResize);
     overlay.remove();
     overlay = null;
     onClose();
@@ -186,7 +214,7 @@ export async function renderTrophySummary({ doc = globalThis.document, root, ada
   };
   const profileId = (await adapter.getActiveProfile())?.id;
   const record = sanitizeRecord(profileId ? await adapter.getTrophies(profileId) : null);
-  const { earned, total } = totals(record);
+  const { earned, total } = countOf(record);
   const box = doc.createElement('div');
   box.className = 'trophy-summary';
   const label = doc.createElement('span');
