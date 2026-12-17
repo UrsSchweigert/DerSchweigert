@@ -27,6 +27,8 @@ const LABELS = {
 export function mountProfileUI({
   root, adapter, translate = (key) => LABELS[key], canSwitch = () => true,
   random = Math.random, locale = null, portraitFor = null, onChangeHero = null, heroFeature = () => true,
+  // The active player's freshest trophy beside their name (an async { html, label } or null) and what a tap on it does.
+  trophyFor = null, onOpenTrophies = null,
   // Adding players comes with the full unlock; the caller passes the cached entitlement.
   canCreate = () => true,
   onSelected = () => {}, onError = () => {}, onBusyChange = () => {},
@@ -36,6 +38,7 @@ export function mountProfileUI({
   const view = doc.defaultView;
   let profiles = [];
   let activeId = null;
+  let trophyIcon = null;
   let page = 0;
   let stage = null;
   let busy = false;
@@ -250,6 +253,17 @@ export function mountProfileUI({
             }));
           }
         }
+        if (profile.id === activeId && trophyIcon && typeof onOpenTrophies === 'function') {
+          const icon = node('button', 'profile-trophy');
+          icon.type = 'button';
+          icon.setAttribute('aria-label', trophyIcon.label);
+          icon.innerHTML = trophyIcon.html;
+          icon.addEventListener('click', () => onOpenTrophies());
+          row.append(icon);
+        } else if (trophyIcon && typeof onOpenTrophies === 'function') {
+          // An empty slot keeps the name fields of every row the same width and in line.
+          row.append(node('span', 'profile-trophy profile-trophy-slot'));
+        }
         // Compact glyphs keep the row short; the aria-labels keep the words.
         if (typeof adapter.renameProfile === 'function') {
           row.append(button('ABC', () => openStage({ type: 'rename', ...profile }), {
@@ -295,6 +309,8 @@ export function mountProfileUI({
       if (destroyed || version !== refreshVersion) return;
       profiles = listed;
       activeId = active.id;
+      trophyIcon = typeof trophyFor === 'function' ? await Promise.resolve(trophyFor(active)).catch(() => null) : null;
+      if (destroyed || version !== refreshVersion) return;
       if (stage && stage.type !== 'create' && !profiles.some((profile) => profile.id === stage.id)) stage = null;
     } catch (failure) {
       if (destroyed || version !== refreshVersion) return;

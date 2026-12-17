@@ -680,7 +680,6 @@ const DICTIONARY = {
   'trophy.found': { en: "Found on your shelf: {n} trophies", de: "Im Regal gefunden: {n} Abzeichen" },
   'trophy.foundOne': { en: "Found on your shelf: 1 trophy", de: "Im Regal gefunden: 1 Abzeichen" },
   'trophy.shelf.title': { en: "Trophies", de: "Abzeichen" },
-  'trophy.shelf.open': { en: "Open trophy shelf", de: "Abzeichen-Regal öffnen" },
   'trophy.shelf.close': { en: "Close", de: "Schließen" },
   'trophy.shelf.milestones': { en: "Milestones", de: "Meilensteine" },
   'trophy.shelf.surprises': { en: "Surprises", de: "Überraschungen" },

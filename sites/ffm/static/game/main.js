@@ -5497,33 +5497,21 @@ function renderNewTrophies(fresh, retro = false) {
 // profile store, so the milestones read it from there). Never blocks or fails the level-clear flow.
 // Which skill clusters this player can reach: a shelf that waits behind a purchase stays folded away
 // until the player has progress in it (and never shows a price or a lock).
-async function trophyOpenClusters() {
-  let c2 = false;
-  let c3 = false;
-  try { c2 = (await getCampaign2AccessNow()).granted === true; } catch { /* stays folded */ }
-  try { c3 = (await getCampaignAccessNow(3)).granted === true; } catch { /* stays folded */ }
-  const full = premiumAccess;
-  return { add: true, sub: full, mul: full, div: full, miss: full, frac: c2, pow: c2, ang: c3, trig: c3 };
-}
-
-// The Players-page summary and the title-screen showcase follow the active player's record.
+// The title-screen showcase and the trophy beside the player's name follow the active player's record.
 async function paintTrophySurfaces() {
   if (!trophyShelfModule || !platform.isApp) return;
   try {
     if (!trophyShelf) {
       trophyShelf = trophyShelfModule.mountTrophyShelf({
         root: document.body, adapter: platform.localProfiles, translate: t,
-        getCleared: clearedForTrophies, isOpen: trophyOpenClusters,
+        getCleared: clearedForTrophies,
         onShowcaseChange: () => { void paintTrophySurfaces(); },
       });
     }
-    await trophyShelfModule.renderTrophySummary({
-      root: document.getElementById('trophy-root'), adapter: platform.localProfiles, translate: t,
-      onOpen: () => { void trophyShelf.show(); },
-    });
     await trophyShelfModule.renderTitleTrophies({
       root: document.getElementById('title-trophies'), adapter: platform.localProfiles, translate: t,
     });
+    profileUI?.refresh();
   } catch (error) {
     console.warn('Unable to paint trophies', error);
   }
@@ -6450,6 +6438,8 @@ const ensureLocalProfiles = createRetryableInitialization(async () => {
         canCreate: () => premiumAccess,
         portraitFor: heroPortraitFor,
         onChangeHero: profile => { void openHeroPicker(profile); },
+        trophyFor: profile => (trophyShelfModule ? trophyShelfModule.latestTrophy({ adapter: platform.localProfiles, profileId: profile.id, translate: t }) : null),
+        onOpenTrophies: () => { void trophyShelf?.show(); },
         onSelected: async () => {
           clearMissedProblemsForOwner(platform.localProfiles.getActiveProfile().id);
           currentPersonalDevelopment = null;

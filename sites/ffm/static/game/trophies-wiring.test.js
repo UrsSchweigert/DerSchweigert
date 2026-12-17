@@ -25,8 +25,10 @@ test('retries and practice never reach the tally', () => {
 
 test('the Players page and the title screen carry the trophy surfaces', async () => {
   const index = await readFile(new URL('../index.html', import.meta.url), 'utf8');
-  assert.match(index, /id="trophy-root"/);
+  assert.doesNotMatch(index, /id="trophy-root"/, 'the Players page has no trophy summary any more');
   assert.match(index, /id="title-trophies"/);
-  assert.match(main, /renderTrophySummary\(/);
+  assert.doesNotMatch(main, /renderTrophySummary/);
+  assert.match(main, /trophyFor: profile =>/);
+  assert.match(main, /onOpenTrophies:/);
   assert.match(main, /renderTitleTrophies\(/);
 });
