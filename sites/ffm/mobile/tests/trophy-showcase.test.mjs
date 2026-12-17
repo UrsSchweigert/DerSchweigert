@@ -1,24 +1,23 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
 import { effectiveShowcase } from '../game/trophy-shelf.js';
 import { emptyRecord } from '../game/trophies.js';
 import { medallionSvg, GLYPH_IDS } from '../game/trophy-art.js';
-import { existsSync } from 'node:fs';
 
 const rec = (earned, showcase = []) => ({ ...emptyRecord(), earned, showcase });
-const at = (d) => ({ at: `2026-12-${d}T10:00:00.000Z`, src: 'live' });
+const at = (d, h = '10') => ({ at: `2026-12-${d}T${h}:00:00.000Z`, src: 'live' });
 
-test('a player without a chosen showcase gets their own best three, never someone else\'s', () => {
-  const mia = rec({ 'add.bronze': at('01'), 'add.silver': at('02'), firstClear: at('03'), fireball: at('04'), lastHeart: at('05') });
-  const leo = rec({ 'add.bronze': at('01') });
-  assert.deepEqual(effectiveShowcase(mia), ['lastHeart', 'fireball', 'firstClear']);
-  assert.deepEqual(effectiveShowcase(leo), ['add.bronze']);
+test('the showcase is the player\'s own three freshest trophies, newest first, never chosen by hand', () => {
+  const mia = rec({ 'add.bronze': at('01'), 'add.silver': at('02'), firstClear: at('03'), fireball: at('04'), lastHeart: at('05') }, ['add.bronze']);
+  assert.deepEqual(effectiveShowcase(mia), ['lastHeart', 'fireball', 'firstClear'], 'a stored choice is ignored');
+  assert.deepEqual(effectiveShowcase(rec({ 'add.bronze': at('01') })), ['add.bronze']);
   assert.deepEqual(effectiveShowcase(rec({})), []);
 });
 
-test('a chosen showcase wins, and ids that are no longer earned are dropped', () => {
-  const r = rec({ 'add.bronze': at('01'), fireball: at('02') }, ['add.bronze', 'dragon']);
-  assert.deepEqual(effectiveShowcase(r), ['add.bronze']);
+test('trophies found in one run share a time: the rarer shows first, and the order is stable', () => {
+  const run = rec({ 'add.bronze': at('06'), firstClear: at('06'), fireball: at('06'), 'add.silver': at('01') });
+  assert.deepEqual(effectiveShowcase(run), ['fireball', 'firstClear', 'add.bronze']);
 });
 
 test('every glyph has painted art on disk and an earned medallion uses it; a locked one stays a vector outline', () => {

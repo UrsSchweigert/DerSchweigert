@@ -18,9 +18,6 @@ const STRINGS = {
   'trophy.shelf.progress': '{have} / {need} correct answers',
   'trophy.shelf.earnedOn': 'Earned {date}',
   'trophy.shelf.found': 'Found on your shelf',
-  'trophy.shelf.pick': 'Show on title screen',
-  'trophy.shelf.unpick': 'Remove from title screen',
-  'trophy.shelf.pickFull': 'Three trophies are on the title screen already.',
   'trophy.shelf.hint': 'Tap a medallion to read what it is for.',
   'trophy.shelf.hiddenName': 'Surprise',
   'trophy.shelf.hiddenDesc': 'Keep playing to find it.',
@@ -79,19 +76,6 @@ export function mountTrophyShelf({
     if (earned) {
       const when = dateText(earned.at);
       box.append(node('p', 'trophy-detail-meta', earned.src === 'retro' ? t('trophy.shelf.found') : t('trophy.shelf.earnedOn', { date: when })));
-      const inShowcase = record.showcase.includes(trophy.id);
-      const full = !inShowcase && record.showcase.length >= SHOWCASE_LIMIT;
-      const pick = node('button', 'diff-btn trophy-pick', t(inShowcase ? 'trophy.shelf.unpick' : 'trophy.shelf.pick'));
-      pick.type = 'button';
-      pick.disabled = full;
-      if (full) box.append(node('p', 'trophy-detail-meta', t('trophy.shelf.pickFull')));
-      pick.addEventListener('click', async () => {
-        const next = inShowcase ? record.showcase.filter((id) => id !== trophy.id) : [...record.showcase, trophy.id];
-        await adapter.setTrophyShowcase(profileId, next);
-        onShowcaseChange();
-        await render();
-      });
-      box.append(pick);
     } else if (trophy.group === 'cluster' && trophy.tier !== 'cap') {
       const progress = clusterProgress(record, trophy.cluster);
       if (progress) box.append(node('p', 'trophy-detail-meta', t('trophy.shelf.progress', { have: progress.have, need: trophy.need })));
@@ -181,16 +165,15 @@ export function mountTrophyShelf({
 const WEIGHT = { hidden: 5, milestone: 4, cap: 3, gold: 2, silver: 1, bronze: 0 };
 
 /**
- * The trophies to show for one player: the ones they chose, else their own best three (surprises and milestones
- * first, then capstones and Gold, newest first). Every player gets a showcase of their own; nobody sees someone
- * else's, and a player with nothing earned yet sees nothing.
+ * The trophies shown for one player: their three freshest, newest first. Always their own record, never chosen by
+ * hand, so the title screen keeps telling what they just won. Trophies found in one run share a time; among
+ * those the rarer shows first.
  */
 export function effectiveShowcase(record) {
-  const chosen = record.showcase.filter((id) => record.earned[id] && trophyById(id));
-  if (chosen.length) return chosen;
   return Object.keys(record.earned)
     .map((id) => trophyById(id)).filter(Boolean)
-    .sort((a, b) => (WEIGHT[kindOf(b)] - WEIGHT[kindOf(a)]) || String(record.earned[b.id].at ?? '').localeCompare(String(record.earned[a.id].at ?? '')))
+    .sort((a, b) => String(record.earned[b.id].at ?? '').localeCompare(String(record.earned[a.id].at ?? ''))
+      || (WEIGHT[kindOf(b)] - WEIGHT[kindOf(a)]) || a.id.localeCompare(b.id))
     .slice(0, SHOWCASE_LIMIT).map((tr) => tr.id);
 }
 

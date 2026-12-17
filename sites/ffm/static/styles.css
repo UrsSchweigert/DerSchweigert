@@ -4198,7 +4198,8 @@ body:not(.legal-body) {
  * on a wide screen), the Players page gets a summary line and the shelf is an overlay card. */
 .title-trophies {
   position: absolute;
-  top: calc(var(--safe-area-top, env(safe-area-inset-top, 0px)) + 8px + 10px);
+  /* Centred on the 44px hero portrait, which sits 8px below the safe area: 8 + (44 - 32) / 2. */
+  top: calc(var(--safe-area-top, env(safe-area-inset-top, 0px)) + 14px);
   left: calc(var(--safe-area-left, env(safe-area-inset-left, 0px)) + 16px + 44px * (var(--level-numeral-digits, 1) * 30 + 22) / 86 + 44px + 6px);
   z-index: 3;
   display: flex;
@@ -4208,6 +4209,7 @@ body:not(.legal-body) {
   cursor: pointer;
   touch-action: manipulation;
 }
+.title-trophies { height: 32px; min-height: 0; box-sizing: content-box; }
 .title-trophies[hidden] { display: none; }
 .title-trophies .trophy-pip { display: block; width: 32px; height: 32px; }
 /* Slight overlap, each one over the one before: three fit where two did. */
