@@ -132,8 +132,12 @@ export function buildNoticeMarkup({
     `        <li>${escapeHtml(tr('notice.new.angles'))}</li>`,
     `        <li>${escapeHtml(tr('notice.new.trophies'))}</li>`,
     `        <li class="notice-new-highlight">${escapeHtml(tr('notice.new.trophiesPractice'))}</li>`,
+    `        <li>${escapeHtml(tr('notice.new.variety'))}</li>`,
     '      </ul>',
-    `      <img src="game/art/ui/whats-new-trophies.webp" alt="${escapeHtml(tr('notice.new.shotAlt'))}" width="130" height="247" decoding="async">`,
+    '      <div class="notice-new-shots">',
+    `        <img src="game/art/ui/whats-new-angles.webp" alt="${escapeHtml(tr('notice.new.shotAltAngles'))}" width="90" height="195" decoding="async">`,
+    `        <img src="game/art/ui/whats-new-trophies.webp" alt="${escapeHtml(tr('notice.new.shotAlt'))}" width="90" height="171" decoding="async">`,
+    '      </div>',
     '    </div>',
     '  </section>',
   );
