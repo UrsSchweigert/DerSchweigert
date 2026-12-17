@@ -65,6 +65,7 @@ import {
   collectTargetedProblems,
   createEarnedRecovery,
   createPracticeSession,
+  PRACTICE_ENCOUNTERS,
   getPracticeBadgeIds,
   getPracticeEliteHp,
 } from './practice-session.js';
@@ -4207,7 +4208,7 @@ function finishStartLevel(levelIndex, cfg, baselineScore = 0) {
       // A Basics run is clock-bounded and endless: no sword row to fill.
       ? 0
       : practiceRun
-        ? 10
+        ? (state.isShapesMode ? 10 : PRACTICE_ENCOUNTERS)
         : cfg?.waveSize ?? 0;
   state.levelSwordSlots = state.levelEnemies;
   state.fiendsSpawned = 0;
@@ -4235,7 +4236,7 @@ function finishStartLevel(levelIndex, cfg, baselineScore = 0) {
     // still has time left, so the queue stays empty.
     spawnQueue = [];
   } else if (practiceRun && !state.isShapesMode) {
-    spawnQueue = Array.from({ length: 10 }, () => levelIndex);
+    spawnQueue = Array.from({ length: PRACTICE_ENCOUNTERS }, () => levelIndex);
   } else if (!practiceRun) {
     for (let i = 0; i < cfg.waveSize; i++) spawnQueue.push(levelIndex);
   }
@@ -6181,7 +6182,7 @@ function gameLoop(ts) {
       total: state.levelEnemies > 0
         ? state.levelEnemies
         : practiceRun
-          ? practiceRun.kind === 'targeted' ? practiceRun.targetProblems.length : 10
+          ? practiceRun.kind === 'targeted' ? practiceRun.targetProblems.length : PRACTICE_ENCOUNTERS
           : cfg?.waveSize ?? 0,
       // What the level started with: the row keeps a slot for every one of
       // them, so the shrunk total shows up as empty slots on the right.

@@ -9,6 +9,7 @@ import {
   createPracticeSession,
   collectTargetedProblems,
   getPracticeBadgeIds,
+  PRACTICE_ENCOUNTERS,
 } from './practice-session.js';
 import { resetLevelAttempt } from './campaign-progress.js';
 import { getSkillIntro } from './skill-intro.js';
@@ -562,7 +563,7 @@ test('level setup bounds enemy queues and gives every mode the same half-second 
       updateHUDLogoutVisibility() {}, hud: { update() {} },
       audio: { startLevelBGM() {} }, syncKeepAwake() {},
       flushDeferredMusicVolume() {},
-      animFrameId: 1, cfg: null,
+      animFrameId: 1, cfg: null, PRACTICE_ENCOUNTERS,
     };
     vm.createContext(Object.assign(context, campaignGlobals));
     vm.runInContext(`const SPAWN_INTERVAL_SECONDS = 0.5;\n${fn('finishStartLevel')}`, context);
@@ -571,8 +572,8 @@ test('level setup bounds enemy queues and gives every mode the same half-second 
   };
   for (const kind of ['short', 'assisted', 'elite', 'recovery']) {
     const context = setup({ kind, targetProblems: [] });
-    assert.equal(context.spawnQueue.length, 10);
-    assert.equal(context.state.levelEnemies, 10, 'the sword row starts with the practice wave');
+    assert.equal(context.spawnQueue.length, 50);
+    assert.equal(context.state.levelEnemies, 50, 'the sword row starts with the practice wave');
     assert.equal(context.spawnInterval, 0.5, 'the stage stays empty for half a second');
   }
   const targets = Array.from({ length: 5 }, () => problem());
