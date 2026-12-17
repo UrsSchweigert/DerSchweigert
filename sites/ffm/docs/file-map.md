@@ -70,6 +70,17 @@ kind also means an option in `static/index.html`, its `practice.kind.*`,
 and the mode list literal in `main.js`'s `startPracticeSession` (the integration
 test walks `PRACTICE_KINDS` and checks every kind has a description).
 
+### Starting-level check (app only)
+
+`mobile/game/placement.js` is the pure ladder (rungs per campaign, two right answers pass, two wrong fail;
+Campaign I and III questions are generated there, Campaign II's come from its own generator through the
+`questionFor` hook in `main.js`). `mobile/game/placement-ui.js` is the dialog (parental gate action
+`placement`, intro, questions, result with - / +, confirm). Confirming calls `profile-store.js` `placeAt`:
+Campaign I's cleared list gains every level below the start; II and III keep theirs on the device, so
+`main.js` marks the returned `opened` levels there. Opened levels are recorded in `profile.placed` and left out
+of the trophy facts until the level is really played. The entry is `#btn-find-level` on the Levels page and
+the second card after "What is new" (`first-open-notice.js`, `onPlacement`).
+
 ### Warden boss locks (prototype)
 
 `sites/ffm/static/game/boss-rules.js` and `static/game/boss-problems.js` are the

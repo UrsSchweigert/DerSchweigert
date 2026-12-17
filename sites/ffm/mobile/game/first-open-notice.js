@@ -146,18 +146,35 @@ export function buildNoticeMarkup({
   return lines.join('\n');
 }
 
+/**
+ * The second card, shown right after "What is new": it points to the starting-level check on the
+ * Levels page. The check itself sits behind the parental gate, so this card only offers the way in.
+ */
+export function buildPlacementCardMarkup({ locale = DEFAULT_LOCALE, translate } = {}) {
+  resolveLocale(locale);
+  const tr = typeof translate === 'function' ? translate : (key) => key;
+  return [
+    '<div class="overlay-card first-open-notice-card notice-placement-card">',
+    `  <h2 id="first-open-notice-title">${escapeHtml(tr('notice.placement.title'))}</h2>`,
+    `  <p>${escapeHtml(tr('notice.placement.text'))}</p>`,
+    `  <p class="notice-placement-note">${escapeHtml(tr('notice.placement.note'))}</p>`,
+    `  <button type="button" class="diff-btn action-primary" data-notice-action="place">${escapeHtml(tr('notice.placement.go'))}</button>`,
+    `  <button type="button" class="diff-btn" data-notice-action="later">${escapeHtml(tr('notice.placement.skip'))}</button>`,
+    '</div>',
+  ].join('\n');
+}
+
 /** Default view: renders the notice into a hidden overlay shell. */
 export function createNoticeView({ root } = {}) {
   if (!root) throw new TypeError('A first-open notice root is required');
   return {
     render(markup, handlers = {}) {
       root.innerHTML = markup;
-      const action = handlers.continue;
-      if (typeof action === 'function') {
-        // One shot: a duplicate activation (a second click from the same tap,
-        // a ghost click, or a stray Enter) must not re-open the notice.
-        root.querySelector('[data-notice-action="continue"]')
-          ?.addEventListener('click', action, { once: true });
+      // One shot per button: a duplicate activation (a second click from the same tap,
+      // a ghost click, or a stray Enter) must not re-open the notice.
+      for (const button of root.querySelectorAll('[data-notice-action]')) {
+        const action = handlers[button.dataset.noticeAction];
+        if (typeof action === 'function') button.addEventListener('click', action, { once: true });
       }
       root.setAttribute('role', 'dialog');
       root.setAttribute('aria-modal', 'true');
@@ -172,7 +189,7 @@ export function createNoticeView({ root } = {}) {
       root.style.display = 'none';
     },
     focusContinue() {
-      root.querySelector('[data-notice-action="continue"]')?.focus();
+      root.querySelector('[data-notice-action="continue"], [data-notice-action="place"]')?.focus();
     },
   };
 }
@@ -198,6 +215,8 @@ export function createFirstOpenNotice({
   doc = globalThis.document,
   probe = probeFreeLevels,
   onAcknowledged = () => {},
+  // Opens the starting-level check. Without it the notice is a single card.
+  onPlacement = null,
   now = () => Date.now(),
 } = {}) {
   const store = createNoticeStore(backend ?? createPreferencesBackend());
@@ -206,6 +225,9 @@ export function createFirstOpenNotice({
 
   let freeCount = 0;
   let visible = false;
+  // 1 = thank-you and what is new, 2 = the starting-level card that follows it.
+  let step = 1;
+  let offerPlacement = false;
   let destroyed = false;
   // A dismiss is followed by a short cool-down: the tap that closed the notice
   // can deliver a second activation (ghost click, double tap, a reopening
@@ -224,6 +246,10 @@ export function createFirstOpenNotice({
 
   function render() {
     if (destroyed) return;
+    if (step === 2) {
+      screen.render(buildPlacementCardMarkup({ locale: getLocale(), translate }), { place, later });
+      return;
+    }
     screen.render(buildNoticeMarkup({
       locale: getLocale(),
       translate,
@@ -233,12 +259,14 @@ export function createFirstOpenNotice({
     }), { continue: dismiss });
   }
 
-  async function open({ urgent = false } = {}) {
+  async function open({ urgent = false, placement = false } = {}) {
     if (destroyed) return false;
     // Already on screen: re-rendering it would only restart the dialog.
     if (visible) return false;
     if (!urgent && now() - dismissedAt < REOPEN_GUARD_MS) return false;
     visible = true;
+    step = 1;
+    offerPlacement = placement && typeof onPlacement === 'function';
     await computeFreeCount();
     if (destroyed) return false;
     render();
@@ -249,28 +277,55 @@ export function createFirstOpenNotice({
 
   async function dismiss() {
     if (!visible) return false;
-    visible = false;
-    dismissedAt = now();
-    // Hide first so a slow or unavailable device store can never block the
-    // continue action; the acknowledgement is best effort.
-    screen.hide();
+    // Card 2 stays up behind card 1's continue button; only the acknowledgement is recorded now.
+    const toPlacement = step === 1 && offerPlacement;
+    if (toPlacement) {
+      step = 2;
+      render();
+      screen.focusContinue?.();
+    } else {
+      visible = false;
+      dismissedAt = now();
+      // Hide first so a slow or unavailable device store can never block the
+      // continue action; the acknowledgement is best effort.
+      screen.hide();
+    }
     const saved = await store.acknowledge();
     if (saved) onAcknowledged();
     return saved;
+  }
+
+  /** Card 2, "Find my starting level": close the notice, then open the check. */
+  function place() {
+    if (!visible || step !== 2) return false;
+    visible = false;
+    dismissedAt = now();
+    screen.hide();
+    onPlacement?.();
+    return true;
+  }
+
+  /** Card 2, "Not now". */
+  function later() {
+    if (!visible || step !== 2) return false;
+    visible = false;
+    dismissedAt = now();
+    screen.hide();
+    return true;
   }
 
   /** Show only on a device that has not acknowledged the notice yet. */
   async function maybeShow() {
     if (destroyed) return false;
     if (await store.isAcknowledged()) return false;
-    return open({ urgent: true });
+    return open({ urgent: true, placement: true });
   }
 
   // Escape closes the notice like the continue button, so a dialog that fills
   // a small screen always has a way out.
   function keydown(event) {
     if (event?.key !== 'Escape' || !visible) return;
-    void dismiss();
+    if (step === 2) later(); else void dismiss();
   }
   doc?.addEventListener?.('keydown', keydown);
 
@@ -285,6 +340,8 @@ export function createFirstOpenNotice({
     maybeShow,
     open,
     dismiss,
+    place,
+    later,
     render,
     destroy,
     isOpen: () => visible,

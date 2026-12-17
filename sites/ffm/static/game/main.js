@@ -204,6 +204,7 @@ let helpOverlay = null;
 // a pop-up on the level-clear screen and a button on the legal page, both behind
 // the parental gate. Stays null on the web build.
 let reviewPrompt = null;
+let placementFlow = null;
 
 // The cached store entitlement, kept in step by syncNoticeHelp() below (launch,
 // every return to the foreground, a finished purchase). The level grid renders
@@ -5591,6 +5592,7 @@ async function submitTrophies() {
     const profileId = runProfileId ?? platform.localProfiles.getActiveProfile().id;
     const result = await platform.localProfiles.recordTrophies({
       profileId, runId: createCompletionId(), run, cleared: clearedForTrophies(),
+      clearedLevel: { campaign: run.campaign ?? state.campaign, level: lastLevelClearNum },
     });
     renderNewTrophies(result.fresh);
     void paintTrophySurfaces();
@@ -6558,6 +6560,58 @@ if (platform.isApp) {
     })
     .catch(() => {});
 }
+// App-only "Find my starting level" check, behind the parental gate (see mobile/game/placement-ui.js).
+// It opens every level below the suggested one, so it lives next to the Levels page it changes.
+if (platform.isApp) {
+  Promise.all([
+    import('./placement-ui.js'), import('./parental-gate.js'), import('./legal.js'),
+    import('./campaign2/problem.js'),
+  ]).then(([{ createPlacementFlow }, { gate }, { createDomGateUi }, { generateGameProblem2 }]) => {
+    placementFlow = createPlacementFlow({
+      translate: t,
+      getLocale,
+      gate,
+      gateUi: createDomGateUi({ doc: document, registerOverlay: gameplayModalFocus.registerOverlay }),
+      registerOverlay: gameplayModalFocus.registerOverlay,
+      // Campaign II asks what its own levels ask, drawn the same way.
+      questionFor: ({ level, seed }) => {
+        const problem = generateGameProblem2(level, seed);
+        return {
+          prompt: problem.question,
+          promptHtml: expressionHtml(problem.math),
+          options: problem.options.map((key, index) => ({ key, html: problem.optionsHtml[index] })),
+          answer: problem.answer,
+        };
+      },
+      getContext: (campaign) => {
+        const total = totalLevelsOf(campaign);
+        const next = campaign === 1
+          ? getCampaignProgress(currentPersonalDevelopment?.completed ?? []).nextLevel
+          : campaignProgress(campaign).next();
+        return { name: t(`campaign.switch.title${campaign}`), nextLevel: next ?? total };
+      },
+      apply: async ({ campaign, level }) => {
+        const profileId = platform.localProfiles.getActiveProfile().id;
+        const progress = campaign === 1 ? null : campaignProgress(campaign);
+        const result = await platform.localProfiles.placeAt({
+          profileId, campaign, level, cleared: progress ? progress.cleared() : [],
+        });
+        // Campaigns II and III keep their cleared levels on the device, beside the profile.
+        for (const opened of result.opened) progress?.markCleared(opened);
+        return result;
+      },
+      onApplied: () => {
+        levelGrid.value = '';
+        void refreshPersonalDevelopment();
+      },
+    });
+    const button = document.getElementById('btn-find-level');
+    if (button) {
+      button.hidden = false;
+      button.addEventListener('click', () => { void placementFlow.open({ campaign: selectedCampaign }); });
+    }
+  }).catch(() => {});
+}
 // App-only first-open thank-you notice (see ./first-open-notice.js). Its
 // acknowledgement is device-wide, so it is not tied to the active profile,
 // and every string comes from the i18n dictionary. The notice shows once the
@@ -6574,6 +6628,11 @@ if (platform.isApp) {
         // Basics Math is the one practice mode behind an unlock, so the notice's
         // "the practice modes are free" line counts only the free ones.
         practiceKinds: PRACTICE_KINDS.filter((kind) => kind !== 'basics'),
+        // The card after "What is new" leads to the starting-level check on the Levels page.
+        onPlacement: () => {
+          showTitlePage('levels');
+          void placementFlow?.open({ campaign: selectedCampaign });
+        },
       });
       // An owner of the unlock has nothing left to ask about what is free, so
       // the entries are only revealed once the store status says locked:

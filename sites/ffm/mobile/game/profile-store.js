@@ -40,6 +40,15 @@ const optionalAttemptValid = (value) => !own(value, 'attemptSummary') || validAt
 const validBadges = (value) => Array.isArray(value) && value.length <= PRACTICE_BADGE_IDS.length
   && value.every((badge) => PRACTICE_BADGE_IDS.includes(badge)) && new Set(value).size === value.length;
 
+// Levels a placement check opened without the player clearing them, per campaign. They count as
+// cleared for access, but never for trophies (see trophyFacts).
+const PLACEMENT_TOTALS = { 1: Infinity, 2: 40, 3: 30 };
+function validPlaced(placed) {
+  return object(placed) && Object.entries(placed).every(([campaign, levels]) =>
+    own(PLACEMENT_TOTALS, campaign) && Array.isArray(levels)
+    && levels.every((level) => levelValid(level) && level <= PLACEMENT_TOTALS[campaign]));
+}
+
 function validPractice(profile) {
   const hasBadges = own(profile, 'practiceBadges');
   const hasReceipts = own(profile, 'practiceReceipts');
@@ -95,6 +104,7 @@ function validateDocument(doc) {
         || !profile.history.every(validEntry)
         || !Array.isArray(profile.completed) || !profile.completed.every(levelValid)
         || !object(profile.completions) || !validPractice(profile)) return false;
+    if (own(profile, 'placed') && !validPlaced(profile.placed)) return false;
     if (own(profile, 'partialAttempts')
         && (!object(profile.partialAttempts)
           || !Object.values(profile.partialAttempts).every(validPartialReceipt))) return false;
@@ -178,11 +188,15 @@ export function createProfileStore(backend, {
     return at instanceof Date ? at.toISOString() : String(at);
   };
   // Campaign I's cleared levels live in the profile; II and III keep theirs next to it.
+  const played = (profile, campaign, levels) => {
+    const skipped = new Set(profile.placed?.[campaign] ?? []);
+    return (Array.isArray(levels) ? levels : []).filter((level) => !skipped.has(level));
+  };
   const trophyFacts = (profile, cleared) => ({
     cleared: {
-      1: Array.isArray(profile.completed) ? profile.completed : [],
-      2: Array.isArray(cleared?.[2]) ? cleared[2] : [],
-      3: Array.isArray(cleared?.[3]) ? cleared[3] : [],
+      1: played(profile, 1, profile.completed),
+      2: played(profile, 2, cleared?.[2]),
+      3: played(profile, 3, cleared?.[3]),
     },
     practiceBadges: Array.isArray(profile.practiceBadges) ? profile.practiceBadges.length : 0,
   });
@@ -292,19 +306,52 @@ export function createProfileStore(backend, {
     getBestScores: (id) => read((doc) => ({ best: find(doc, id).best })),
     getScoreHistory: (id) => read((doc) => ({ history: find(doc, id).history })),
     getCompletedLevels: (id) => read((doc) => ({ completed: find(doc, id).completed })),
+    // "Find my starting level": opens every level below `level` in a campaign without playing it.
+    // Campaign I's cleared list lives here; II and III keep theirs beside the profile, so the
+    // caller passes what it already holds in `cleared` and writes the returned `opened` levels
+    // there. Levels never close again, and the opened ones stay out of the trophy facts.
+    placeAt(input) {
+      const { profileId, campaign, level, cleared = [] } = input ?? {};
+      const total = PLACEMENT_TOTALS[campaign] === Infinity ? 60 : PLACEMENT_TOTALS[campaign];
+      if (typeof profileId !== 'string' || !profileId || !Number.isInteger(level) || !total
+          || level < 1 || level > total || !Array.isArray(cleared)) {
+        return Promise.reject(error('invalid_placement', 'A profile, campaign and starting level are required'));
+      }
+      return serialize(async () => {
+        const next = clone(requireDocument());
+        const profile = find(next, profileId);
+        const have = new Set(campaign === 1 ? profile.completed : cleared);
+        const opened = [];
+        for (let item = 1; item < level; item++) if (!have.has(item)) opened.push(item);
+        if (opened.length) {
+          if (campaign === 1) {
+            profile.completed = [...new Set([...profile.completed, ...opened])].sort((a, b) => a - b);
+          }
+          profile.placed ??= {};
+          profile.placed[campaign] = [...new Set([...(profile.placed[campaign] ?? []), ...opened])].sort((a, b) => a - b);
+          await commit(next);
+        }
+        return { opened, startLevel: level };
+      });
+    },
     // Trophies (trophies.js). The record is kept in the profile, validated on every read, and a corrupt
     // one reads as empty: it can never make the profile document unreadable.
     getTrophies: (id) => read((doc) => sanitizeRecord(find(doc, id).trophies)),
     // One cleared level's run summary. `runId` makes a retried save count once. `cleared` carries the
     // Campaign II/III levels the player has cleared (they live outside the profile document).
     recordTrophies(input) {
-      const { profileId, runId, run, cleared } = input ?? {};
+      const { profileId, runId, run, cleared, clearedLevel } = input ?? {};
       if (typeof profileId !== 'string' || !profileId || typeof runId !== 'string' || !runId) {
         return Promise.reject(error('invalid_trophies', 'A profile and run ID are required'));
       }
       return serialize(async () => {
         const next = clone(requireDocument());
         const profile = find(next, profileId);
+        // A Campaign II or III level really played after a placement check counts from now on.
+        const playedNow = clearedLevel?.campaign;
+        if ((playedNow === 2 || playedNow === 3) && profile.placed?.[playedNow]) {
+          profile.placed[playedNow] = profile.placed[playedNow].filter((item) => item !== clearedLevel.level);
+        }
         const before = sanitizeRecord(profile.trophies);
         const applied = applyRun(before, run, runId);
         if (applied.applied.length === before.applied.length && before.applied.includes(runId)) {
@@ -503,6 +550,8 @@ export function createProfileStore(backend, {
         profile.history.push(entry);
         profile.history = profile.history.slice(-SCORE_HISTORY_LIMIT);
         profile.completed = [...new Set([...profile.completed, level])].sort((a, b) => a - b);
+        // Really playing a level a placement check had opened makes it count like any other.
+        if (profile.placed?.[1]) profile.placed[1] = profile.placed[1].filter((item) => item !== level);
         const previousAttemptSummary = profile.attemptLast?.find((item) =>
           item.level === level && item.difficulty === difficulty)?.attemptSummary ?? null;
         if (hasAttempt || profile.attemptLast) {
