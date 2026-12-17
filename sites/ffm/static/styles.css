@@ -4197,20 +4197,24 @@ body:not(.legal-body) {
 /* Trophies (apps): the title-screen showcase sits right of the hero portrait (one on a portrait phone, up to three
  * on a wide screen), the Players page gets a summary line and the shelf is an overlay card. */
 .title-trophies {
+  position: absolute;
+  top: calc(var(--safe-area-top, env(safe-area-inset-top, 0px)) + 8px + 10px);
+  left: calc(var(--safe-area-left, env(safe-area-inset-left, 0px)) + 16px + 44px * (var(--level-numeral-digits, 1) * 30 + 22) / 86 + 44px + 6px);
+  z-index: 3;
   display: flex;
-  justify-content: center;
-  gap: 8px;
-  margin: 2px auto 0;
+  gap: 3px;
   padding: 0;
   border: 0;
   background: none;
   cursor: pointer;
   touch-action: manipulation;
- 
 }
 .title-trophies[hidden] { display: none; }
-.title-trophies .trophy-pip { display: block; width: 46px; height: 46px; }
+.title-trophies .trophy-pip { display: block; width: 32px; height: 32px; }
 .title-trophies:focus-visible { outline: 3px solid var(--focus-ring, #fff0bd); outline-offset: 2px; }
+/* Narrow phones keep the layout: two trophies, then one, never wider than the gap before the dragon button. */
+@media (max-width: 400px) { .title-trophies .trophy-pip:nth-child(n + 3) { display: none; } }
+@media (max-width: 340px) { .title-trophies .trophy-pip:nth-child(n + 2) { display: none; } }
 .trophy-pip svg, .trophy-medallion svg { display: block; width: 100%; height: 100%; }
 .trophy-summary { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; margin: 0.6rem 0; }
 .trophy-summary-label { font-weight: 700; }

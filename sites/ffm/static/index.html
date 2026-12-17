@@ -95,6 +95,8 @@
   <div id="difficulty-select" class="overlay splash-screen">
     <div class="splash-bg" aria-hidden="true"></div>
     <button type="button" id="title-player-badge" class="title-player-badge" hidden></button>
+    <!-- This player's showcase (apps): their own chosen or best trophies, beside the hero portrait so it never shifts the layout. -->
+    <button type="button" id="title-trophies" class="title-trophies" hidden></button>
     <div class="splash-content">
       <h1 class="splash-title" aria-label="Arithmo Slayer"><img class="title-logo" src="game/title-logo.webp" alt="Arithmo Slayer" width="1408" height="680"></h1>
       <div class="title-pages">
@@ -105,8 +107,6 @@
         <p class="player-identity"><span data-i18n="profiles.playingAsLabel">Playing as</span> <strong id="playing-as"></strong></p>
         <button type="button" data-title-target="family" data-i18n="profiles.switchPlayer">Switch player</button>
       </div>
-      <!-- This player's showcase (apps): their own chosen or best trophies, right under their name. -->
-      <button type="button" id="title-trophies" class="title-trophies" hidden></button>
       <p id="continue-level" class="splash-subtitle"></p>
       <!-- The picture of the campaign being played: three pennants, the chosen one on top, and its name beside them. The switch
            itself lives on the Players page in the app and in the account profile on the web
