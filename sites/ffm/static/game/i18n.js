@@ -227,8 +227,8 @@ const DICTIONARY = {
     de: 'Ein paar Fragen zeigen, wo ein guter Start ist. Nichts wird gewertet und es gibt keine Zeitvorgabe.',
   },
   'placement.introHelp': {
-    en: 'Let the player answer alone. If a question is too hard, tap "I do not know".',
-    de: 'Lass die Spielerin oder den Spieler allein antworten. Ist eine Frage zu schwer, tippe auf "Weiß ich nicht".',
+    en: 'Let the player answer alone and at a steady pace. If a question is too hard, tap "I do not know".',
+    de: 'Lass die Spielerin oder den Spieler allein und in gleichmäßigem Tempo antworten. Ist eine Frage zu schwer, tippe auf "Weiß ich nicht".',
   },
   'placement.start': { en: 'Start', de: 'Los' },
   'placement.cancel': { en: 'Cancel', de: 'Abbrechen' },

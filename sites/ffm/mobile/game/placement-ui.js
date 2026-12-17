@@ -116,6 +116,7 @@ export function createPlacementFlow({
   registerOverlay = null,
   onApplied = () => {},
   seed = () => Date.now(),
+  now = () => Date.now(),
 } = {}) {
   if (typeof getContext !== 'function' || typeof apply !== 'function') {
     throw new TypeError('A placement flow needs getContext and apply');
@@ -171,11 +172,13 @@ export function createPlacementFlow({
     const session = createPlacementSession({ campaign, seed: seed(), questionFor });
     mount();
 
+    let shownAt = now();
     const showQuestion = () => {
+      shownAt = now();
       if (session.done) { suggested = session.result().level; showResult(Math.min(suggested, limit)); return; }
       show(buildQuestionMarkup({ translate, question: session.question(), number: session.asked + 1 }), {
         cancel: close,
-        option: (key) => { session.answer(key); showQuestion(); },
+        option: (key) => { session.answer(key, now() - shownAt); showQuestion(); },
       });
     };
     let suggested = 1;
