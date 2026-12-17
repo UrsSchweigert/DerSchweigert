@@ -3192,7 +3192,7 @@ input:focus-visible, select:focus-visible, button:focus-visible,
   touch-action: manipulation;
 }
 .practice-badge[aria-pressed="true"] { border-color: var(--brass-light); background: rgba(196, 154, 72, 0.18); }
-.practice-medal { width: 30px; height: 35px; }
+.practice-medal { width: 36px; height: 36px; }
 .practice-badge-name { margin: 2px 0 0; min-height: 1.3em; color: var(--brass-light); }
 .practice-badge-name:empty { display: none; }
 #practice-description, #practice-unscored {

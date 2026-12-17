@@ -117,3 +117,19 @@ A screenshot of the Angles pad (the real game, headless, 390x844, level 1) scale
 A screenshot of the trophy shelf (the real game, headless, 390x844, seeded demo profile with about a fifth of the
 trophies earned, a level trophy selected) cropped to the shelf card and scaled to 260 px wide for the 1.2.1
 "What is new" notice. No generated art beyond the trophy emblems documented above.
+
+## ../practice-medals/*.webp
+
+Ten painted brass medals, one per practice badge (`practice-<id>.webp`, 96x96, RGBA, about 8 KB each), shown in the
+Practice menu's badge row (`practice-badge-medals.js`).
+
+- Model: `fal-ai/nano-banana-pro` (text to image), `aspect_ratio: 1:1`, `resolution: 1K`, 2 images per badge, one round,
+  fetched inline (`sync_mode: true`). No reference image.
+- Shared prompt: a single small round fantasy game medal, coin-shaped, seen straight on, polished painted fantasy emblem
+  with crisp dark outlines, ornate antique brass and gold rim, rich shading and metallic highlights, a raised engraved
+  symbol in the middle; mobile fantasy RPG trophy-icon style; friendly for children; no text, ribbon, frame, ground or
+  shadow; plain solid pure black background. Per badge, only the symbol and a gem colour differ (target, shapes,
+  equals, cross with bronze rim, cross with silver rim, square root, plus, minus, cross, division sign).
+- Picks: one of the two renders per badge (the cleanest on black; some renders came back on white and were not used).
+  Each pick was cropped to the disc (bounding box of the non-black pixels), cut with a circular alpha mask and scaled to
+  96 px with Lanczos, WebP quality 88.
