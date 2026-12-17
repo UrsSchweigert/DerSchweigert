@@ -30,4 +30,5 @@ test('the practice menu has a name line for the tapped medal, and the medals are
   assert.match(main, /createElement\('button'\)[\s\S]{0,400}practice-badge/);
   const css = readFileSync(new URL('../styles.css', import.meta.url), 'utf8');
   assert.match(css, /#practice-badges \{[^}]*flex-wrap: nowrap/);
+  assert.doesNotMatch(css, /#practice-badges \{[^}]*overflow-x: auto/, 'the medals fit the row, they do not scroll');
 });
