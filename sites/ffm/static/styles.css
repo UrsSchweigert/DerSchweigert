@@ -3178,7 +3178,11 @@ input:focus-visible, select:focus-visible, button:focus-visible,
   width: 100%;
   min-height: 44px;
 }
-#practice-badges { min-width: 0; overflow-wrap: anywhere; color: var(--brass-light); }
+#practice-badges { min-width: 0; overflow-wrap: anywhere; color: var(--brass-light); 
+  display: flex; flex-wrap: wrap; gap: 6px 12px; }
+#practice-badges:empty { display: none; }
+.practice-badge { display: inline-flex; align-items: center; gap: 5px; }
+.practice-medal { flex: 0 0 auto; }
 #practice-description, #practice-unscored {
   margin: 4px 0;
 }
