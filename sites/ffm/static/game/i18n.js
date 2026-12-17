@@ -187,8 +187,8 @@ const DICTIONARY = {
     de: 'Abzeichen! Verdiene sie für geschaffte Level und Abenteuer. Tippe auf die Abzeichen im Titelbild, um dein Regal zu öffnen.',
   },
   'notice.new.trophiesPractice': {
-    en: 'Practice earns a trophy too: finish a practice session to get the Training Day trophy.',
-    de: 'Auch Üben bringt ein Abzeichen: Schließe eine Übungseinheit ab und erhalte den Trainingstag.',
+    en: 'Do not miss the practice badges! Finish a practice session and earn the Training Day trophy – try it today.',
+    de: 'Nicht verpassen: die Übungsabzeichen! Schließe eine Übungseinheit ab und erhalte das Abzeichen „Trainingstag“ – probier es gleich aus.',
   },
   'notice.new.shotAlt': {
     en: 'The trophy shelf, partly filled',

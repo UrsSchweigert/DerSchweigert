@@ -123,11 +123,12 @@ test('the notice says what is new in this release, with a small screenshot', asy
   assert.equal(NOTICE_RELEASE, '1.2.1');
   assert.match(english, /New in version 1\.2\.1/);
   assert.match(english, /Earn them for clearing levels and campaigns/);
-  assert.match(english, /Practice earns a trophy too/);
+  assert.match(english, /Do not miss the practice badges!/);
   assert.match(german, /Neu in Version 1\.2\.1/);
   assert.match(german, /Verdiene sie für geschaffte Level und Abenteuer/);
-  assert.match(german, /Auch Üben bringt ein Abzeichen/);
+  assert.match(german, /Nicht verpassen: die Übungsabzeichen!/);
   for (const text of [english, german]) {
+    assert.match(text, /<li class="notice-new-highlight">/, 'the practice badges line stands out');
     assert.match(text, /<img src="game\/art\/ui\/whats-new-trophies\.webp" alt="[^"]+"/, 'the screenshot has a description');
   }
   const shot = await stat(join(root, '..', 'static', 'game', 'art', 'ui', 'whats-new-trophies.webp'));
