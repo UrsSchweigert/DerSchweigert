@@ -122,9 +122,11 @@ test('the notice says what is new in this release, with a small screenshot', asy
   const german = buildNoticeMarkup({ locale: 'de', translate: t, freeCount: 6, totalLevels: 60 });
   assert.equal(NOTICE_RELEASE, '1.2.1');
   assert.match(english, /New in version 1\.2\.1/);
+  assert.match(english, /A new campaign: Angles and Trigonometry\. Draw each angle with your finger – 30 levels\./);
   assert.match(english, /Earn them for clearing levels and campaigns/);
   assert.match(english, /small badges to collect in the training sessions/);
   assert.match(german, /Neu in Version 1\.2\.1/);
+  assert.match(german, /Ein neues Abenteuer: Winkel und Trigonometrie\. Zeichne jeden Winkel mit dem Finger – 30 Level\./);
   assert.match(german, /Verdiene sie für geschaffte Level und Abenteuer/);
   assert.match(german, /kleine Abzeichen zum Sammeln/);
   for (const text of [english, german]) {
