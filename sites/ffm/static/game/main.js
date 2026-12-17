@@ -104,7 +104,8 @@ import { runestoneDataUri } from './runestone.js';
 import { createLevelNumerals } from './level-numerals.js';
 import { createLevelGrid } from './level-grid.js';
 import { isLevelTestProfile, levelAvailability } from './test-profile.js';
-import { createStoryIntro } from './story-intro.js';
+import { createStoryIntro, STORY_SCENES_ENABLED } from './story-intro.js';
+import { showThankYou } from './thank-you.js';
 import { dailyBestTrend, highScoreTrend } from './score-trend.js';
 import { frameDelta } from './frame-delta.js';
 import { createScreenFx, FX_Z_INDEX } from './screen-fx.js';
@@ -503,6 +504,7 @@ async function storySceneForLevel(level) {
   return entry?.id ?? null;
 }
 const storyIntro = createStoryIntro({
+  enabled: STORY_SCENES_ENABLED,
   play: playStoryScene,
   sceneForLevel: storySceneForLevel,
   // A diorama is title-screen material: run it on the menu playlist instead of
@@ -516,6 +518,8 @@ const introAtOpen = loadingDone.then(() => storyIntro.playOnOpen());
 document.getElementById('btn-replay-intro')?.addEventListener('click', () => {
   storyIntro.replay();
 });
+// Nothing to replay while the story is switched off.
+if (!STORY_SCENES_ENABLED) document.getElementById('btn-replay-intro')?.style.setProperty('display', 'none', 'important');
 
 // --- Checkout redirect handling ---
 // After Stripe checkout completes, user is redirected back with billing=success
@@ -5640,6 +5644,10 @@ function triggerLevelClear() {
         } catch (error) {
           console.error('Unable to play the story finish', error);
         }
+      }
+      // Every campaign ends on a thank-you card, ahead of the victory screen.
+      if (!practiceRun && !state.isShapesMode && typeof showThankYou === 'function') {
+        await showThankYou({ t, campaign: campaignIdOf(state), levels: totalLevelsOf(state) });
       }
       triggerGameOver(true);
     } else {

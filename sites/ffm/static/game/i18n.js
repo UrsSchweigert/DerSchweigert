@@ -700,6 +700,9 @@ const DICTIONARY = {
   'angle.pad.answer': { en: 'Right answer: {a}', de: 'Richtig: {a}' },
   'angle.pad.far': { en: 'Start in the middle', de: 'Starte in der Mitte' },
   'angle.rotate': { en: 'Turn your phone upright to draw', de: 'Dreh dein Handy aufrecht, um zu zeichnen' },
+  'thanks.title': { en: "Thank you for playing!", de: "Danke fürs Spielen!" },
+  'thanks.body': { en: "You have finished all {levels} levels. Every answer you gave was part of the journey. We hope you had fun.", de: "Du hast alle {levels} Level geschafft. Jede Antwort, die du gegeben hast, war Teil der Reise. Wir hoffen, es hat dir Spaß gemacht." },
+  'thanks.continue': { en: "Continue", de: "Weiter" },
   'campaign.list.label': { en: 'Campaigns', de: 'Abenteuer' },
   'campaign.page.practiceNote': {
     en: 'Practice sessions always use Campaign I.',
