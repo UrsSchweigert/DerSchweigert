@@ -247,8 +247,8 @@ async function syncNoticeHelp() {
 // every return to the foreground, so a refund made while the app was closed
 // revokes access and a purchase finished outside the app is picked up.
 if (platform.isApp) {
-  Promise.all([import('./trophies.js'), import('./trophy-text.js')])
-    .then(([engine, text]) => { trophyEngine = engine; trophyText = text; syncTrophies(); })
+  Promise.all([import('./trophies.js'), import('./trophy-text.js'), import('./trophy-shelf.js')])
+    .then(([engine, text, shelf]) => { trophyEngine = engine; trophyText = text; trophyShelfModule = shelf; syncTrophies(); })
     .catch(() => {});
   platform.refreshEntitlement().then(() => syncNoticeHelp(), () => false);
   document.addEventListener('visibilitychange', () => {
@@ -830,6 +830,8 @@ let attemptSummary = createAttemptSummary();
 // Trophies (apps only): the engine loads on demand; each level's answers are tallied for it.
 let trophyEngine = null;
 let trophyText = null;
+let trophyShelfModule = null;
+let trophyShelf = null;
 let trophyRun = null;
 let pendingTrophyRun = null;
 const lessonKinds = new Set();   // Campaign III kinds explained this level, waiting for a right answer
@@ -5493,6 +5495,43 @@ function renderNewTrophies(fresh, retro = false) {
 
 // Saves the finished level's trophy run after the level itself is saved (a Campaign I clear is counted by the
 // profile store, so the milestones read it from there). Never blocks or fails the level-clear flow.
+// Which skill clusters this player can reach: a shelf that waits behind a purchase stays folded away
+// until the player has progress in it (and never shows a price or a lock).
+async function trophyOpenClusters() {
+  let c2 = false;
+  let c3 = false;
+  try { c2 = (await getCampaign2AccessNow()).granted === true; } catch { /* stays folded */ }
+  try { c3 = (await getCampaignAccessNow(3)).granted === true; } catch { /* stays folded */ }
+  const full = premiumAccess;
+  return { add: true, sub: full, mul: full, div: full, miss: full, frac: c2, pow: c2, ang: c3, trig: c3 };
+}
+
+// The Players-page summary and the title-screen showcase follow the active player's record.
+async function paintTrophySurfaces() {
+  if (!trophyShelfModule || !platform.isApp) return;
+  try {
+    if (!trophyShelf) {
+      trophyShelf = trophyShelfModule.mountTrophyShelf({
+        root: document.body, adapter: platform.localProfiles, translate: t,
+        getCleared: clearedForTrophies, isOpen: trophyOpenClusters,
+        onShowcaseChange: () => { void paintTrophySurfaces(); },
+      });
+    }
+    await trophyShelfModule.renderTrophySummary({
+      root: document.getElementById('trophy-root'), adapter: platform.localProfiles, translate: t,
+      onOpen: () => { void trophyShelf.show(); },
+    });
+    await trophyShelfModule.renderTitleTrophies({
+      root: document.getElementById('title-trophies'), adapter: platform.localProfiles, translate: t,
+    });
+  } catch (error) {
+    console.warn('Unable to paint trophies', error);
+  }
+}
+document.getElementById('title-trophies')?.addEventListener('click', () => {
+  document.getElementById('title-family-btn')?.click();
+});
+
 // Awards what cleared levels and practice badges already say (and, once, the Bronze for clusters an existing
 // player has clearly played). Quiet: the shelf shows what was found.
 async function syncTrophies() {
@@ -5500,6 +5539,7 @@ async function syncTrophies() {
   try {
     const profileId = platform.localProfiles.getActiveProfile()?.id;
     if (profileId) await platform.localProfiles.syncTrophies({ profileId, cleared: clearedForTrophies() });
+    await paintTrophySurfaces();
   } catch (error) {
     console.warn('Unable to sync trophies', error);
   }
@@ -5515,6 +5555,7 @@ async function submitTrophies() {
       profileId, runId: createCompletionId(), run, cleared: clearedForTrophies(),
     });
     renderNewTrophies(result.fresh);
+    void paintTrophySurfaces();
   } catch (error) {
     console.warn('Unable to record trophies', error);
   }
@@ -6412,6 +6453,7 @@ const ensureLocalProfiles = createRetryableInitialization(async () => {
           clearMissedProblemsForOwner(platform.localProfiles.getActiveProfile().id);
           currentPersonalDevelopment = null;
           activeLocalPlayer = platform.localProfiles.getActiveProfile();
+          if (typeof syncTrophies === 'function') syncTrophies();
           renderPlayerIdentity();
           loadCampaignSelection();
           refreshHeroSkin();

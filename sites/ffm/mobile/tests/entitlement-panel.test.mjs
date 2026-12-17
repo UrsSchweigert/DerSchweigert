@@ -312,7 +312,7 @@ test('main.js mounts the panel only behind platform.isApp and the web UI stays i
   assert.match(main, /entitlementPanel\?\.render\(\)/);
   assert.match(main, /entitlementPanel\?\.refresh\(\)/);
   const index = await readFile(join(root, '..', 'static', 'index.html'), 'utf8');
-  assert.match(index, /<div id="profile-root"><\/div>\s*<div id="entitlement-root"><\/div>/);
+  assert.match(index, /<div id="profile-root"><\/div>\s*(<div id="trophy-root"><\/div>\s*)?<div id="entitlement-root"><\/div>/);
   assert.match(index, /id="account-modal"/, 'the web account UI is untouched');
 });
 
