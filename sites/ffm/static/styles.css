@@ -2017,6 +2017,9 @@ button { overflow-wrap: break-word; word-break: normal; hyphens: none; }
 #account-modal .overlay-card > * { flex-shrink: 0; }
 #level-attempt-summary, #defeat-attempt-summary { white-space: pre-line; overflow-wrap: normal; }
 #level-attempt-summary:empty, #defeat-attempt-summary:empty { display: none; }
+/* A quiet line under the level summary when a trophy was earned: no pause, no sound, nothing to dismiss. */
+.level-trophies { color: var(--brass-light, #e7c97a); font-weight: 700; margin: 0.4rem 0 0; overflow-wrap: anywhere; }
+.level-trophies:empty { display: none; }
 /* Next-scene preview: the upcoming level's art above its title. The inline
    display:none in the markup keeps it out of the first paint and the renderer
    reveals it once a level is cleared. */

@@ -159,6 +159,7 @@ export function createRunTracker({ campaign = 1, level = 1, maxHearts = 3, comeb
     },
     combo(value) { if (Number.isInteger(value) && value > peakCombo) peakCombo = value; },
     lessonLearned() { lesson = true; },
+    markComeback() { flags.comeback = true; },
     finish({ heartsLeft = 0, cleared = true } = {}) {
       const flawless = cleared && misses === 0 && questions >= MIN_FLAWLESS_QUESTIONS;
       return {
