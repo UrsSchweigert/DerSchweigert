@@ -9,6 +9,10 @@ export const HERO_ID_PATTERN = /^[a-z][a-z0-9-]{0,31}$/;
 export const PRACTICE_BADGE_IDS = Object.freeze([
   'practice-targeted', 'practice-addition', 'practice-subtraction',
   'practice-multiplication', 'practice-division', 'practice-shapes',
+  // Basics Math names the practised set (basics-math.js basicsBadgeIds). These were
+  // missing, so finishing a Basics run was rejected as invalid and never saved.
+  'practice-basics', 'practice-basics-tables-1-10', 'practice-basics-tables-1-15',
+  'practice-basics-squares-roots',
 ]);
 
 const clone = (value) => JSON.parse(JSON.stringify(value));

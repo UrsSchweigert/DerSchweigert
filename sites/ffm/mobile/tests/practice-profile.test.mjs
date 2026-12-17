@@ -122,3 +122,16 @@ test('invalid badges and unavailable storage are consistent and never write a re
     profileId: 'missing', sessionId: 'valid', badgeIds: [],
   }), { code: 'profile_not_found' });
 });
+
+test('every badge the game can award is accepted, Basics Math sets included', async () => {
+  const { readFileSync } = await import('node:fs');
+  const source = readFileSync(new URL('../../static/game/i18n.js', import.meta.url), 'utf8');
+  const ids = [...source.matchAll(/'practice\.badge\.([a-z0-9-]+)'/g)].map((m) => `practice-${m[1].replace(/^practice-/, '')}`);
+  assert.ok(ids.length >= 10);
+  const { store } = fixture();
+  const owner = await store.initialize();
+  for (const [index, id] of ids.entries()) {
+    const result = await store.recordPractice({ profileId: owner.id, sessionId: `s${index}`, badgeIds: [id] });
+    assert.deepEqual(result, { persisted: true, badges: [id] }, `${id} must be savable`);
+  }
+});
