@@ -2,7 +2,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { LevelConfig, generateProblem, getArithmeticOptionCount, chapterForLevel, getFiendWeights, sampleFiendType, revealQuestion, MISSING_OPERAND_FROM_LEVEL, missingOperandShare, bossRoundKinds, isBossRoundLevel, BOSS_ROUND_LEVELS, TOP_WEIGHT_FROM_LEVEL, TOTAL_LEVELS } from './levels.js';
+import { LevelConfig, lcg, generateProblem, getArithmeticOptionCount, chapterForLevel, getFiendWeights, sampleFiendType, revealQuestion, MISSING_OPERAND_FROM_LEVEL, missingOperandShare, bossRoundKinds, isBossRoundLevel, BOSS_ROUND_LEVELS, TOP_WEIGHT_FROM_LEVEL, TOTAL_LEVELS } from './levels.js';
 const _FullLevelConfig = JSON.parse(readFileSync(new URL('../../app/level_data.json', import.meta.url))).levels;
 
 describe('LevelConfig', () => {
@@ -622,4 +622,28 @@ describe('fiends from the two levels before', () => {
       assert.ok(Math.abs(weights.reduce((sum, w) => sum + w.weight, 0) - 1) < 1e-9);
     }
   });
+});
+
+it('level 5 addition spreads over many different questions (no 9 + 11 / 11 + 9 pile-up)', () => {
+  // Level 5's own config (campaign I, operands 0-11, results up to 22). From level 5 on, half of the
+  // operands are picked from the top third of the range; with the LCG's correlated low bits both
+  // picks collapsed to a handful of pairs and about half of all questions were 9 + 11 or 11 + 9.
+  const cfg = {
+    level: 5, operations: ['+'], operandRange: { a: [0, 11], b: [0, 11] }, maxResult: 22,
+    fiendHP: 1, waveSize: 30, inputMode: 'multiple-choice',
+  };
+  const counts = new Map();
+  const start = 1_760_000_000_000;
+  for (let i = 0; i < 600; i++) {
+    const { question } = generateProblem(4, start + i * 2500 + (i % 7), cfg);
+    counts.set(question, (counts.get(question) ?? 0) + 1);
+  }
+  assert.ok(counts.size >= 70, `only ${counts.size} distinct questions in 600`);
+  assert.ok(Math.max(...counts.values()) <= 600 * 0.08, 'no single question may dominate');
+});
+
+it('neighbouring seeds do not give neighbouring first draws', () => {
+  const firsts = new Set();
+  for (let seed = 1; seed <= 40; seed++) firsts.add(lcg(seed).nextInt(0, 99));
+  assert.ok(firsts.size >= 25, `seeds 1..40 gave only ${firsts.size} different first draws`);
 });

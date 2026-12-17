@@ -15,15 +15,29 @@ export const LevelConfig = [
     fiendType: 'bonehead', fiendHP: 1, waveSize: 30, inputMode: 'multiple-choice' },
 ];
 
+// Seeds are timestamps (Date.now()) or small counters, so neighbouring seeds must not give
+// neighbouring first draws: the seed is hashed (murmur3 finalizer) before the LCG starts.
+function scrambleSeed(seed) {
+  let h = seed >>> 0;
+  h ^= h >>> 16; h = Math.imul(h, 0x85ebca6b);
+  h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35);
+  h ^= h >>> 16;
+  return h >>> 0;
+}
+
 export function lcg(seed) {
-  let s = seed >>> 0;
+  let s = scrambleSeed(seed);
   return {
     next() {
       s = (Math.imul(1664525, s) + 1013904223) >>> 0;
       return s;
     },
+    // Read the HIGH bits. This generator is an LCG modulo 2^32, whose low bits are almost
+    // periodic (the lowest bit just alternates), so `next() % n` made two consecutive draws
+    // strongly dependent: at level 5+ the "top third" picks of both operands collapsed to a few
+    // pairs and about half of all questions were 9 + 11 or 11 + 9.
     nextInt(min, max) {
-      return min + (this.next() % (max - min + 1));
+      return min + Math.floor((this.next() / 4294967296) * (max - min + 1));
     },
   };
 }
@@ -201,7 +215,7 @@ function generateOptions(answer, operation, a, b, rng, count, errorCandidates) {
   shuffle((errorCandidates ?? getErrorCandidates(operation, a, b, answer)).filter(isInWindow), rng).forEach(add);
   for (let attempts = 0; distractors.length < count - 1 && attempts < count * 32; attempts++) {
     const offset = rng.nextInt(1, radius);
-    const side = rng.next() & 1 ? 1 : -1;
+    const side = rng.nextInt(0, 1) ? 1 : -1;
     if (!add(answer + side * offset)) add(answer - side * offset);
   }
 
@@ -209,7 +223,7 @@ function generateOptions(answer, operation, a, b, rng, count, errorCandidates) {
     const offsets = Array.from({ length: count * 3 + distractors.length }, (_, index) => index + 1);
     shuffle(offsets, rng);
     for (const offset of offsets) {
-      const sides = rng.next() & 1 ? [1, -1] : [-1, 1];
+      const sides = rng.nextInt(0, 1) ? [1, -1] : [-1, 1];
       for (const side of sides) add(answer + side * offset);
       if (distractors.length === count - 1) break;
     }
@@ -376,13 +390,13 @@ export function generateProblem(levelIndex, rngSeed, config, options = {}) {
 
   let drawn = null;
   for (let attempt = 0; attempt < 40; attempt++) {
-    const operation = operations[rng.next() % operations.length];
+    const operation = operations[rng.nextInt(0, operations.length - 1)];
     const [rangeA, rangeB] = rangesFor(cfg, operation);
     const { a, b, answer } = drawEquation(cfg, operation, rangeA, rangeB, answerCeiling, rng);
     const result = answer;
     let hidden = null;
     if (rng.nextInt(0, 99) < Math.round(share * 100)) {
-      hidden = rng.next() & 1 ? 'a' : 'b';
+      hidden = rng.nextInt(0, 1) ? 'a' : 'b';
       // A hidden operand must be the only solution: 0 x ? and ? x 0 equal 0 for
       // every value, and 0 / ? = 0 likewise, so those stay ordinary questions.
       // (A divisor is never 0, so division by 0 cannot appear in any form.)
