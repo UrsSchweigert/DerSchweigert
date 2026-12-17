@@ -3998,18 +3998,21 @@ body:not(.legal-body) {
 /* What a tap on the switch does ("Switch to Genius"). A third line would not fit the
  * picture's 33px frame at a readable size, so it is the caption under the switch (the
  * button's aria-describedby) and keeps a size of its own that is easy to read. */
-.campaign-list { display: flex; flex-direction: column; gap: 4px; width: min(100%, 260px); margin: 6px auto 0; }
+.campaign-list { display: flex; flex-direction: row; gap: 4px; width: min(100%, 360px); margin: 6px auto 0; }
 /* The same list on the leaderboard, history and progress pages: it sits above the scores it selects. */
 .campaign-list--page { margin: 0 auto 10px; }
 .campaign-list--page[hidden] { display: none; }
 .campaign-list-row {
-  display: flex; align-items: center; gap: 8px; padding: 3px 10px; min-height: 30px; text-align: left;
-  font-family: var(--font-ui); font-size: 11px; letter-spacing: 0.05em; text-transform: uppercase;
+  flex: 1 1 0; min-width: 0; min-height: 36px; padding: 3px 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; text-align: center;
+  font-family: var(--font-ui); letter-spacing: 0.04em; text-transform: uppercase;
   color: var(--brass-light); background: rgba(10, 10, 26, 0.55); border: 1px solid rgba(214, 161, 0, 0.45); border-radius: 6px;
   cursor: pointer;
 }
+.campaign-list-name { display: flex; flex-direction: column; align-items: center; min-width: 0; max-width: 100%; }
+.campaign-list-eyebrow { font-size: 9px; opacity: 0.8; }
+.campaign-list-title { font-size: 11px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .campaign-list-row[aria-checked="true"] { border-color: var(--brass-light); background: rgba(48, 80, 216, 0.28); }
-.campaign-list-dot { flex: none; width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--brass-light); box-sizing: border-box; }
+.campaign-list-dot { display: none; flex: none; width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--brass-light); box-sizing: border-box; }
 .campaign-list-row[aria-checked="true"] .campaign-list-dot { background: radial-gradient(circle, var(--brass-light) 0 45%, transparent 50%); }
 .campaign-list-row:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .campaign-switch-status {

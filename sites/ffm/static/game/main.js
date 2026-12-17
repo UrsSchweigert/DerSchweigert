@@ -2707,9 +2707,16 @@ function fillCampaignList(list, ids, onPage) {
     const dot = document.createElement('span');
     dot.className = 'campaign-list-dot';
     dot.setAttribute('aria-hidden', 'true');
+    // Two short lines ("Campaign I" over "Arithmetic") so three fit side by side on a narrow phone.
     const name = document.createElement('span');
     name.className = 'campaign-list-name';
-    name.textContent = `${t(`campaign.switch.eyebrow${id}`)}: ${t(`campaign.switch.title${id}`)}`;
+    const eyebrow = document.createElement('span');
+    eyebrow.className = 'campaign-list-eyebrow';
+    eyebrow.textContent = t(`campaign.switch.eyebrow${id}`);
+    const title = document.createElement('span');
+    title.className = 'campaign-list-title';
+    title.textContent = t(`campaign.switch.title${id}`);
+    name.append(eyebrow, title);
     row.append(dot, name);
     row.addEventListener('click', () => {
       if (levelStarting || pendingSkillIntro) return;
