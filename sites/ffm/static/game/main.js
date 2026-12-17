@@ -6565,8 +6565,9 @@ if (platform.isApp) {
 if (platform.isApp) {
   Promise.all([
     import('./placement-ui.js'), import('./parental-gate.js'), import('./legal.js'),
-    import('./campaign2/problem.js'), import('./entitlement-panel.js'),
-  ]).then(([{ createPlacementFlow }, { gate }, { createDomGateUi }, { generateGameProblem2 }, { probeFreeLevels }]) => {
+    import('./campaign2/problem.js'), import('./entitlement-panel.js'), import('./level-data.js'),
+  ]).then(([{ createPlacementFlow }, { gate }, { createDomGateUi }, { generateGameProblem2 }, { probeFreeLevels },
+    { LEVEL_DATA }]) => {
     placementFlow = createPlacementFlow({
       translate: t,
       getLocale,
@@ -6574,7 +6575,19 @@ if (platform.isApp) {
       gateUi: createDomGateUi({ doc: document, registerOverlay: gameplayModalFocus.registerOverlay }),
       registerOverlay: gameplayModalFocus.registerOverlay,
       // Campaign II asks what its own levels ask, drawn the same way.
-      questionFor: ({ level, seed }) => {
+      questionFor: ({ campaign, level, seed }) => {
+        if (campaign === 1) {
+          // Campaign I asks exactly what its level asks: the bundled level config through the real generator.
+          const config = LEVEL_DATA.levels.find((entry) => entry.level === level);
+          const problem = generateProblem(level - 1, seed, config);
+          // Later levels show up to ten answers; six keep the dialog readable and still make guessing costly.
+          const shown = [problem.answer, ...problem.options.filter((value) => value !== problem.answer).slice(0, 5)];
+          return {
+            prompt: problem.question,
+            options: problem.options.filter((value) => shown.includes(value)).map((value) => ({ key: String(value) })),
+            answer: String(problem.answer),
+          };
+        }
         const problem = generateGameProblem2(level, seed);
         return {
           prompt: problem.question,

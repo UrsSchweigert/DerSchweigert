@@ -7,10 +7,15 @@
 // check stops at the first failed rung, so a beginner meets two or three easy questions and a
 // strong player works up the ladder.
 //
-// The module is DOM-free and deterministic for a given seed. Campaign I and III questions are
-// generated here (their real generators need an entitlement or a drawing pad); Campaign II's
-// come from its own generator through the `questionFor` hook the caller injects, so the check
-// asks exactly what the levels ask.
+// The module is DOM-free and deterministic for a given seed. Campaign I and II ask what their own
+// levels ask: the caller injects `questionFor`, backed by the real generators and, for Campaign I,
+// the bundled level configs, so a rung is as hard as its level (two-digit sums, missing numbers,
+// the lot). Without the hook Campaign I falls back to the simpler questions generated here, and
+// Campaign III's are always generated here (its real levels are drawn on a pad).
+//
+// A right answer that takes longer than SLOW_MS counts as wrong: the levels run on a clock, and a
+// player who needs half a minute per sum will struggle there. The suggested start is the last rung
+// passed, never a guess above it.
 
 /** Levels that stand for a rung, per campaign. A rung's level is where a player who passes it
  *  but fails the next one would be comfortably placed. */
@@ -26,6 +31,9 @@ export const TOTAL_LEVELS = Object.freeze({ 1: 60, 2: 40, 3: 30 });
 export const PASS_AT = 2;
 export const FAIL_AT = 2;
 export const OPTION_COUNT = 4;
+
+/** A right answer slower than this (ms) does not count: the levels run against a timer. */
+export const SLOW_MS = 25000;
 
 function mulberry32(seed) {
   let a = seed >>> 0;
@@ -193,24 +201,20 @@ const ANGLES = {
 /** A question for one rung: { prompt | promptKey+vars, promptHtml?, options: [{key, html?, labelKey?}], answer }. */
 export function makeQuestion({ campaign, level, seed, questionFor }) {
   const rng = mulberry32(seed);
-  if (campaign === 1) return ARITHMETIC[level](rng);
   if (campaign === 3) return ANGLES[level](rng);
   const injected = questionFor?.({ campaign, level, seed });
-  if (!injected) throw new Error(`No question source for campaign ${campaign}`);
-  return injected;
+  if (injected) return injected;
+  if (campaign === 1) return ARITHMETIC[level](rng);
+  throw new Error(`No question source for campaign ${campaign}`);
 }
 
 /**
- * Where to start, given the rung levels and the rung the player failed (or null when none).
- * Passing rung P and failing the next rung F places the player halfway between them: they
- * handle P, not F, and the levels between are the new material. Failing the first rung means
- * the very first level; passing every rung means the last rung's level.
+ * Where to start, given the rung levels and how many rungs were passed: the last rung passed,
+ * where the player is comfortable, or the first rung when none was. The parent can still raise it.
  */
 export function placementLevel(rungs, passed) {
   if (passed <= 0) return rungs[0];
-  const last = rungs[passed - 1];
-  if (passed >= rungs.length) return last;
-  return last + Math.floor((rungs[passed] - last) / 2);
+  return rungs[Math.min(passed, rungs.length) - 1];
 }
 
 /**
@@ -253,10 +257,10 @@ export function createPlacementSession({ campaign, seed = Date.now(), questionFo
     get done() { return finished; },
     get asked() { return asked; },
     question() { return finished ? null : current; },
-    /** Record an answer ('' for "I don't know"). Returns whether it was right. */
-    answer(key) {
+    /** Record an answer ('' for "I don't know") and how long it took (ms). Returns whether it counted. */
+    answer(key, elapsedMs = 0) {
       if (finished || !current) return false;
-      const correct = key === current.answer;
+      const correct = key === current.answer && !(elapsedMs > SLOW_MS);
       log.push({ level: current.level, correct });
       asked += 1;
       if (correct) right += 1; else wrong += 1;

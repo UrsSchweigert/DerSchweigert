@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  RUNGS, TOTAL_LEVELS, makeQuestion, placementLevel, createPlacementSession,
+  RUNGS, TOTAL_LEVELS, SLOW_MS, makeQuestion, placementLevel, createPlacementSession,
 } from '../game/placement.js';
 import { buildResultMarkup, buildQuestionMarkup, promptText } from '../game/placement-ui.js';
 import { createProfileStore, PROFILE_KEY } from '../game/profile-store.js';
@@ -43,15 +43,31 @@ test('the ladder places a player between the last rung passed and the first fail
   assert.equal(drive(1, 0).level, 1, 'failing the first rung starts at level 1');
   assert.equal(drive(1, 8).level, 50, 'passing every rung starts at the last rung');
   const mid = drive(1, 3); // passed 1, 5, 10; failed 15
-  assert.equal(mid.level, 12);
+  assert.equal(mid.level, 10, 'the last rung passed, never a guess above it');
   assert.equal(mid.passedRungs, 3);
-  assert.equal(placementLevel(RUNGS[2], 2), 8);
+  assert.equal(placementLevel(RUNGS[2], 2), 6);
   for (const campaign of [1, 2, 3]) {
     for (let rungs = 0; rungs <= RUNGS[campaign].length; rungs++) {
       const { level } = drive(campaign, rungs);
       assert.ok(level >= 1 && level <= TOTAL_LEVELS[campaign]);
     }
   }
+});
+
+test('a right answer that takes too long does not count, the levels run on a clock', () => {
+  const session = createPlacementSession({ campaign: 1, seed: 5 });
+  assert.equal(session.answer(session.question().answer, SLOW_MS + 1), false);
+  assert.equal(session.answer(session.question().answer, SLOW_MS), true, 'right at the limit still counts');
+  const slow = createPlacementSession({ campaign: 1, seed: 6 });
+  slow.answer(slow.question().answer, SLOW_MS + 1);
+  slow.answer(slow.question().answer, SLOW_MS + 1);
+  assert.equal(slow.done, true);
+  assert.equal(slow.result().level, 1);
+});
+
+test('Campaign I asks through the injected generator when there is one', () => {
+  const q = makeQuestion({ campaign: 1, level: 50, seed: 3, questionFor });
+  assert.equal(q.prompt, 'L50-3');
 });
 
 test('two right answers pass a rung, two wrong fail it, a split asks a third', () => {
@@ -255,4 +271,10 @@ test('the flow caps the start at the highest open level and opens everything bel
 test('main.js tells the flow how far this player can open', async () => {
   const main = await readFile(new URL('../../static/game/main.js', import.meta.url), 'utf8');
   assert.match(main, /getContext: async \(campaign\) => \{[\s\S]*?probeFreeLevels\(platform[\s\S]*?freeLevels[\s\S]*?reachable \}/);
+});
+
+test('main.js feeds Campaign I its real level configs through the real generator', async () => {
+  const main = await readFile(new URL('../../static/game/main.js', import.meta.url), 'utf8');
+  assert.match(main, /import\('\.\/level-data\.js'\)/);
+  assert.match(main, /LEVEL_DATA\.levels\.find\(\(entry\) => entry\.level === level\)[\s\S]*?generateProblem\(level - 1, seed, config\)/);
 });
