@@ -35,7 +35,7 @@ export const NOTICE_SCHEMA_VERSION = 1;
  * release (or before releases were recorded) no longer counts, so an upgrade shows the notice
  * once more; bump it with the copy (`notice.new.*`) for the next release.
  */
-export const NOTICE_RELEASE = '1.2';
+export const NOTICE_RELEASE = '1.2.1';
 
 /** Cool-down after a dismiss during which a reopen request is ignored. */
 export const REOPEN_GUARD_MS = 700;
@@ -129,10 +129,10 @@ export function buildNoticeMarkup({
     `    <h3 id="first-open-notice-new">${escapeHtml(tr('notice.new.title', { version: NOTICE_RELEASE }))}</h3>`,
     '    <div class="notice-new-body">',
     '      <ul>',
-    `        <li>${escapeHtml(tr('notice.new.scores'))}</li>`,
-    `        <li>${escapeHtml(tr('notice.new.angles'))}</li>`,
+    `        <li>${escapeHtml(tr('notice.new.trophies'))}</li>`,
+    `        <li>${escapeHtml(tr('notice.new.trophiesPractice'))}</li>`,
     '      </ul>',
-    `      <img src="game/art/ui/whats-new-angles.webp" alt="${escapeHtml(tr('notice.new.shotAlt'))}" width="130" height="282" decoding="async">`,
+    `      <img src="game/art/ui/whats-new-trophies.webp" alt="${escapeHtml(tr('notice.new.shotAlt'))}" width="130" height="247" decoding="async">`,
     '    </div>',
     '  </section>',
   );
