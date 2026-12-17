@@ -56,7 +56,7 @@ export function buildQuestionMarkup({ translate, question, number }) {
   ].join('\n');
 }
 
-export function buildResultMarkup({ translate, campaignName, level, total, nextLevel }) {
+export function buildResultMarkup({ translate, campaignName, level, total, nextLevel, limit = total, suggested = level }) {
   const t = tr(translate);
   const nothingToOpen = level <= nextLevel;
   const lines = [
@@ -66,9 +66,11 @@ export function buildResultMarkup({ translate, campaignName, level, total, nextL
     '  <div class="placement-stepper" role="group">',
     `    <button type="button" class="diff-btn" data-placement-action="down" aria-label="${escapeHtml(t('placement.lower'))}"${level <= 1 ? ' disabled' : ''}>−</button>`,
     `    <output class="placement-level" id="placement-level" aria-live="polite">${escapeHtml(t('placement.levelOutput', { level }))}</output>`,
-    `    <button type="button" class="diff-btn" data-placement-action="up" aria-label="${escapeHtml(t('placement.higher'))}"${level >= total ? ' disabled' : ''}>+</button>`,
+    `    <button type="button" class="diff-btn" data-placement-action="up" aria-label="${escapeHtml(t('placement.higher'))}"${level >= Math.min(total, limit) ? ' disabled' : ''}>+</button>`,
     '  </div>',
   ];
+  // The answers pointed past what this player can open without the unlock: say so, and start at the highest level that is open.
+  if (suggested > limit) lines.push(`  <p class="placement-capped">${escapeHtml(t('placement.capped', { suggested, level: limit }))}</p>`);
   if (nothingToOpen) {
     lines.push(`  <p>${escapeHtml(t('placement.alreadyPast', { level: nextLevel }))}</p>`);
   } else {
@@ -97,7 +99,8 @@ export function buildDoneMarkup({ translate, level }) {
 }
 
 /**
- * The flow controller. `getContext(campaign)` returns { name, nextLevel } for the campaign on
+ * The flow controller. `getContext(campaign)` returns { name, nextLevel, reachable } (reachable: the highest
+ * level this player can open, the free ones unless the campaign is unlocked) for the campaign on
  * screen; `apply({campaign, level})` opens the levels below and resolves { opened, startLevel };
  * `questionFor` supplies Campaign II's own questions.
  */
@@ -161,23 +164,26 @@ export function createPlacementFlow({
       allowed = false;
     }
     if (!allowed || host) return false;
-    const context = getContext(campaign);
+    const context = await getContext(campaign);
+    if (host) return false;
     const total = TOTAL_LEVELS[campaign];
+    const limit = Math.max(1, Math.min(total, context.reachable ?? total));
     const session = createPlacementSession({ campaign, seed: seed(), questionFor });
     mount();
 
     const showQuestion = () => {
-      if (session.done) { showResult(session.result().level); return; }
+      if (session.done) { suggested = session.result().level; showResult(Math.min(suggested, limit)); return; }
       show(buildQuestionMarkup({ translate, question: session.question(), number: session.asked + 1 }), {
         cancel: close,
         option: (key) => { session.answer(key); showQuestion(); },
       });
     };
+    let suggested = 1;
     const showResult = (level) => {
-      show(buildResultMarkup({ translate, campaignName: context.name, level, total, nextLevel: context.nextLevel }), {
+      show(buildResultMarkup({ translate, campaignName: context.name, level, total, nextLevel: context.nextLevel, limit, suggested }), {
         cancel: close,
         down: () => showResult(Math.max(1, level - 1)),
-        up: () => showResult(Math.min(total, level + 1)),
+        up: () => showResult(Math.min(limit, level + 1)),
         confirm: async () => {
           for (const button of host.querySelectorAll('button')) button.disabled = true;
           try {
