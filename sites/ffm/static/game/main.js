@@ -836,6 +836,7 @@ let trophyEngine = null;
 let trophyText = null;
 let trophyShelfModule = null;
 let trophyShelf = null;
+let trophyStripWatcher = null;
 let trophyRun = null;
 let pendingTrophyRun = null;
 const lessonKinds = new Set();   // Campaign III kinds explained this level, waiting for a right answer
@@ -5515,12 +5516,22 @@ async function paintTrophySurfaces() {
     if (!trophyShelf) {
       trophyShelf = trophyShelfModule.mountTrophyShelf({
         root: document.body, adapter: platform.localProfiles, translate: t,
-        getCleared: clearedForTrophies,
+        getCleared: clearedForTrophies, burst: hudBurst,
         onShowcaseChange: () => { void paintTrophySurfaces(); },
       });
     }
+    // The pop-in waits for the title screen to be on screen: it runs when the strip becomes visible again.
+    const strip = document.getElementById('title-trophies');
+    if (strip && !trophyStripWatcher && typeof IntersectionObserver === 'function') {
+      trophyStripWatcher = new IntersectionObserver((entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          void trophyShelfModule.popFreshOnTitle({ root: strip, adapter: platform.localProfiles, burst: hudBurst }).catch(() => {});
+        }
+      });
+      trophyStripWatcher.observe(strip);
+    }
     await trophyShelfModule.renderTitleTrophies({
-      root: document.getElementById('title-trophies'), adapter: platform.localProfiles, translate: t,
+      root: document.getElementById('title-trophies'), adapter: platform.localProfiles, translate: t, burst: hudBurst,
     });
     profileUI?.refresh();
   } catch (error) {

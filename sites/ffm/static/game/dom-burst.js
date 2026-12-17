@@ -30,6 +30,8 @@ export const BURST_TONES = Object.freeze({
   glass: Object.freeze({ angle: 0, spread: 360, speed: 48, drift: 10, size: 8, spin: 260 }),
   // Score gain: warm brass, thrown upward like coins.
   score: Object.freeze({ angle: -90, spread: 150, speed: 36, drift: 6, size: 6, spin: 180 }),
+  // A trophy found: gold sparks in every direction.
+  trophy: Object.freeze({ angle: 0, spread: 360, speed: 34, drift: 4, size: 6, spin: 240 }),
 });
 
 function clampCount(value) {
