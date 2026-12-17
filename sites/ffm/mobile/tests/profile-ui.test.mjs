@@ -397,6 +397,29 @@ test('portrait and Change hero are opt-in, and the action is on the active row o
   assert.equal(root.querySelector('.profile-change-hero').disabled, true);
 });
 
+test('the active player gets their freshest trophy beside the name; a tap opens the shelf, other rows keep an empty slot', async () => {
+  const opened = [];
+  const asked = [];
+  const { root, adapter } = await fixture({
+    count: 2,
+    extra: {
+      trophyFor: async (profile) => { asked.push(profile.id); return { html: '<svg></svg>', label: 'Fireball' }; },
+      onOpenTrophies: () => { opened.push('shelf'); },
+    },
+  });
+  const icons = root.querySelectorAll('.profile-trophy');
+  assert.equal(icons.length, 2, 'one real icon and one empty slot keep the rows in line');
+  assert.equal(asked.every((id) => id === adapter.getActiveProfile().id), true, 'only the active player is asked');
+  const buttons = icons.filter((icon) => icon.tagName === 'BUTTON');
+  assert.equal(buttons.length, 1);
+  assert.equal(buttons[0].attributes['aria-label'], 'Fireball');
+  buttons[0].click();
+  assert.deepEqual(opened, ['shelf']);
+
+  const none = await fixture({ count: 2, extra: { trophyFor: async () => null, onOpenTrophies: () => {} } });
+  assert.equal(none.root.querySelectorAll('.profile-trophy').length, 0, 'a player with no trophy shows no icon and no slot');
+});
+
 test('heroFeature false hides the portrait and the Change hero action', async () => {
   const { root } = await fixture({
     count: 2,

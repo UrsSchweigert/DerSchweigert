@@ -8,7 +8,6 @@ import { medallionSvg, kindOf } from './trophy-art.js';
 
 const STRINGS = {
   'trophy.shelf.title': 'Trophies',
-  'trophy.shelf.open': 'Open trophy shelf',
   'trophy.shelf.close': 'Close',
   'trophy.shelf.milestones': 'Milestones',
   'trophy.shelf.surprises': 'Surprises',
@@ -32,7 +31,7 @@ const fill = (text, vars = {}) => text.replace(/\{(\w+)\}/g, (_, key) => String(
 const dateText = (iso) => { const d = new Date(iso); return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString(); };
 
 export function mountTrophyShelf({
-  doc = globalThis.document, root, adapter, translate = null, getCleared = () => ({}), isOpen = async () => ({}),
+  doc = globalThis.document, root, adapter, translate = null, getCleared = () => ({}),
   onShowcaseChange = () => {}, onClose = () => {},
 } = {}) {
   const t = (key, vars) => {
@@ -205,40 +204,17 @@ export function effectiveShowcase(record) {
     .slice(0, SHOWCASE_LIMIT).map((tr) => tr.id);
 }
 
-/** The Players-page line: the total, the showcase medallions and the button that opens the shelf. */
-export async function renderTrophySummary({ doc = globalThis.document, root, adapter, translate = null, onOpen }) {
-  if (!root) return;
+/** The player's freshest trophy as a medallion (SVG text) with its name, for the row on the Players page; null when none. */
+export async function latestTrophy({ adapter, profileId, translate = null }) {
   const t = (key, vars) => {
     const translated = typeof translate === 'function' ? translate(key, vars) : key;
     return translated && translated !== key ? translated : fill(STRINGS[key] ?? key, vars);
   };
-  const profileId = (await adapter.getActiveProfile())?.id;
   const record = sanitizeRecord(profileId ? await adapter.getTrophies(profileId) : null);
-  const { earned, total } = countOf(record);
-  const box = doc.createElement('div');
-  box.className = 'trophy-summary';
-  const label = doc.createElement('span');
-  label.className = 'trophy-summary-label';
-  label.textContent = `${t('trophy.shelf.title')} ${t('trophy.shelf.count', { earned, total })}`;
-  box.append(label);
-  const shown = doc.createElement('span');
-  shown.className = 'trophy-summary-showcase';
-  for (const id of effectiveShowcase(record)) {
-    const trophy = trophyById(id);
-    if (!trophy) continue;
-    const item = doc.createElement('span');
-    item.className = 'trophy-pip';
-    item.innerHTML = medallionSvg({ glyph: trophy.glyph, kind: kindOf(trophy), earned: true, label: trophyName(trophy, (k, v) => t(k, v)) });
-    shown.append(item);
-  }
-  box.append(shown);
-  const open = doc.createElement('button');
-  open.type = 'button';
-  open.className = 'diff-btn trophy-open';
-  open.textContent = t('trophy.shelf.open');
-  open.addEventListener('click', onOpen);
-  box.append(open);
-  root.replaceChildren(box);
+  const trophy = trophyById(effectiveShowcase(record)[0]);
+  if (!trophy) return null;
+  const label = trophyName(trophy, (k, v) => t(k, v));
+  return { html: medallionSvg({ glyph: trophy.glyph, kind: kindOf(trophy), earned: true, label }), label };
 }
 
 /** The title-screen showcase: up to three small medallions right of the hero portrait (CSS shows one on a portrait phone). */

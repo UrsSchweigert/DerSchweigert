@@ -2498,7 +2498,8 @@ button { overflow-wrap: break-word; word-break: normal; hyphens: none; }
 .profile-ui { display: flex; flex-direction: column; gap: 6px; }
 .profile-list { display: grid; gap: 6px; min-height: 0; }
 .profile-row { display: flex; gap: 4px; min-height: 44px; min-width: 0; }
-.profile-select { flex: 1; min-width: 44px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.profile-row { justify-content: center; }
+.profile-select { flex: 0 1 8.5rem; min-width: 44px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .profile-row button[aria-pressed="true"] { border-color: #80f080; }
 .profile-form, .profile-confirmation { display: grid; gap: 6px; min-height: 0; align-content: center; flex: 1; }
 .profile-form label { display: grid; gap: 4px; min-width: 0; }
@@ -3997,13 +3998,13 @@ body:not(.legal-body) {
 /* What a tap on the switch does ("Switch to Genius"). A third line would not fit the
  * picture's 33px frame at a readable size, so it is the caption under the switch (the
  * button's aria-describedby) and keeps a size of its own that is easy to read. */
-.campaign-list { display: flex; flex-direction: column; gap: 6px; width: min(100%, 320px); margin: 8px auto 0; }
+.campaign-list { display: flex; flex-direction: column; gap: 4px; width: min(100%, 260px); margin: 6px auto 0; }
 /* The same list on the leaderboard, history and progress pages: it sits above the scores it selects. */
 .campaign-list--page { margin: 0 auto 10px; }
 .campaign-list--page[hidden] { display: none; }
 .campaign-list-row {
-  display: flex; align-items: center; gap: 10px; padding: 8px 12px; min-height: 40px; text-align: left;
-  font-family: var(--font-ui); font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase;
+  display: flex; align-items: center; gap: 8px; padding: 3px 10px; min-height: 30px; text-align: left;
+  font-family: var(--font-ui); font-size: 11px; letter-spacing: 0.05em; text-transform: uppercase;
   color: var(--brass-light); background: rgba(10, 10, 26, 0.55); border: 1px solid rgba(214, 161, 0, 0.45); border-radius: 6px;
   cursor: pointer;
 }
@@ -4219,10 +4220,6 @@ body:not(.legal-body) {
 @media (max-width: 340px) { .title-trophies .trophy-pip:nth-child(n + 3) { display: none; } }
 @media (max-width: 300px) { .title-trophies .trophy-pip:nth-child(n + 2) { display: none; } }
 .trophy-pip svg, .trophy-medallion svg { display: block; width: 100%; height: 100%; }
-.trophy-summary { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; margin: 0.6rem 0; }
-.trophy-summary-label { font-weight: 700; }
-.trophy-summary-showcase { display: inline-flex; gap: 4px; }
-.trophy-summary-showcase .trophy-pip { width: 46px; height: 46px; display: block; }
 /* The shelf is one screen: --cell is the largest medallion that lets 9 rows of them (2 milestone rows, 6 cluster rows,
  * 1 surprise row) plus the title, the detail panel and the labels fit the height, and 7 across fit the width. */
 .trophy-shelf {
@@ -4254,3 +4251,9 @@ body:not(.legal-body) {
 .trophy-hint, .trophy-detail-meta { opacity: 0.85; }
 @media (prefers-reduced-motion: no-preference) { .trophy-medallion { transition: transform 120ms ease; } .trophy-medallion:active { transform: scale(0.94); } }
 
+
+/* The player's freshest trophy, right after their name on the Players page. */
+.profile-trophy { flex: 0 0 auto; width: 44px; min-width: 0; padding: 2px; border: 0; background: none; cursor: pointer; touch-action: manipulation; }
+.profile-trophy svg { display: block; width: 100%; height: 100%; }
+.profile-trophy:focus-visible { outline: 3px solid var(--focus-ring, #fff0bd); outline-offset: 1px; }
+.profile-trophy-slot { pointer-events: none; }
