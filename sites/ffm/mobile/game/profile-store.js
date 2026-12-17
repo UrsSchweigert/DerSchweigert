@@ -1,5 +1,7 @@
 import { SCORE_HISTORY_LIMIT } from './progress-store.js';
 
+import { sanitizeRecord, applyRun, award, retroAward, SHOWCASE_LIMIT } from './trophies.js';
+
 export const PROFILE_KEY = 'arithmoslayer:profiles';
 export const PROFILE_SCHEMA_VERSION = 1;
 export const PROFILE_NAME_LIMIT = 40;
@@ -167,6 +169,19 @@ export function createProfileStore(backend, {
     await storage(() => backend.set(PROFILE_KEY, JSON.stringify(next)));
     document = next;
   };
+  const stamp = () => {
+    const at = now();
+    return at instanceof Date ? at.toISOString() : String(at);
+  };
+  // Campaign I's cleared levels live in the profile; II and III keep theirs next to it.
+  const trophyFacts = (profile, cleared) => ({
+    cleared: {
+      1: Array.isArray(profile.completed) ? profile.completed : [],
+      2: Array.isArray(cleared?.[2]) ? cleared[2] : [],
+      3: Array.isArray(cleared?.[3]) ? cleared[3] : [],
+    },
+    practiceBadges: Array.isArray(profile.practiceBadges) ? profile.practiceBadges.length : 0,
+  });
   const read = (operation) => serialize(() => clone(operation(requireDocument())));
   const mutate = (operation) => serialize(async () => {
     const next = clone(requireDocument());
@@ -273,6 +288,68 @@ export function createProfileStore(backend, {
     getBestScores: (id) => read((doc) => ({ best: find(doc, id).best })),
     getScoreHistory: (id) => read((doc) => ({ history: find(doc, id).history })),
     getCompletedLevels: (id) => read((doc) => ({ completed: find(doc, id).completed })),
+    // Trophies (trophies.js). The record is kept in the profile, validated on every read, and a corrupt
+    // one reads as empty: it can never make the profile document unreadable.
+    getTrophies: (id) => read((doc) => sanitizeRecord(find(doc, id).trophies)),
+    // One cleared level's run summary. `runId` makes a retried save count once. `cleared` carries the
+    // Campaign II/III levels the player has cleared (they live outside the profile document).
+    recordTrophies(input) {
+      const { profileId, runId, run, cleared } = input ?? {};
+      if (typeof profileId !== 'string' || !profileId || typeof runId !== 'string' || !runId) {
+        return Promise.reject(error('invalid_trophies', 'A profile and run ID are required'));
+      }
+      return serialize(async () => {
+        const next = clone(requireDocument());
+        const profile = find(next, profileId);
+        const before = sanitizeRecord(profile.trophies);
+        const applied = applyRun(before, run, runId);
+        if (applied.applied.length === before.applied.length && before.applied.includes(runId)) {
+          return { fresh: [], record: before };
+        }
+        const result = award(applied, trophyFacts(profile, cleared), stamp());
+        profile.trophies = result.record;
+        await commit(next);
+        return { fresh: result.fresh, record: result.record };
+      });
+    },
+    // Re-reads progress: awards milestones that follow from cleared levels and practice badges, and on the
+    // first call for a player with progress hands out the one-time Bronze for clusters they have played.
+    syncTrophies(input) {
+      const { profileId, cleared } = input ?? {};
+      if (typeof profileId !== 'string' || !profileId) {
+        return Promise.reject(error('invalid_trophies', 'A profile is required'));
+      }
+      return serialize(async () => {
+        const next = clone(requireDocument());
+        const profile = find(next, profileId);
+        const before = sanitizeRecord(profile.trophies);
+        const facts = trophyFacts(profile, cleared);
+        const hasProgress = Object.values(facts.cleared).some((levels) => levels.length > 0);
+        const result = hasProgress && !before.retroDone
+          ? retroAward(before, facts, stamp())
+          : award(before, facts, stamp());
+        if (!result.fresh.length && result.record.retroDone === before.retroDone) return { fresh: [], record: before, retro: false };
+        profile.trophies = result.record;
+        await commit(next);
+        return { fresh: result.fresh, record: result.record, retro: !before.retroDone && result.record.retroDone };
+      });
+    },
+    setTrophyShowcase: (id, ids) => mutate((doc) => {
+      const profile = find(doc, id);
+      const record = sanitizeRecord(profile.trophies);
+      if (!Array.isArray(ids)) throw error('invalid_trophies', 'A list of trophy IDs is required');
+      record.showcase = [...new Set(ids)].filter((trophy) => record.earned[trophy]).slice(0, SHOWCASE_LIMIT);
+      profile.trophies = record;
+      return { showcase: record.showcase };
+    }),
+    markTrophiesSeen: (id, ids = null) => mutate((doc) => {
+      const profile = find(doc, id);
+      const record = sanitizeRecord(profile.trophies);
+      const list = Array.isArray(ids) ? ids : Object.keys(record.earned);
+      record.seen = [...new Set([...record.seen, ...list.filter((trophy) => record.earned[trophy])])];
+      profile.trophies = record;
+      return { seen: record.seen.length };
+    }),
     getPracticeBadges: (id) => read((doc) => ({ badges: find(doc, id).practiceBadges ?? [] })),
     recordPractice(input) {
       const { profileId, sessionId } = input ?? {};
