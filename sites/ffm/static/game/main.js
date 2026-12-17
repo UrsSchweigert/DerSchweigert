@@ -5529,7 +5529,8 @@ async function paintTrophySurfaces() {
   }
 }
 document.getElementById('title-trophies')?.addEventListener('click', () => {
-  document.getElementById('title-family-btn')?.click();
+  if (typeof trophyShelf !== 'undefined' && trophyShelf) void trophyShelf.show();
+  else document.getElementById('title-family-btn')?.click();
 });
 
 // Awards what cleared levels and practice badges already say (and, once, the Bronze for clusters an existing

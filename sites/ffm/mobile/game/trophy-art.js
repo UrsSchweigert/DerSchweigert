@@ -76,10 +76,14 @@ export function medallionSvg({ glyph, kind = 'bronze', earned = true, label = ''
     return `<circle cx="${x}" cy="84" r="3" fill="${earned ? palette.rim : '#7b8a83'}"/>`;
   }).join('');
   const body = GLYPHS[glyph] ?? GLYPHS.star;
+  // An earned trophy shows its painted emblem (black background, blended away) inside the rim; a trophy not yet
+  // earned stays a grey vector outline so the shelf never shows art the player hasn't won.
+  const art = earned && GLYPHS[glyph]
+    ? `<image class="art" href="game/trophies/${glyph}.webp" x="12" y="11" width="76" height="76" preserveAspectRatio="xMidYMid meet"/>` : '';
   const title = label ? `<title>${label.replace(/[<>&"]/g, '')}</title>` : '';
   return `<svg class="medallion ${earned ? 'earned' : 'locked'}" viewBox="0 0 100 100" role="img" aria-hidden="${label ? 'false' : 'true'}" xmlns="http://www.w3.org/2000/svg">${title}`
     + `${faceShape(kind, palette.face, earned)}${rimShape(kind, palette.rim, earned)}`
-    + `<g fill="none" stroke="${ink}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" class="glyph">${body.replace(/class="fill"/g, `fill="${ink}"`)}</g>${pips}</svg>`;
+    + `${art || `<g fill="none" stroke="${ink}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" class="glyph">${body.replace(/class="fill"/g, `fill="${ink}"`)}</g>`}${pips}</svg>`;
 }
 
 /** The medallion kind for a trophy from the engine's table. */

@@ -178,6 +178,22 @@ export function mountTrophyShelf({
   return { show, hide, isOpen: () => Boolean(overlay), refresh: render };
 }
 
+const WEIGHT = { hidden: 5, milestone: 4, cap: 3, gold: 2, silver: 1, bronze: 0 };
+
+/**
+ * The trophies to show for one player: the ones they chose, else their own best three (surprises and milestones
+ * first, then capstones and Gold, newest first). Every player gets a showcase of their own; nobody sees someone
+ * else's, and a player with nothing earned yet sees nothing.
+ */
+export function effectiveShowcase(record) {
+  const chosen = record.showcase.filter((id) => record.earned[id] && trophyById(id));
+  if (chosen.length) return chosen;
+  return Object.keys(record.earned)
+    .map((id) => trophyById(id)).filter(Boolean)
+    .sort((a, b) => (WEIGHT[kindOf(b)] - WEIGHT[kindOf(a)]) || String(record.earned[b.id].at ?? '').localeCompare(String(record.earned[a.id].at ?? '')))
+    .slice(0, SHOWCASE_LIMIT).map((tr) => tr.id);
+}
+
 /** The Players-page line: the total, the showcase medallions and the button that opens the shelf. */
 export async function renderTrophySummary({ doc = globalThis.document, root, adapter, translate = null, onOpen }) {
   if (!root) return;
@@ -196,7 +212,7 @@ export async function renderTrophySummary({ doc = globalThis.document, root, ada
   box.append(label);
   const shown = doc.createElement('span');
   shown.className = 'trophy-summary-showcase';
-  for (const id of record.showcase) {
+  for (const id of effectiveShowcase(record)) {
     const trophy = trophyById(id);
     if (!trophy) continue;
     const item = doc.createElement('span');
@@ -223,7 +239,7 @@ export async function renderTitleTrophies({ doc = globalThis.document, root, ada
   };
   const profileId = (await adapter.getActiveProfile())?.id;
   const record = sanitizeRecord(profileId ? await adapter.getTrophies(profileId) : null);
-  const items = record.showcase.map((id) => trophyById(id)).filter(Boolean).map((trophy) => {
+  const items = effectiveShowcase(record).map((id) => trophyById(id)).filter(Boolean).map((trophy) => {
     const item = doc.createElement('span');
     item.className = 'trophy-pip';
     item.innerHTML = medallionSvg({ glyph: trophy.glyph, kind: kindOf(trophy), earned: true });
