@@ -247,6 +247,9 @@ async function syncNoticeHelp() {
 // every return to the foreground, so a refund made while the app was closed
 // revokes access and a purchase finished outside the app is picked up.
 if (platform.isApp) {
+  Promise.all([import('./trophies.js'), import('./trophy-text.js')])
+    .then(([engine, text]) => { trophyEngine = engine; trophyText = text; syncTrophies(); })
+    .catch(() => {});
   platform.refreshEntitlement().then(() => syncNoticeHelp(), () => false);
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState !== 'visible') return;
@@ -824,6 +827,12 @@ let state = {
   isShapesMode: false, // separate from practiceRun so shape UI stays mode-specific
 };
 let attemptSummary = createAttemptSummary();
+// Trophies (apps only): the engine loads on demand; each level's answers are tallied for it.
+let trophyEngine = null;
+let trophyText = null;
+let trophyRun = null;
+let pendingTrophyRun = null;
+const lessonKinds = new Set();   // Campaign III kinds explained this level, waiting for a right answer
 let completionFeedback = null;
 let lastCastAbility = null;
 const answerClock = createAnswerClock();
@@ -4137,6 +4146,7 @@ function finishStartLevel(levelIndex, cfg, baselineScore = 0) {
   levelStartScore = state.score;
   state.level = cfg.level;
   state.campaign = campaignIdOf(cfg);
+  if (typeof startTrophyRun === 'function') startTrophyRun(cfg.level);
   // Campaign 2 plays with every hero ability from its first level; Campaign 1 earns them by level.
   const abilityLevel = cfg.abilityLevel ?? cfg.level;
   // Which spells exist (abilityLevel) and how strong they are (the bonus ladder) are separate questions:
@@ -4856,6 +4866,7 @@ function resolveFireballHit(fiend) {
 function handleCorrectAnswer(origin) {
   globalThis.ffmScreenFx?.play('correctAnswer', origin ? { origin } : undefined);
   attemptSummary.recordAnswer(activeFiend.problem, true);
+  if (typeof noteTrophyAnswer === 'function') noteTrophyAnswer(activeFiend, true);
   if (!practiceRun && activeFiend.problem.campaign === 3) conceptTracker.record(activeFiend.problem.kind, true);
   audio.playCorrect?.();
   const elapsed = answerClock.read();
@@ -4897,6 +4908,7 @@ function handleCorrectAnswer(origin) {
   if (!practiceRun && !state.isShapesMode) {
     state.score += points;
     state.combo++;
+    if (typeof trophyRun !== 'undefined') trophyRun?.combo(state.combo);
   } else {
     state.combo = 0;
   }
@@ -5073,6 +5085,7 @@ function handleCorrectAnswer(origin) {
 function handleWrongAnswer({ timeout = false, origin = null } = {}) {
   const problem = activeFiend.problem;
   attemptSummary.recordAnswer(problem, false, { timeout });
+  if (typeof noteTrophyAnswer === 'function') noteTrophyAnswer(activeFiend, false);
   if (!practiceRun) rememberMissedProblem(problem, currentLevelIndex);
   if (practiceRun && !['targeted', 'shapes'].includes(practiceRun.kind)) {
     practiceRun.session.recordAnswer(problem, false, { timeout });
@@ -5110,7 +5123,7 @@ function handleWrongAnswer({ timeout = false, origin = null } = {}) {
   // Campaign III: the second miss in a row of one kind pauses and explains it (not on top of the heal tip).
   if (!practiceRun && problem.campaign === 3) {
     const kind = conceptTracker.record(problem.kind, false);
-    if (kind && !paused) showConceptTip(kind);
+    if (kind && !paused) { if (typeof lessonKinds !== 'undefined') lessonKinds.add(kind); showConceptTip(kind); }
   }
 
   scheduleGameplayTimeout(() => {
@@ -5327,6 +5340,7 @@ async function savePracticeBadges() {
     practiceRun.savedBadges = true;
     if (retryButton) retryButton.hidden = true;
     await refreshPracticeBadges();
+    if (typeof syncTrophies === 'function') syncTrophies();
   } catch (error) {
     console.error('Unable to save practice badges', error);
     gameOverScore.textContent = t('practice.badgesSaveFailed');
@@ -5437,6 +5451,75 @@ function renderLevelClearPreview(nextLevel) {
   levelClearPreviewTitle.textContent = t('overlay.nextSceneTitle', { level: number });
 }
 
+function startTrophyRun(level) {
+  lessonKinds.clear();
+  trophyRun = trophyEngine && platform.isApp && !practiceRun && !state.isShapesMode
+    ? trophyEngine.createRunTracker({ campaign: state.campaign, level, maxHearts: state.maxHearts })
+    : null;
+  // A level left unfinished before (a pause-exit save) makes the next clear a comeback.
+  const run = trophyRun;
+  const profileId = runProfileId;
+  if (run && profileId && state.campaign === 1 && typeof platform.localProfiles?.getBestScores === 'function') {
+    platform.localProfiles.getBestScores(profileId)
+      .then(({ best }) => { if (best.some(entry => entry.level === level && entry.unfinished === true)) run.markComeback(); })
+      .catch(() => {});
+  }
+}
+
+function noteTrophyAnswer(fiend, correct) {
+  if (!trophyRun || !fiend?.problem) return;
+  const safeMax = state.timerMax > 0 ? state.timerMax : 1;
+  trophyRun.answer(fiend.problem, {
+    correct, requeued: Boolean(fiend.wasRequeued),
+    timerRatio: Math.max(0, Math.min(1, state.timerRemaining / safeMax)),
+  });
+  if (correct && !fiend.wasRequeued && lessonKinds.delete(fiend.problem.kind)) trophyRun.lessonLearned();
+}
+
+// The cleared levels of Campaign II and III live outside the profile document; hand them over.
+function clearedForTrophies() {
+  return { 2: campaignProgress(2).cleared(), 3: campaignProgress(3).cleared() };
+}
+
+function renderNewTrophies(fresh, retro = false) {
+  const line = document.getElementById('level-trophies');
+  if (!line || !fresh?.length) return;
+  const shown = fresh.slice(0, 2).map(id => trophyEngine.trophyById(id)).filter(Boolean);
+  const names = shown.map(trophy => trophyText.trophyName(trophy, t)).join(', ');
+  line.textContent = retro
+    ? t(fresh.length === 1 ? 'trophy.foundOne' : 'trophy.found', { n: fresh.length })
+    : t('trophy.new', { names }) + (fresh.length > shown.length ? ` ${t('trophy.more', { n: fresh.length - shown.length })}` : '');
+}
+
+// Saves the finished level's trophy run after the level itself is saved (a Campaign I clear is counted by the
+// profile store, so the milestones read it from there). Never blocks or fails the level-clear flow.
+// Awards what cleared levels and practice badges already say (and, once, the Bronze for clusters an existing
+// player has clearly played). Quiet: the shelf shows what was found.
+async function syncTrophies() {
+  if (!trophyEngine || !platform.isApp) return;
+  try {
+    const profileId = platform.localProfiles.getActiveProfile()?.id;
+    if (profileId) await platform.localProfiles.syncTrophies({ profileId, cleared: clearedForTrophies() });
+  } catch (error) {
+    console.warn('Unable to sync trophies', error);
+  }
+}
+
+async function submitTrophies() {
+  const run = pendingTrophyRun;
+  pendingTrophyRun = null;
+  if (!run || !trophyEngine || !platform.isApp) return;
+  try {
+    const profileId = runProfileId ?? platform.localProfiles.getActiveProfile().id;
+    const result = await platform.localProfiles.recordTrophies({
+      profileId, runId: createCompletionId(), run, cleared: clearedForTrophies(),
+    });
+    renderNewTrophies(result.fresh);
+  } catch (error) {
+    console.warn('Unable to record trophies', error);
+  }
+}
+
 function triggerLevelClear() {
   setAnswerInputVisible(false);
   if (typeof gameplayChrome !== 'undefined') gameplayChrome?.clearBonusNotice?.();
@@ -5473,6 +5556,12 @@ function triggerLevelClear() {
       ...(platform.isApp ? { attemptSummary: attemptSummary.snapshot() } : {}),
     });
   }
+  if (typeof trophyRun !== 'undefined') {
+    pendingTrophyRun = trophyRun?.finish({ heartsLeft: state.hearts, cleared: true }) ?? null;
+    trophyRun = null;
+    const line = document.getElementById?.('level-trophies');
+    if (line) line.textContent = '';
+  }
   lastLevelClearNum = completedLevelNum;
   levelClearTitle.textContent = t('overlay.levelClearTitle', { level: completedLevelNum });
   levelClearScore.textContent = t('overlay.scoreLine', { score: state.score });
@@ -5491,6 +5580,7 @@ function triggerLevelClear() {
         completionFeedback = await completedLevelSave();
         renderAttemptAccomplishment('level-attempt-summary');
       }
+      if (typeof submitTrophies === 'function') await submitTrophies();
       await action();
     } catch (error) {
       console.error('Unable to save completed level', error);
@@ -5555,6 +5645,7 @@ function triggerLevelClear() {
     reviewPrompt?.maybeOffer({ campaign: campaignIdOf(state), level: completedLevelNum }).catch(() => {});
   }
   if (completedLevelSave) return finishCompletion(() => refreshProfileAndLeaderboard());
+  if (typeof submitTrophies === 'function') submitTrophies();   // Campaign II and III have no profile save to wait for
 }
 
 function triggerGameOver(won = false) {
@@ -6297,6 +6388,7 @@ const ensureLocalProfiles = createRetryableInitialization(async () => {
   if (platform.isApp) {
     await platform.localProfiles.initialize({ defaultName: t('profiles.defaultName') });
     activeLocalPlayer = platform.localProfiles.getActiveProfile();
+    if (typeof syncTrophies === 'function') syncTrophies();
     renderPlayerIdentity();
     loadCampaignSelection();
     const { mountProfileUI } = await import('./profile-ui.js');
