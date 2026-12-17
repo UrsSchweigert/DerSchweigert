@@ -1,7 +1,7 @@
 /** Every practice mode the game offers; the single source of truth. */
 // Enemies in a short/assisted/elite/recovery session (one source for the session
 // engine, the spawn list and the progress display).
-export const PRACTICE_ENCOUNTERS = 50;
+export const PRACTICE_ENCOUNTERS = 100;
 export const PRACTICE_KINDS = Object.freeze(['targeted', 'short', 'assisted', 'elite', 'recovery', 'shapes', 'basics']);
 const KINDS = new Set(PRACTICE_KINDS);
 const isProblem = (problem) => problem !== null && typeof problem === 'object' && !Array.isArray(problem);

@@ -427,20 +427,20 @@ const DICTIONARY = {
     de: 'Wiederhole bis zu fünf kürzlich falsch gelöste Aufgaben aus dem gewählten Level, ohne Zeitlimit. Spiele das Level zuerst, um Fehler zu sammeln.',
   },
   'practice.description.short': {
-    en: 'A timed session of 50 encounters from the selected level.',
-    de: 'Eine Runde mit 50 Gegnerbegegnungen aus dem gewählten Level, mit Zeitlimit.',
+    en: 'A timed session of 100 encounters from the selected level.',
+    de: 'Eine Runde mit 100 Gegnerbegegnungen aus dem gewählten Level, mit Zeitlimit.',
   },
   'practice.description.assisted': {
-    en: '50 encounters from the selected level, without a timer. Take as much time as you need.',
-    de: '50 Gegnerbegegnungen aus dem gewählten Level, ohne Zeitlimit. Nimm dir so viel Zeit, wie du brauchst.',
+    en: '100 encounters from the selected level, without a timer. Take as much time as you need.',
+    de: '100 Gegnerbegegnungen aus dem gewählten Level, ohne Zeitlimit. Nimm dir so viel Zeit, wie du brauchst.',
   },
   'practice.description.elite': {
-    en: '50 encounters against enemies with at least three hearts. Each new question restarts the timer.',
-    de: '50 Begegnungen mit Gegnern, die mindestens drei Herzen haben. Jede neue Frage startet den Timer neu.',
+    en: '100 encounters against enemies with at least three hearts. Each new question restarts the timer.',
+    de: '100 Begegnungen mit Gegnern, die mindestens drei Herzen haben. Jede neue Frage startet den Timer neu.',
   },
   'practice.description.recovery': {
-    en: '50 encounters. Five distinct correct answers restore one missing heart, up to twice per session.',
-    de: '50 Gegnerbegegnungen. Fünf verschiedene richtige Antworten geben ein fehlendes Herz zurück, höchstens zweimal pro Runde.',
+    en: '100 encounters. Five distinct correct answers restore one missing heart, up to twice per session.',
+    de: '100 Gegnerbegegnungen. Fünf verschiedene richtige Antworten geben ein fehlendes Herz zurück, höchstens zweimal pro Runde.',
   },
   'practice.description.basics': {
     en: 'A timed drill from one exercise set: the small times tables (1–10), the big times tables (1–15), or squares and square roots. Problems keep coming until the run clock is up.',
