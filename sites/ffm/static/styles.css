@@ -2075,6 +2075,12 @@ button { overflow-wrap: break-word; word-break: normal; hyphens: none; }
 .first-open-notice-card .notice-new-body { display: flex; gap: 12px; align-items: flex-start; }
 .first-open-notice-card .notice-new-body ul { flex: 1 1 0; min-width: 0; margin: 0; padding-left: 1.1em; text-align: left; }
 .first-open-notice-card .notice-new-body li + li { margin-top: 6px; }
+/* The practice badges are the part players miss: set it apart in brass. */
+.first-open-notice-card .notice-new-body li.notice-new-highlight {
+  color: var(--brass-light);
+  font-weight: 700;
+  list-style: '★ ';
+}
 .first-open-notice-card .notice-new-body img {
   flex: 0 0 auto;
   width: min(30%, 130px);

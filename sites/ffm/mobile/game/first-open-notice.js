@@ -130,7 +130,7 @@ export function buildNoticeMarkup({
     '    <div class="notice-new-body">',
     '      <ul>',
     `        <li>${escapeHtml(tr('notice.new.trophies'))}</li>`,
-    `        <li>${escapeHtml(tr('notice.new.trophiesPractice'))}</li>`,
+    `        <li class="notice-new-highlight">${escapeHtml(tr('notice.new.trophiesPractice'))}</li>`,
     '      </ul>',
     `      <img src="game/art/ui/whats-new-trophies.webp" alt="${escapeHtml(tr('notice.new.shotAlt'))}" width="130" height="247" decoding="async">`,
     '    </div>',
