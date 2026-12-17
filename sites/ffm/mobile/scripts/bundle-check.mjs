@@ -55,6 +55,17 @@ export const BUNDLE_FILES = Object.freeze([
   'game/art/ui/pad-corner.webp',
   // The "What is new" notice's screenshot.
   'game/art/ui/whats-new-trophies.webp',
+  // The practice badge medals.
+  'game/practice-medals/practice-targeted.webp',
+  'game/practice-medals/practice-shapes.webp',
+  'game/practice-medals/practice-basics.webp',
+  'game/practice-medals/practice-basics-tables-1-10.webp',
+  'game/practice-medals/practice-basics-tables-1-15.webp',
+  'game/practice-medals/practice-basics-squares-roots.webp',
+  'game/practice-medals/practice-addition.webp',
+  'game/practice-medals/practice-subtraction.webp',
+  'game/practice-medals/practice-multiplication.webp',
+  'game/practice-medals/practice-division.webp',
   'game/platform.js',
   'game/platform-adapter.js',
   'game/mobile-ui.js',
