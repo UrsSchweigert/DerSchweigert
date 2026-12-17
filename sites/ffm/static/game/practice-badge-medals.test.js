@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildBadgeMedal, hasMedalMark, MEDAL_ART_IDS } from './practice-badge-medals.js';
+import { buildBadgeMedal, hasMedalMark, MEDAL_ART_IDS, PRACTICE_BADGE_ORDER } from './practice-badge-medals.js';
 import { readFileSync, statSync } from 'node:fs';
 
 test('every practice badge in the dictionary has its own medal mark', () => {
@@ -31,4 +31,15 @@ test('the practice menu has a name line for the tapped medal, and the medals are
   const css = readFileSync(new URL('../styles.css', import.meta.url), 'utf8');
   assert.match(css, /#practice-badges \{[^}]*flex-wrap: nowrap/);
   assert.doesNotMatch(css, /#practice-badges \{[^}]*overflow-x: auto/, 'the medals fit the row, they do not scroll');
+});
+
+test('every badge the menu always shows has a medal and a requirement text in both languages', () => {
+  const source = readFileSync(new URL('./i18n.js', import.meta.url), 'utf8');
+  assert.equal(PRACTICE_BADGE_ORDER.length, 9);
+  for (const id of PRACTICE_BADGE_ORDER) {
+    assert.ok(hasMedalMark(id), `${id} has art`);
+    const entry = source.match(new RegExp(`'practice\\.badgeNeed\\.${id}': \\{\\s*en: '[^']+',\\s*de: '[^']+',`));
+    assert.ok(entry, `${id} needs an English and a German requirement`);
+  }
+  assert.ok(!PRACTICE_BADGE_ORDER.includes('practice-basics'), 'the unreachable fallback badge is not listed');
 });

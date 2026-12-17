@@ -16,6 +16,17 @@ const FALLBACK = '<svg class="practice-medal" viewBox="0 0 24 24" width="30" hei
   + '<circle cx="12" cy="12" r="8" fill="#f1d283" stroke="#c9a04a" stroke-width="0.8"/>'
   + '<path d="m12 6.6 1.6 3.4 3.7.5-2.7 2.5.7 3.7-3.3-1.8-3.3 1.8.7-3.7L6.7 10.5l3.7-.5Z" fill="#3a2a0c"/></svg>';
 
+/**
+ * The badges the practice menu always shows, earned or not, in display order. The generic
+ * `practice-basics` badge is left out: a Basics run always names its set (basics-math.js), so that
+ * id is only a fallback and could never be earned from the menu.
+ */
+export const PRACTICE_BADGE_ORDER = Object.freeze([
+  'practice-addition', 'practice-subtraction', 'practice-multiplication', 'practice-division',
+  'practice-basics-tables-1-10', 'practice-basics-tables-1-15', 'practice-basics-squares-roots',
+  'practice-targeted', 'practice-shapes',
+]);
+
 /** The badge ids that have painted medal art. */
 export const MEDAL_ART_IDS = ART;
 

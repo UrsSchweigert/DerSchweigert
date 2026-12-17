@@ -385,6 +385,44 @@ const DICTIONARY = {
   'practice.badge.practice-subtraction': { en: 'Subtraction practice', de: 'Subtraktionstraining' },
   'practice.badge.practice-multiplication': { en: 'Multiplication practice', de: 'Multiplikationstraining' },
   'practice.badge.practice-division': { en: 'Division practice', de: 'Divisionstraining' },
+  // What a badge asks for, shown when its greyed-out medal is tapped.
+  'practice.badgeLocked': { en: 'not earned yet', de: 'noch nicht verdient' },
+  'practice.badgeNeed.practice-addition': {
+    en: 'Finish a short, assisted, elite or recovery session on a level with addition.',
+    de: 'Schließe eine Einheit (kurz, unterstützt, Elite oder Aufholen) in einem Level mit Addition ab.',
+  },
+  'practice.badgeNeed.practice-subtraction': {
+    en: 'Finish a short, assisted, elite or recovery session on a level with subtraction.',
+    de: 'Schließe eine Einheit (kurz, unterstützt, Elite oder Aufholen) in einem Level mit Subtraktion ab.',
+  },
+  'practice.badgeNeed.practice-multiplication': {
+    en: 'Finish a short, assisted, elite or recovery session on a level with multiplication.',
+    de: 'Schließe eine Einheit (kurz, unterstützt, Elite oder Aufholen) in einem Level mit Multiplikation ab.',
+  },
+  'practice.badgeNeed.practice-division': {
+    en: 'Finish a short, assisted, elite or recovery session on a level with division.',
+    de: 'Schließe eine Einheit (kurz, unterstützt, Elite oder Aufholen) in einem Level mit Division ab.',
+  },
+  'practice.badgeNeed.practice-basics-tables-1-10': {
+    en: 'Play Basics math with the small times tables (1–10) until the clock runs out.',
+    de: 'Spiele Grundrechnen mit dem kleinen 1×1 (1–10), bis die Zeit abgelaufen ist.',
+  },
+  'practice.badgeNeed.practice-basics-tables-1-15': {
+    en: 'Play Basics math with the big times tables (1–15) until the clock runs out.',
+    de: 'Spiele Grundrechnen mit dem großen 1×1 (1–15), bis die Zeit abgelaufen ist.',
+  },
+  'practice.badgeNeed.practice-basics-squares-roots': {
+    en: 'Play Basics math with squares and roots until the clock runs out.',
+    de: 'Spiele Grundrechnen mit Quadratzahlen und Wurzeln, bis die Zeit abgelaufen ist.',
+  },
+  'practice.badgeNeed.practice-targeted': {
+    en: 'Finish a targeted practice: replay your recent mistakes from a level.',
+    de: 'Schließe ein Gezieltes Üben ab: wiederhole deine letzten Fehler aus einem Level.',
+  },
+  'practice.badgeNeed.practice-shapes': {
+    en: 'Finish a round of shape practice (10 questions).',
+    de: 'Schließe eine Runde Formen-Training ab (10 Fragen).',
+  },
   'practice.intro.title': { en: 'Level {level}: a new skill', de: 'Level {level}: eine neue Fähigkeit' },
   'practice.intro.body': {
     en: 'Review the idea and a worked example before the practice begins.',
