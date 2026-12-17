@@ -3183,7 +3183,7 @@ input:focus-visible, select:focus-visible, button:focus-visible,
    only for the medal that is tapped. */
 #practice-badges {
   order: -2; min-width: 0; display: flex; flex-wrap: nowrap; justify-content: center;
-  gap: 2px; padding: 0; color: var(--brass-light);
+  gap: 4px; padding: 0 2px; color: var(--brass-light);
 }
 #practice-badges:empty { display: none; }
 .practice-badge {
@@ -3192,7 +3192,8 @@ input:focus-visible, select:focus-visible, button:focus-visible,
   background: transparent; border: 1px solid transparent; border-radius: 50%;
   touch-action: manipulation;
 }
-.practice-badge[aria-pressed="true"] { border-color: var(--brass-light); background: rgba(196, 154, 72, 0.18); }
+/* The tapped medal gets a round brass ring that hugs the disc (not the taller tap area). */
+.practice-badge[aria-pressed="true"] .practice-medal { border-radius: 50%; box-shadow: 0 0 0 2px var(--brass-light), 0 0 8px 2px rgba(226, 185, 91, 0.55); }
 .practice-medal { width: 100%; height: auto; max-width: 36px; aspect-ratio: 1; }
 .practice-badge-name { order: -1; margin: 0; min-height: 1.3em; color: var(--brass-light); text-align: center; }
 .practice-badge-name:empty { display: none; }
