@@ -300,6 +300,8 @@
         <p id="level-jump-label" class="level-jump-label" data-i18n="leaderboard.jumpLabel">Jump to a level you've already cleared:</p>
         <div id="level-jump-grid" class="level-jump-grid" role="group" aria-labelledby="level-jump-label"></div>
       </div>
+      <!-- App-only: revealed by main.js behind the parental gate (see mobile/game/placement-ui.js). -->
+      <button type="button" id="btn-find-level" class="diff-btn placement-open" hidden data-i18n="placement.open">Find my starting level</button>
       <div class="level-jump-actions">
         <button type="button" id="btn-level-cancel" class="diff-btn" data-title-target="play" data-i18n="levels.cancel">Cancel</button>
         <button type="button" id="btn-level-select" class="action-primary" data-title-target="play"><span aria-hidden="true">▶ </span><span data-i18n="levels.select">Select</span></button>
