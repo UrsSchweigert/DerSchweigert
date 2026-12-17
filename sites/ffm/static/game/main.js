@@ -50,7 +50,7 @@ import { renderHeroIdentity } from './hero-identity.js';
 import { preloadGameAssets, preloadAbilityIcons, buildCriticalAssetManifest, buildDeferredAssetManifest } from './asset-preload.js';
 import { updateHealHold, getHealHoldRatio, isInHealZone } from './heal-hold.js';
 import { generateShapesProblem } from './shapes.js';
-import { buildBadgeMedal } from './practice-badge-medals.js';
+import { buildBadgeMedal, PRACTICE_BADGE_ORDER } from './practice-badge-medals.js';
 import { initI18n, t, toggleLocale, translateServerMessage, onLocaleChange, getLocale } from './i18n.js';
 import { initWardenMode } from './boss-run.js';
 import { createGameplayChrome } from './gameplay-chrome.js';
@@ -2212,22 +2212,28 @@ async function refreshPracticeBadges() {
     const result = await platform.localProfiles.getPracticeBadges(profileId);
     if (profileId !== platform.localProfiles.getActiveProfile().id) return;
     const badges = Array.isArray(result?.badges) ? result.badges : [];
-    // One row of medals; a badge's name shows only while its medal is tapped
-    // (tap again to hide). The medal markup is fixed (see practice-badge-medals.js).
+    // One row of medals: every badge, the unearned ones greyed out. A tap shows the badge's name, and
+    // for an unearned one what it takes (tap again to hide). The medal markup is fixed (see
+    // practice-badge-medals.js).
+    const earned = new Set(badges);
+    const shown = [...PRACTICE_BADGE_ORDER, ...badges.filter((id) => !PRACTICE_BADGE_ORDER.includes(id))];
     if (practiceBadgeName) practiceBadgeName.textContent = '';
-    practiceBadges.replaceChildren(...badges.map((id) => {
+    practiceBadges.replaceChildren(...shown.map((id) => {
       const medal = document.createElement('button');
       const label = t(`practice.badge.${id}`);
+      const locked = !earned.has(id);
+      const text = locked ? `${label}: ${t(`practice.badgeNeed.${id}`)}` : label;
       medal.type = 'button';
       medal.className = 'practice-badge';
-      medal.setAttribute('aria-label', label);
+      medal.dataset.locked = locked ? 'true' : 'false';
+      medal.setAttribute('aria-label', locked ? `${label}, ${t('practice.badgeLocked')}` : label);
       medal.setAttribute('aria-pressed', 'false');
       medal.innerHTML = buildBadgeMedal(id);
       medal.addEventListener('click', () => {
         const showing = medal.getAttribute('aria-pressed') === 'true';
         for (const other of practiceBadges.children) other.setAttribute('aria-pressed', 'false');
         medal.setAttribute('aria-pressed', showing ? 'false' : 'true');
-        if (practiceBadgeName) practiceBadgeName.textContent = showing ? '' : label;
+        if (practiceBadgeName) practiceBadgeName.textContent = showing ? '' : text;
       });
       return medal;
     }));

@@ -3195,8 +3195,10 @@ input:focus-visible, select:focus-visible, button:focus-visible,
 /* The tapped medal gets a round brass ring that hugs the disc (not the taller tap area). */
 .practice-badge[aria-pressed="true"] .practice-medal { border-radius: 50%; box-shadow: 0 0 0 2px var(--brass-light), 0 0 8px 2px rgba(226, 185, 91, 0.55); }
 .practice-medal { width: 100%; height: auto; max-width: 36px; aspect-ratio: 1; }
-.practice-badge-name { order: -1; margin: 0; min-height: 1.3em; color: var(--brass-light); text-align: center; }
-.practice-badge-name:empty { display: none; }
+#practice-badge-name { order: -1; margin: 0; min-height: 1.3em; color: var(--brass-light); text-align: center; justify-self: center; }
+#practice-badge-name:empty { display: none; }
+/* A badge not earned yet: a grey, see-through medal. */
+.practice-badge[data-locked="true"] .practice-medal { filter: grayscale(1) brightness(0.9); opacity: 0.38; }
 #practice-description, #practice-unscored {
   margin: 4px 0;
 }
