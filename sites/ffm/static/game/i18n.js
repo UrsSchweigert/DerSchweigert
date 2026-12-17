@@ -182,17 +182,17 @@ const DICTIONARY = {
   },
   // What changed in this release; bump NOTICE_RELEASE (mobile/game/first-open-notice.js) with the copy.
   'notice.new.title': { en: 'New in version {version}', de: 'Neu in Version {version}' },
-  'notice.new.scores': {
-    en: 'Detailed high scores for every campaign, level by level, with a chart.',
-    de: 'Detaillierte Highscores für alle Abenteuer – Level für Level, mit Diagramm.',
+  'notice.new.trophies': {
+    en: 'Trophies! Earn them for clearing levels and campaigns. Tap the trophies on the title screen to open your shelf.',
+    de: 'Abzeichen! Verdiene sie für geschaffte Level und Abenteuer. Tippe auf die Abzeichen im Titelbild, um dein Regal zu öffnen.',
   },
-  'notice.new.angles': {
-    en: 'A new campaign: Angles and Trigonometry. Draw each angle with your finger – 30 levels.',
-    de: 'Ein neues Abenteuer: Winkel und Trigonometrie. Zeichne jeden Winkel mit dem Finger – 30 Level.',
+  'notice.new.trophiesPractice': {
+    en: 'Practice earns a trophy too: finish a practice session to get the Training Day trophy.',
+    de: 'Auch Üben bringt ein Abzeichen: Schließe eine Übungseinheit ab und erhalte den Trainingstag.',
   },
   'notice.new.shotAlt': {
-    en: 'The drawing pad of the Angles campaign',
-    de: 'Das Zeichenfeld des Abenteuers Winkel',
+    en: 'The trophy shelf, partly filled',
+    de: 'Das Abzeichen-Regal, zum Teil gefüllt',
   },
   'notice.continue': { en: 'Continue', de: 'Weiter' },
   'notice.reopen': { en: 'What is free?', de: 'Was ist kostenlos?' },

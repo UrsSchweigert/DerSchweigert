@@ -120,20 +120,20 @@ test('the notice says what is new in this release, with a small screenshot', asy
   const english = buildNoticeMarkup({ locale: 'en', translate: t, freeCount: 6, totalLevels: 60 });
   setLocale('de', { persist: false });
   const german = buildNoticeMarkup({ locale: 'de', translate: t, freeCount: 6, totalLevels: 60 });
-  assert.equal(NOTICE_RELEASE, '1.2');
-  assert.match(english, /New in version 1\.2/);
-  assert.match(english, /Detailed high scores for every campaign, level by level, with a chart\./);
-  assert.match(english, /A new campaign: Angles and Trigonometry\. Draw each angle with your finger – 30 levels\./);
-  assert.match(german, /Neu in Version 1\.2/);
-  assert.match(german, /Detaillierte Highscores für alle Abenteuer – Level für Level, mit Diagramm\./);
-  assert.match(german, /Ein neues Abenteuer: Winkel und Trigonometrie\. Zeichne jeden Winkel mit dem Finger – 30 Level\./);
+  assert.equal(NOTICE_RELEASE, '1.2.1');
+  assert.match(english, /New in version 1\.2\.1/);
+  assert.match(english, /Earn them for clearing levels and campaigns/);
+  assert.match(english, /Practice earns a trophy too/);
+  assert.match(german, /Neu in Version 1\.2\.1/);
+  assert.match(german, /Verdiene sie für geschaffte Level und Abenteuer/);
+  assert.match(german, /Auch Üben bringt ein Abzeichen/);
   for (const text of [english, german]) {
-    assert.match(text, /<img src="game\/art\/ui\/whats-new-angles\.webp" alt="[^"]+"/, 'the screenshot has a description');
+    assert.match(text, /<img src="game\/art\/ui\/whats-new-trophies\.webp" alt="[^"]+"/, 'the screenshot has a description');
   }
-  const shot = await stat(join(root, '..', 'static', 'game', 'art', 'ui', 'whats-new-angles.webp'));
+  const shot = await stat(join(root, '..', 'static', 'game', 'art', 'ui', 'whats-new-trophies.webp'));
   assert.ok(shot.size > 0 && shot.size < 80 * 1024, 'the screenshot stays small');
   const check = await readFile(join(root, 'scripts', 'bundle-check.mjs'), 'utf8');
-  assert.ok(check.includes("'game/art/ui/whats-new-angles.webp'"), 'the bundle check requires the screenshot');
+  assert.ok(check.includes("'game/art/ui/whats-new-trophies.webp'"), 'the bundle check requires the screenshot');
 });
 
 test('an upgrade shows the notice once more, a fresh acknowledgement for this release does not', async () => {
@@ -141,13 +141,13 @@ test('an upgrade shows the notice once more, a fresh acknowledgement for this re
   const old = createBackend({ [NOTICE_KEY]: JSON.stringify({ version: NOTICE_SCHEMA_VERSION, acknowledged: true }) });
   assert.equal(await createNoticeStore(old).isAcknowledged(), false);
   const earlier = createBackend({
-    [NOTICE_KEY]: JSON.stringify({ version: NOTICE_SCHEMA_VERSION, acknowledged: true, release: '1.1' }),
+    [NOTICE_KEY]: JSON.stringify({ version: NOTICE_SCHEMA_VERSION, acknowledged: true, release: '1.2' }),
   });
   const upgraded = notice({ backend: earlier });
   assert.equal(await upgraded.controller.maybeShow(), true);
   assert.equal(await upgraded.controller.dismiss(), true);
   assert.equal(JSON.parse(earlier.data.get(NOTICE_KEY)).release, NOTICE_RELEASE);
-  // ...and only once: the next launch on 1.2 stays quiet.
+  // ...and only once: the next launch on 1.2.1 stays quiet.
   assert.equal(await notice({ backend: earlier }).controller.maybeShow(), false);
 });
 

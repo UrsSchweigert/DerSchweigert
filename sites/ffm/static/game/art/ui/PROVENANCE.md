@@ -111,3 +111,9 @@ Checked on the pad's dark green: no pink halo.
 
 A screenshot of the Angles pad (the real game, headless, 390x844, level 1) scaled to 260 px wide for the app's
 "What is new" notice. No generated art; it shows the pad art above.
+
+## whats-new-trophies.webp
+
+A screenshot of the trophy shelf (the real game, headless, 390x844, seeded demo profile with about a fifth of the
+trophies earned, Training Day selected) cropped to the shelf card and scaled to 260 px wide for the 1.2.1
+"What is new" notice. No generated art beyond the trophy emblems documented above.
