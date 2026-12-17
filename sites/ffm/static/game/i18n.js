@@ -182,6 +182,10 @@ const DICTIONARY = {
   },
   // What changed in this release; bump NOTICE_RELEASE (mobile/game/first-open-notice.js) with the copy.
   'notice.new.title': { en: 'New in version {version}', de: 'Neu in Version {version}' },
+  'notice.new.angles': {
+    en: 'A new campaign: Angles and Trigonometry. Draw each angle with your finger – 30 levels.',
+    de: 'Ein neues Abenteuer: Winkel und Trigonometrie. Zeichne jeden Winkel mit dem Finger – 30 Level.',
+  },
   'notice.new.trophies': {
     en: 'Trophies! Earn them for clearing levels and campaigns. Tap the trophies on the title screen to open your shelf.',
     de: 'Abzeichen! Verdiene sie für geschaffte Level und Abenteuer. Tippe auf die Abzeichen im Titelbild, um dein Regal zu öffnen.',

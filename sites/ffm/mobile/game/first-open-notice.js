@@ -129,6 +129,7 @@ export function buildNoticeMarkup({
     `    <h3 id="first-open-notice-new">${escapeHtml(tr('notice.new.title', { version: NOTICE_RELEASE }))}</h3>`,
     '    <div class="notice-new-body">',
     '      <ul>',
+    `        <li>${escapeHtml(tr('notice.new.angles'))}</li>`,
     `        <li>${escapeHtml(tr('notice.new.trophies'))}</li>`,
     `        <li class="notice-new-highlight">${escapeHtml(tr('notice.new.trophiesPractice'))}</li>`,
     '      </ul>',
