@@ -195,3 +195,64 @@ test('without the hook, or when reopened from "What is free?", the notice is one
   assert.equal(reopened.view.visible, false, 'only the first-open path offers the second card');
   assert.match(buildPlacementCardMarkup({ translate: (k) => k }), /data-notice-action="later"/);
 });
+
+test('markup: an answer past the open levels says so and the stepper stops at the open limit', () => {
+  const t = (key, vars = {}) => `${key}${Object.keys(vars).length ? JSON.stringify(vars) : ''}`;
+  const capped = buildResultMarkup({ translate: t, campaignName: 'x', level: 6, total: 60, nextLevel: 1, limit: 6, suggested: 25 });
+  assert.match(capped, /placement\.capped\{&quot;suggested&quot;:25,&quot;level&quot;:6\}/);
+  assert.match(capped, /data-placement-action="up"[^>]* disabled/);
+  const free = buildResultMarkup({ translate: t, campaignName: 'x', level: 4, total: 60, nextLevel: 1, limit: 6, suggested: 4 });
+  assert.doesNotMatch(free, /placement\.capped/);
+});
+
+function fakeDom() {
+  const host = {
+    style: {}, attrs: {}, removed: false, html: '',
+    setAttribute(k, v) { this.attrs[k] = v; }, addEventListener() {}, focus() {}, remove() { this.removed = true; },
+    querySelector() { return null; },
+    set innerHTML(value) { this.html = value; this.cache = new Map(); },
+    get innerHTML() { return this.html; },
+    querySelectorAll(selector) {
+      if (!selector.includes('[data-')) return [];
+      const attr = /\[(data-[\w-]+)\]/.exec(selector)[1];
+      const key = attr.replace('data-', '').replace(/-(\w)/g, (_, c) => c.toUpperCase());
+      const found = [...this.html.matchAll(new RegExp(`<button[^>]*${attr}="([^"]*)"[^>]*>`, 'g'))];
+      return found.map((m) => {
+        const id = `${attr}=${m[1]}`;
+        if (!this.cache.has(id)) {
+          const button = { dataset: { [key]: m[1].replace(/&quot;/g, '"') }, handlers: [], addEventListener(_, fn) { this.handlers.push(fn); }, click: () => button.handlers.forEach((fn) => fn()) };
+          this.cache.set(id, button);
+        }
+        return this.cache.get(id);
+      });
+    },
+  };
+  return { host, doc: { body: { appendChild() {} }, createElement: () => host } };
+}
+
+test('the flow caps the start at the highest open level and opens everything below it', async () => {
+  const { createPlacementFlow } = await import('../game/placement-ui.js');
+  const { host, doc } = fakeDom();
+  const applied = [];
+  const flow = createPlacementFlow({
+    doc, translate: (key) => key, gate: async () => true, gateUi: {},
+    questionFor,
+    getContext: async () => ({ name: 'Arithmetic', nextLevel: 1, reachable: 3 }),
+    apply: async (input) => { applied.push(input); return { opened: [], startLevel: input.level }; },
+  });
+  assert.equal(await flow.open({ campaign: 2 }), true);
+  const click = (selector, value) => { const hit = host.querySelectorAll(selector).find((b) => Object.values(b.dataset)[0] === value); assert.ok(hit, `no ${selector}=${value} in ${host.html.slice(0, 300)}`); hit.click(); };
+  click('[data-placement-action]', 'start');
+  // Answer every question right until the ladder is finished: the suggestion is the top rung.
+  for (let guard = 0; guard < 80 && !/placement\.resultTitle/.test(host.html); guard++) click('[data-placement-option]', 'a');
+  assert.match(host.html, /placement\.capped/);
+  assert.match(host.html, /placement\.confirm/);
+  click('[data-placement-action]', 'confirm');
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.deepEqual(applied, [{ campaign: 2, level: 3 }], 'the start is the highest open level, not the suggested one');
+});
+
+test('main.js tells the flow how far this player can open', async () => {
+  const main = await readFile(new URL('../../static/game/main.js', import.meta.url), 'utf8');
+  assert.match(main, /getContext: async \(campaign\) => \{[\s\S]*?probeFreeLevels\(platform[\s\S]*?freeLevels[\s\S]*?reachable \}/);
+});

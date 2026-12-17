@@ -6565,8 +6565,8 @@ if (platform.isApp) {
 if (platform.isApp) {
   Promise.all([
     import('./placement-ui.js'), import('./parental-gate.js'), import('./legal.js'),
-    import('./campaign2/problem.js'),
-  ]).then(([{ createPlacementFlow }, { gate }, { createDomGateUi }, { generateGameProblem2 }]) => {
+    import('./campaign2/problem.js'), import('./entitlement-panel.js'),
+  ]).then(([{ createPlacementFlow }, { gate }, { createDomGateUi }, { generateGameProblem2 }, { probeFreeLevels }]) => {
     placementFlow = createPlacementFlow({
       translate: t,
       getLocale,
@@ -6583,12 +6583,19 @@ if (platform.isApp) {
           answer: problem.answer,
         };
       },
-      getContext: (campaign) => {
+      getContext: async (campaign) => {
         const total = totalLevelsOf(campaign);
         const next = campaign === 1
           ? getCampaignProgress(currentPersonalDevelopment?.completed ?? []).nextLevel
           : campaignProgress(campaign).next();
-        return { name: t(`campaign.switch.title${campaign}`), nextLevel: next ?? total };
+        // The highest level this player can open: every level once unlocked, else the free taste.
+        // Campaign I asks the platform (the same probe as the notice); II and III use their access rule.
+        let reachable = total;
+        try {
+          if (campaign === 1) reachable = await probeFreeLevels(platform, { max: total });
+          else if (!(await getCampaignAccessNow(campaign)).granted) reachable = campaignEntry(campaign).freeLevels;
+        } catch { /* keep the whole campaign: the level start itself still checks access */ }
+        return { name: t(`campaign.switch.title${campaign}`), nextLevel: next ?? total, reachable };
       },
       apply: async ({ campaign, level }) => {
         const profileId = platform.localProfiles.getActiveProfile().id;

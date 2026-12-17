@@ -251,6 +251,10 @@ const DICTIONARY = {
     en: 'This game is already at level {level} or further, so there is nothing to open. Tap + for a higher start.',
     de: 'Dieses Spiel ist schon bei Level {level} oder weiter, es gibt also nichts zu öffnen. Tippe auf +, um höher zu starten.',
   },
+  'placement.capped': {
+    en: 'The answers point to level {suggested}, but only levels up to {level} are open without the full unlock. We start at level {level} and open everything below it.',
+    de: 'Die Antworten zeigen auf Level {suggested}, aber ohne die Vollversion sind nur Level bis {level} offen. Wir starten bei Level {level} und öffnen alles darunter.',
+  },
   'placement.confirm': { en: 'Start at level {level}', de: 'Bei Level {level} starten' },
   'placement.doneTitle': { en: 'All set', de: 'Alles bereit' },
   'placement.doneText': {
