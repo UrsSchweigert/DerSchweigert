@@ -132,6 +132,7 @@ export function buildNoticeMarkup({
     `        <li>${escapeHtml(tr('notice.new.angles'))}</li>`,
     `        <li>${escapeHtml(tr('notice.new.trophies'))}</li>`,
     `        <li class="notice-new-highlight">${escapeHtml(tr('notice.new.trophiesPractice'))}</li>`,
+    `        <li>${escapeHtml(tr('notice.new.variety'))}</li>`,
     '      </ul>',
     '      <div class="notice-new-shots">',
     `        <img src="game/art/ui/whats-new-angles.webp" alt="${escapeHtml(tr('notice.new.shotAltAngles'))}" width="62" height="134" decoding="async">`,

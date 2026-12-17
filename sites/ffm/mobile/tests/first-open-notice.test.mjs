@@ -125,10 +125,12 @@ test('the notice says what is new in this release, with a small screenshot', asy
   assert.match(english, /A new campaign: Angles and Trigonometry\. Draw each angle with your finger – 30 levels\./);
   assert.match(english, /Earn them for clearing levels and campaigns/);
   assert.match(english, /small badges to collect in the training sessions/);
+  assert.match(english, /Fiends now bring a much wider variety of questions/);
   assert.match(german, /Neu in Version 1\.2\.1/);
   assert.match(german, /Ein neues Abenteuer: Winkel und Trigonometrie\. Zeichne jeden Winkel mit dem Finger – 30 Level\./);
   assert.match(german, /Verdiene sie für geschaffte Level und Abenteuer/);
   assert.match(german, /kleine Abzeichen zum Sammeln/);
+  assert.match(german, /Die Gegner bringen jetzt viel mehr Abwechslung/);
   for (const text of [english, german]) {
     assert.match(text, /<li class="notice-new-highlight">/, 'the practice badges line stands out');
     assert.match(text, /<img src="game\/art\/ui\/whats-new-angles\.webp" alt="[^"]+"/, 'the Angles screenshot has a description');
