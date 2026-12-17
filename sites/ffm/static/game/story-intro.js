@@ -16,6 +16,11 @@
 // they describe this install, not a player's progress, so they survive
 // profile switches and are shared by every player on the device.
 
+// The story scenes (prologue, act openings, finish) are switched off while the story is reworked. The scenes, the
+// index and this controller stay in place: flip this to true to bring them all back. A switched-off controller marks
+// nothing as seen, so a player who meets the reworked story still gets it as a first-time scene.
+export const STORY_SCENES_ENABLED = false;
+
 export const OPEN_SHOWN_KEY = 'arithmoslayer:story-intro-open-shown';
 export const FINISH_SHOWN_KEY = 'arithmoslayer:story-finish-shown';
 export const INTRO_SCENE = 'intro';
@@ -79,10 +84,11 @@ function markSeen(storage, key) {
  *   defaults to the page's localStorage.
  * @param {string} [options.scene] - the prologue scene id.
  * @param {string} [options.finishScene] - the outro scene id.
+ * @param {boolean} [options.enabled] - false switches every scene off: nothing plays and nothing is marked seen.
  * @returns {object} story controller
  */
 export function createStoryIntro({
-  play, storage, scene = INTRO_SCENE, finishScene = FINISH_SCENE, sceneForLevel, beforeScene,
+  play, storage, scene = INTRO_SCENE, finishScene = FINISH_SCENE, sceneForLevel, beforeScene, enabled = true,
 } = {}) {
   if (typeof play !== 'function') throw new TypeError('createStoryIntro needs a play() function');
   const store = storage === undefined ? defaultStorage() : storage;
@@ -117,12 +123,14 @@ export function createStoryIntro({
   }
 
   return {
+    isEnabled: () => enabled,
     hasShownAtOpen: () => hasSeen(store, OPEN_SHOWN_KEY),
     hasShownFinish: () => hasSeen(store, FINISH_SHOWN_KEY),
     hasPlayedThisRun: (sceneId = scene) => playedThisRun.has(sceneId),
 
     /** Call once at boot: plays the prologue on the first open of an install. */
     async playOnOpen() {
+      if (!enabled) return null;
       if (hasSeen(store, OPEN_SHOWN_KEY)) return null;
       // Marked before playing, so an interrupted intro cannot loop forever.
       markSeen(store, OPEN_SHOWN_KEY);
@@ -132,6 +140,7 @@ export function createStoryIntro({
     /** Call when a level is about to start: opens the act that level begins,
      * and resolves only once no scene is on screen any more. */
     async playBeforeLevel(levelNumber) {
+      if (!enabled) return null;
       if (typeof sceneForLevel !== 'function') return null;
       const level = Number(levelNumber);
       // A level must never start under a scene that is still on screen: the
@@ -155,6 +164,7 @@ export function createStoryIntro({
      * a stuck scene can never hold back the victory screen and its score.
      */
     async playFinish() {
+      if (!enabled) return null;
       if (hasSeen(store, FINISH_SHOWN_KEY)) return null;
       if (inFlight) await settle(inFlight);
       // Marked before playing, like the prologue: a broken outro shows once.
@@ -168,7 +178,7 @@ export function createStoryIntro({
     /** Call when the player asks for the prologue again, e.g. from the title
      * screen: it plays even though it already ran in this install. */
     async replay() {
-      if (inFlight) return null;
+      if (!enabled || inFlight) return null;
       // Counted as played so the act I opening still does not stack on it.
       playedThisRun.add(scene);
       inFlight = showScene(scene);
