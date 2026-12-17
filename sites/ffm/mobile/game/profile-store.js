@@ -350,6 +350,14 @@ export function createProfileStore(backend, {
       profile.trophies = record;
       return { seen: record.seen.length };
     }),
+    markTrophiesShown: (id, ids = null) => mutate((doc) => {
+      const profile = find(doc, id);
+      const record = sanitizeRecord(profile.trophies);
+      const list = Array.isArray(ids) ? ids : Object.keys(record.earned);
+      record.shown = [...new Set([...record.shown, ...list.filter((trophy) => record.earned[trophy])])];
+      profile.trophies = record;
+      return { shown: record.shown.length };
+    }),
     getPracticeBadges: (id) => read((doc) => ({ badges: find(doc, id).practiceBadges ?? [] })),
     recordPractice(input) {
       const { profileId, sessionId } = input ?? {};

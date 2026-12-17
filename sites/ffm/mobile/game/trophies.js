@@ -106,6 +106,7 @@ export function emptyRecord() {
     earned: {},
     showcase: [],
     seen: [],
+    shown: [],
     retroDone: false,
   };
 }
@@ -135,6 +136,9 @@ export function sanitizeRecord(raw) {
     base.showcase = [...new Set(raw.showcase)].filter((id) => base.earned[id]).slice(0, SHOWCASE_LIMIT);
   }
   if (Array.isArray(raw.seen)) base.seen = [...new Set(raw.seen)].filter((id) => base.earned[id]);
+  // `seen` is what the shelf has shown; `shown` is what the title screen has. A record from before `shown` existed
+  // starts from what the shelf already showed, so nothing the player has already looked at pops in again.
+  base.shown = Array.isArray(raw.shown) ? [...new Set(raw.shown)].filter((id) => base.earned[id]) : [...base.seen];
   base.retroDone = raw.retroDone === true;
   return base;
 }

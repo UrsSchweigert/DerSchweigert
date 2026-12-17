@@ -26,13 +26,18 @@ const STRINGS = {
   'trophy.shelf.state.locked': 'not yet earned',
   'trophy.title.aria': 'Trophies on show',
 };
+// A trophy that pops in is one found while playing, not the quiet grant an existing player gets once.
+// The sparks come from the game's HUD burst (dom-burst.js), handed in as `burst`; without one the trophy still pops.
+const freshIds = (record, seenList) => Object.keys(record.earned)
+  .filter((id) => trophyById(id) && !seenList.includes(id) && record.earned[id].src !== 'retro');
+
 const countOf = (record) => ({ earned: Object.keys(record.earned).filter((id) => trophyById(id)).length, total: TROPHIES.length });
 const fill = (text, vars = {}) => text.replace(/\{(\w+)\}/g, (_, key) => String(vars[key] ?? `{${key}}`));
 const dateText = (iso) => { const d = new Date(iso); return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString(); };
 
 export function mountTrophyShelf({
   doc = globalThis.document, root, adapter, translate = null, getCleared = () => ({}),
-  onShowcaseChange = () => {}, onClose = () => {},
+  onShowcaseChange = () => {}, onClose = () => {}, burst = null,
 } = {}) {
   const t = (key, vars) => {
     const translated = typeof translate === 'function' ? translate(key, vars) : key;
@@ -46,6 +51,7 @@ export function mountTrophyShelf({
   };
   let overlay = null;
   let selected = null;
+  const popped = new Set();
 
   const load = async () => {
     const profileId = (await adapter.getActiveProfile())?.id;
@@ -57,6 +63,7 @@ export function mountTrophyShelf({
     const hiddenLocked = trophy.hidden && !earned;
     const name = hiddenLocked ? t('trophy.shelf.hiddenName') : trophyName(trophy, (k, v) => t(k, v));
     const button = node('button', `trophy-medallion${selected === trophy.id ? ' is-selected' : ''}`);
+    button.dataset.trophy = trophy.id;
     button.type = 'button';
     button.setAttribute('aria-label', t('trophy.shelf.item', { name, state: t(earned ? 'trophy.shelf.state.earned' : 'trophy.shelf.state.locked') }));
     button.setAttribute('aria-pressed', String(selected === trophy.id));
@@ -125,6 +132,15 @@ export function mountTrophyShelf({
 
     overlay.replaceChildren(card);
     fitShelf();
+    // The first visit after a trophy was earned: it pops in with a few sparks, once.
+    for (const id of freshIds(record, record.seen)) {
+      if (popped.has(id)) continue;
+      popped.add(id);
+      const target = overlay.querySelector(`[data-trophy="${id}"]`);
+      if (!target) continue;
+      target.classList.add('trophy-pop');
+      burst?.burst?.(target, 'trophy', 12);
+    }
     if (profileId) void adapter.markTrophiesSeen(profileId).catch(() => {});
   }
 
@@ -218,7 +234,7 @@ export async function latestTrophy({ adapter, profileId, translate = null }) {
 }
 
 /** The title-screen showcase: up to three small medallions right of the hero portrait (CSS shows one on a portrait phone). */
-export async function renderTitleTrophies({ doc = globalThis.document, root, adapter, translate = null }) {
+export async function renderTitleTrophies({ doc = globalThis.document, root, adapter, translate = null, burst = null }) {
   if (!root) return;
   const t = (key, vars) => {
     const translated = typeof translate === 'function' ? translate(key, vars) : key;
@@ -226,15 +242,43 @@ export async function renderTitleTrophies({ doc = globalThis.document, root, ada
   };
   const profileId = (await adapter.getActiveProfile())?.id;
   const record = sanitizeRecord(profileId ? await adapter.getTrophies(profileId) : null);
-  const items = effectiveShowcase(record).map((id) => trophyById(id)).filter(Boolean).map((trophy) => {
+  const trophies = effectiveShowcase(record);
+  const items = trophies.map((id) => trophyById(id)).filter(Boolean).map((trophy) => {
     const item = doc.createElement('span');
     item.className = 'trophy-pip';
     item.innerHTML = medallionSvg({ glyph: trophy.glyph, kind: kindOf(trophy), earned: true });
     return item;
   });
+  items.forEach((item, index) => { item.dataset.trophy = trophies[index]; });
   root.replaceChildren(...items);
   root.hidden = items.length === 0;
   root.setAttribute('aria-label', t('trophy.title.aria'));
+  await popFreshOnTitle({ doc, root, adapter, record, burst });
+}
+
+const visible = (el) => Boolean(el && !el.hidden && (el.getClientRects?.().length ?? 1) > 0);
+
+/**
+ * Pops in the title-screen trophies the player has not yet seen there, with sparks, once. It only runs while the
+ * strip is actually on screen: after a level the title is hidden, so the pop waits for the player's return.
+ */
+export async function popFreshOnTitle({ root, adapter, record = null, burst = null }) {
+  if (!root || !visible(root)) return [];
+  const profileId = (await adapter.getActiveProfile())?.id;
+  if (!profileId) return [];
+  const rec = record ?? sanitizeRecord(await adapter.getTrophies(profileId));
+  const shownList = [...root.querySelectorAll('[data-trophy]')].map((el) => el.dataset.trophy);
+  const fresh = freshIds(rec, rec.shown).filter((id) => shownList.includes(id));
+  if (fresh.length === 0) return [];
+  fresh.forEach((id, index) => {
+    const pip = root.querySelector(`[data-trophy="${id}"]`);
+    if (!pip) return;
+    pip.style.setProperty('--pop-delay', `${index * 120}ms`);
+    pip.classList.add('trophy-pop');
+    burst?.burst?.(pip, 'trophy', 10);
+  });
+  await adapter.markTrophiesShown(profileId, fresh).catch(() => {});
+  return fresh;
 }
 
 export { STRINGS as TROPHY_SHELF_STRINGS };
