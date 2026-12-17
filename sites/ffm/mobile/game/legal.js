@@ -115,7 +115,7 @@ export function buildMusicCreditsMarkup(locale = DEFAULT_LOCALE) {
 }
 
 /** Default gate UI: render the accessible dialog and resolve its answer. */
-export function createDomGateUi({ doc = globalThis.document } = {}) {
+export function createDomGateUi({ doc = globalThis.document, registerOverlay = null } = {}) {
   return {
     ask({ markup }) {
       return new Promise((resolve, reject) => {
@@ -127,7 +127,10 @@ export function createDomGateUi({ doc = globalThis.document } = {}) {
         host.className = 'overlay parental-gate-overlay';
         host.innerHTML = markup;
         doc.body.appendChild(host);
-        const close = () => host.remove();
+        // Over a gameplay dialog (the level-clear card) the focus trap makes every
+        // other body child inert, so the gate must join it or it cannot be tapped.
+        const unregister = typeof registerOverlay === 'function' ? registerOverlay(host) : null;
+        const close = () => { unregister?.(); host.remove(); };
         const cancel = () => {
           close();
           const error = new Error('cancelled');

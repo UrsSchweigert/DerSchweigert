@@ -177,3 +177,32 @@ test('the app wires the prompt: plugin dependency, level-clear trigger and setti
   assert.match(main, /bindSettingsButton\(document\.getElementById\('rate-app-link'\)\)/);
   assert.match(await read('../../static/index.html'), /id="rate-app-link"[^>]*hidden/);
 });
+
+test('the card joins the gameplay focus trap and leaves it again', async () => {
+  // Opened over the level-clear dialog, the trap makes every other body child
+  // inert; a card that does not register is visible but cannot be tapped.
+  const events = [];
+  const view = fakeDoc();
+  const prompt = createReviewPrompt({
+    backend: backend(),
+    plugin: { isAvailable: () => true, async requestReview() {} },
+    gateUi: {},
+    gate: async () => true,
+    doc: view.doc,
+    now: () => NOW,
+    registerOverlay: (el) => { events.push(['register', el === view.host]); return () => events.push(['unregister']); },
+  });
+  assert.equal(await prompt.maybeOffer({ campaign: 1, level: 5 }), true);
+  assert.deepEqual(events, [['register', true]]);
+  view.buttons.later.handlers.click();
+  assert.deepEqual(events, [['register', true], ['unregister']]);
+  assert.equal(view.host.removed, true);
+});
+
+test('main.js hands the focus trap to the rate card and its parental gate', async () => {
+  const source = await readFile(new URL('../../static/game/main.js', import.meta.url), 'utf8');
+  const block = source.slice(source.indexOf('reviewPrompt = createReviewPrompt({'));
+  const call = block.slice(0, block.indexOf('});'));
+  assert.match(call, /createDomGateUi\(\{[^}]*registerOverlay: gameplayModalFocus\.registerOverlay/);
+  assert.match(call, /\n\s+registerOverlay: gameplayModalFocus\.registerOverlay,/);
+});
