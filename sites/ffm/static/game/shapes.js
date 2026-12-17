@@ -44,7 +44,7 @@ export function generateShapeCountDistractors(answer, rng) {
  */
 export function generateShapesProblem(rngSeed) {
   const rng = lcg(rngSeed);
-  const shapeType = SHAPE_TYPES[rng.next() % SHAPE_TYPES.length];
+  const shapeType = SHAPE_TYPES[rng.nextInt(0, SHAPE_TYPES.length - 1)];
   const count = rng.nextInt(MIN_SHAPE_COUNT, MAX_SHAPE_COUNT);
   const distractors = generateShapeCountDistractors(count, rng);
   return {
