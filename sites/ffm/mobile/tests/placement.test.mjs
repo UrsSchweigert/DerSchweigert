@@ -83,7 +83,8 @@ test('markup: the result card names the level, bounds the stepper and explains a
   assert.match(buildResultMarkup({ translate: t, campaignName: 'x', level: 1, total: 60, nextLevel: 1 }), /data-placement-action="down"[^>]* disabled/);
   assert.match(buildResultMarkup({ translate: t, campaignName: 'x', level: 60, total: 60, nextLevel: 1 }), /data-placement-action="up"[^>]* disabled/);
   const q = buildQuestionMarkup({ translate: t, question: { prompt: '1 < 2', options: [{ key: '<script>' }] }, number: 2 });
-  assert.doesNotMatch(q, /<script>/, 'option keys are escaped');
+  assert.ok(!q.toLowerCase().includes('<script'), 'option keys are escaped');
+  assert.ok(q.includes('&lt;script&gt;'), 'and shown as text');
   assert.match(q, /data-placement-option=""/, 'there is always an "I do not know"');
   assert.equal(promptText({ promptKey: 'k', vars: { a: 1 } }, (key, vars) => key + vars.a), 'k1');
 });
