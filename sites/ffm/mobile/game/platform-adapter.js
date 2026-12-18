@@ -275,10 +275,11 @@ const platform = {
     const read = async (entitlement, id) => {
       try { return (await entitlement.refresh())?.premium_access === true ? [id] : []; } catch { return []; }
     };
-    return [
-      ...await read(campaign2Entitlement, CAMPAIGN2_PRODUCT_ID),
-      ...await read(anglesEntitlement, ANGLES_PRODUCT_ID),
-    ];
+    const [campaign2, angles] = await Promise.all([
+      read(campaign2Entitlement, CAMPAIGN2_PRODUCT_ID),
+      read(anglesEntitlement, ANGLES_PRODUCT_ID),
+    ]);
+    return [...campaign2, ...angles];
   },
 };
 

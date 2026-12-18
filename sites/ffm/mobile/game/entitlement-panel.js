@@ -412,13 +412,18 @@ export function createEntitlementPanel({
       if (destroyed || version !== loadVersion) return null;
       if (!next || typeof next !== 'object') throw new Error('entitlement status unavailable');
       status = next;
-      await computeFreeCount();
-      if (destroyed || version !== loadVersion) return null;
-      const queried = await store.queryProduct().catch(() => ({ product: null }));
+      // The store answers one call at a time slowly on Android (each opens or waits on the billing
+      // connection), so every independent read starts together instead of queueing behind the last.
+      const ownedRead = sellsCampaign2 ? readOwnedIds() : Promise.resolve([]);
+      const [, queried] = await Promise.all([
+        computeFreeCount(),
+        store.queryProduct().catch(() => ({ product: null })),
+        readCampaign2(ownedRead),
+        readAngles(ownedRead),
+        prefetchBundlePrices(),
+      ]);
       if (destroyed || version !== loadVersion) return null;
       product = queried?.product ?? null;
-      await readCampaign2();
-      await readAngles();
       await readBundle();
       if (destroyed || version !== loadVersion) return null;
       return status;
@@ -437,19 +442,21 @@ export function createEntitlementPanel({
   }
 
   // Owned and price of Campaign II; a store that cannot answer leaves it offered, without a price.
-  async function readCampaign2() {
+  async function readOwnedIds() {
+    try { return (await platform.getOwnedProductIds()) ?? []; } catch { return []; }
+  }
+
+  async function readCampaign2(ownedRead = readOwnedIds()) {
     if (!sellsCampaign2) return;
-    let owned = false;
-    try { owned = ((await platform.getOwnedProductIds()) ?? []).includes(CAMPAIGN2_PRODUCT_ID); } catch { owned = false; }
+    const owned = (await ownedRead).includes(CAMPAIGN2_PRODUCT_ID);
     const queried = owned ? null : await campaign2Store.queryProduct().catch(() => ({ product: null }));
     campaign2 = { owned, price: owned ? null : priceLabel(queried?.product) };
   }
 
   // Owned and price of Campaign III, read the same way.
-  async function readAngles() {
+  async function readAngles(ownedRead = readOwnedIds()) {
     if (!sellsCampaign2) return;
-    let owned = false;
-    try { owned = ((await platform.getOwnedProductIds()) ?? []).includes(ANGLES_PRODUCT_ID); } catch { owned = false; }
+    const owned = (await ownedRead).includes(ANGLES_PRODUCT_ID);
     const queried = owned ? null : await anglesStore.queryProduct().catch(() => ({ product: null }));
     angles = { owned, price: owned ? null : priceLabel(queried?.product) };
   }
@@ -464,8 +471,21 @@ export function createEntitlementPanel({
     if (owned > 1) return;
     const kind = owned === 0 ? 'bundle' : 'completion';
     const id = kind === 'bundle' ? BUNDLE_PRODUCT_ID : COMPLETION_PRODUCT_ID;
-    const queried = await store.queryProduct(id).catch(() => ({ product: null }));
+    const queried = await (bundlePrices[id] ?? store.queryProduct(id)).catch(() => ({ product: null }));
     bundle = { kind, price: priceLabel(queried?.product) };
+  }
+
+  // Which bundle is offered depends on ownership, which is read at the same time, so both prices are
+  // asked for up front and readBundle() takes the one it needs.
+  let bundlePrices = {};
+  function prefetchBundlePrices() {
+    bundlePrices = {};
+    if (!sellsCampaign2) return Promise.resolve();
+    for (const id of [BUNDLE_PRODUCT_ID, COMPLETION_PRODUCT_ID]) {
+      bundlePrices[id] = store.queryProduct(id);
+      bundlePrices[id].catch(() => {});
+    }
+    return Promise.resolve();
   }
 
   const silentView = () => ({ render() {}, setStatus() {}, setBusy() {}, close() {} });

@@ -519,3 +519,22 @@ test('the bundle copy is bilingual and never shows a price the store did not giv
     }
   }
 });
+
+test('load starts every store read together and asks for ownership once', async () => {
+  // Android answers each store call slowly; reading them one after another is what made the page take ~30s.
+  let inFlight = 0;
+  let peak = 0;
+  let ownedReads = 0;
+  const store = fakeStore();
+  store.queryProduct = async () => {
+    inFlight += 1; peak = Math.max(peak, inFlight);
+    await new Promise((resolve) => setTimeout(resolve, 5));
+    inFlight -= 1;
+    return { product: { priceString: '1,99 €' }, error: null };
+  };
+  const platform = Object.assign(fakePlatform(), { async getOwnedProductIds() { ownedReads += 1; return []; } });
+  const { view } = await loadedPanel({ platform, purchaseStore: store });
+  assert.ok(peak >= 4, `expected overlapping product queries, saw ${peak}`);
+  assert.equal(ownedReads, 1);
+  assert.match(view.markup, /1,99 €/);
+});
