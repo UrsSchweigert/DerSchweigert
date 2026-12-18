@@ -238,7 +238,7 @@ export function createPaywall({
   };
   const grant = async (outcome, key) => {
     const status = extra && !extra.all
-      ? await withBusy(async () => ({ premium_access: (await platform.getOwnedProductIds()).includes(extra.id) }))
+      ? await withBusy(async () => ({ premium_access: (await platform.getOwnedProductIds({ fresh: true })).includes(extra.id) }))
       : await withBusy(() => platform.refreshEntitlement());
     if (!status?.premium_access) {
       return { outcome, granted: false, status, message: message('paywall.error', {}, true) };
