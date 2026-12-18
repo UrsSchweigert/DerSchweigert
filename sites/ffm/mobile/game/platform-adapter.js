@@ -11,7 +11,7 @@
 // ./lifecycle.js and is wired by main.js inside its platform.isApp branch.
 import { createPreferencesBackend } from './progress-store.js';
 import { createLocalProfileAdapter } from './local-profile-adapter.js';
-import { createPurchasesPlugin, ANGLES_PRODUCT_ID, BUNDLE_IDS, CAMPAIGN2_PRODUCT_ID, CATALOGUE_IDS } from './purchase.js';
+import { createPurchasesPlugin, ANGLES_PRODUCT_ID, BUNDLE_IDS, CAMPAIGN2_PRODUCT_ID, CATALOGUE_IDS, storeLog } from './purchase.js';
 import { createEntitlementStore } from './entitlement.js';
 
 // Progress and the entitlement cache share the Capacitor Preferences store.
@@ -63,6 +63,8 @@ let ownedRefresh = null;
 // callers that arrive meanwhile share it.
 function refreshOwned() {
   if (!ownedRefresh) {
+    const began = Date.now();
+    storeLog('ownership refresh started');
     const read = async (entitlement, id) => {
       try { return (await entitlement.refresh())?.premium_access === true ? [id] : []; } catch { return []; }
     };
@@ -71,6 +73,7 @@ function refreshOwned() {
       read(anglesEntitlement, ANGLES_PRODUCT_ID),
     ]).then(([campaign2, angles]) => {
       ownedRefreshedAt = Date.now();
+      storeLog(`ownership refresh done ${Date.now() - began}ms owned=[${[...campaign2, ...angles]}]`);
       return [...campaign2, ...angles];
     }).finally(() => { ownedRefresh = null; });
   }
@@ -84,6 +87,7 @@ let warmed = false;
 function warmStore() {
   if (warmed || !nativePurchases.isAvailable()) return;
   warmed = true;
+  storeLog('launch warm-up: ownership and prices');
   refreshOwned().catch(() => {});
   for (const id of CATALOGUE_IDS) nativePurchases.getProduct(id).catch(() => {});
 }

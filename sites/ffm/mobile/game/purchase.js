@@ -146,6 +146,33 @@ export function needsSettlement(transaction) {
 // an ask in flight is shared by whoever arrives meanwhile.
 const productCaches = new WeakMap();
 
+// Diagnostics for the store: every native call is logged with its start, its duration and a short summary of
+// the answer, to the console (Capacitor copies that to Android logcat, release builds too) and to a ring
+// buffer at globalThis.__ffmStoreLog. It carries product ids, prices and timings only: no account or
+// purchase tokens. It exists to see where the Players page spends its time and which prices Play returns.
+const LOG_LIMIT = 200;
+const logStart = Date.now();
+export function storeLog(message, scope = globalThis) {
+  const line = `+${String(Date.now() - logStart).padStart(6)}ms ${message}`;
+  try {
+    const log = (scope.__ffmStoreLog ??= []);
+    log.push(line);
+    if (log.length > LOG_LIMIT) log.shift();
+    console.log(`[ffm-store] ${line}`);
+  } catch { /* logging never breaks the store */ }
+}
+const summarize = (method, value) => {
+  if (method === 'getProduct') {
+    const p = value?.product;
+    return p ? `product ${p.identifier} price=${p.priceString ?? p.price} ${p.currencyCode ?? ''} title="${p.title ?? ''}"` : 'no product';
+  }
+  if (method === 'getPurchases') {
+    const list = Array.isArray(value?.purchases) ? value.purchases : [];
+    return `${list.length} purchases [${list.map((t) => `${t.productIdentifier}:${t.purchaseState ?? t.isAcknowledged ?? ''}`).join(', ')}]`;
+  }
+  return 'ok';
+};
+
 export function createPurchasesPlugin(scope = globalThis) {
   if (!productCaches.has(scope)) productCaches.set(scope, new Map());
   const productCache = productCaches.get(scope);
@@ -155,7 +182,20 @@ export function createPurchasesPlugin(scope = globalThis) {
     if (!plugin || typeof plugin[method] !== 'function') {
       throw new Error('Capacitor NativePurchases is unavailable');
     }
-    return plugin[method].bind(plugin);
+    const bound = plugin[method].bind(plugin);
+    return async (options) => {
+      const started = Date.now();
+      const what = `${method}${options?.productIdentifier ? ` ${options.productIdentifier}` : ''}`;
+      storeLog(`-> ${what}`, scope);
+      try {
+        const result = await bound(options);
+        storeLog(`<- ${what} ${Date.now() - started}ms ${summarize(method, result)}`, scope);
+        return result;
+      } catch (error) {
+        storeLog(`!! ${what} ${Date.now() - started}ms ${error?.message ?? error}`, scope);
+        throw error;
+      }
+    };
   };
   const isAndroid = () => {
     try { return scope?.Capacitor?.getPlatform?.() === 'android'; } catch { return false; }

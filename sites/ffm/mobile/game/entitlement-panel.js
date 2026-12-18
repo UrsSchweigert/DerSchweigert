@@ -19,6 +19,7 @@ import {
   RESTORE_OUTCOMES,
   createPurchaseStore,
   createPurchasesPlugin,
+  storeLog,
 } from './purchase.js';
 import { createPaywall, paywallText, priceLabel } from './paywall.js';
 import { DEFAULT_LOCALE, resolveLocale } from './parental-gate.js';
@@ -402,6 +403,8 @@ export function createEntitlementPanel({
   async function load({ refresh = false } = {}) {
     if (destroyed) return null;
     const version = ++loadVersion;
+    const loadBegan = Date.now();
+    storeLog('store page load started');
     busy = true;
     outcome = null;
     render();
@@ -426,6 +429,7 @@ export function createEntitlementPanel({
       product = queried?.product ?? null;
       await readBundle();
       if (destroyed || version !== loadVersion) return null;
+      storeLog(`store page load done ${Date.now() - loadBegan}ms unlock=${priceLabel(product)} campaign2=${campaign2?.price ?? campaign2?.owned} angles=${angles?.price ?? angles?.owned} bundle=${bundle ? `${bundle.kind} ${bundle.price}` : 'none'}`);
       return status;
     } catch {
       if (destroyed || version !== loadVersion) return null;

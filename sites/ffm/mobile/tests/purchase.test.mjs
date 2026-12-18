@@ -531,3 +531,21 @@ test('a found product is asked of the store once per scope; a miss is asked agai
   await first.getProduct();
   assert.equal(asks, 3, 'a found product is kept');
 });
+
+test('store calls are logged with duration and a short summary, never tokens', async () => {
+  const scope = { Capacitor: { getPlatform: () => 'android', Plugins: { NativePurchases: {
+    async getProduct({ productIdentifier }) { return { product: { identifier: productIdentifier, priceString: '1,99 €', currencyCode: 'EUR', title: 'T' } }; },
+    async getPurchases() { return { purchases: [transaction({ purchaseToken: 'SECRET-TOKEN' })] }; },
+    async purchaseProduct() { throw new Error('boom'); },
+  } } } };
+  const plugin = createPurchasesPlugin(scope);
+  await plugin.getProduct(BUNDLE_PRODUCT_ID);
+  await plugin.getPurchases();
+  await assert.rejects(plugin.purchaseProduct(PRODUCT_ID), /boom/);
+  const log = scope.__ffmStoreLog.join('\n');
+  assert.match(log, /-> getProduct arithmoslayeranglesbundle/);
+  assert.match(log, /<- getProduct arithmoslayeranglesbundle \d+ms product .* price=1,99 € EUR/);
+  assert.match(log, /<- getPurchases \d+ms 1 purchases/);
+  assert.match(log, /!! purchaseProduct arithmoslayer_full_unlock \d+ms boom/);
+  assert.doesNotMatch(log, /SECRET-TOKEN/);
+});
