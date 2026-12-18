@@ -11,7 +11,7 @@
 // ./lifecycle.js and is wired by main.js inside its platform.isApp branch.
 import { createPreferencesBackend } from './progress-store.js';
 import { createLocalProfileAdapter } from './local-profile-adapter.js';
-import { createPurchasesPlugin, ANGLES_PRODUCT_ID, BUNDLE_IDS, CAMPAIGN2_PRODUCT_ID } from './purchase.js';
+import { createPurchasesPlugin, ANGLES_PRODUCT_ID, BUNDLE_IDS, CAMPAIGN2_PRODUCT_ID, CATALOGUE_IDS } from './purchase.js';
 import { createEntitlementStore } from './entitlement.js';
 
 // Progress and the entitlement cache share the Capacitor Preferences store.
@@ -75,6 +75,17 @@ function refreshOwned() {
     }).finally(() => { ownedRefresh = null; });
   }
   return ownedRefresh;
+}
+
+// Start the store lookups the Players page needs (ownership and every price) as soon as the app asks to
+// refresh on launch, so by the time the page opens they are done or well under way. Play answers slowly;
+// nothing here waits on it, and a failure is simply asked again when the page needs the answer.
+let warmed = false;
+function warmStore() {
+  if (warmed || !nativePurchases.isAvailable()) return;
+  warmed = true;
+  refreshOwned().catch(() => {});
+  for (const id of CATALOGUE_IDS) nativePurchases.getProduct(id).catch(() => {});
 }
 
 // level-data.js is generated into www/ at build time, so premium configs are
@@ -299,6 +310,7 @@ const platform = {
   // Refresh the entitlement from the store on launch and on resume; keeps the
   // cache when the store is unreachable (offline).
   async refreshEntitlement() {
+    warmStore();
     return entitlement.refresh();
   },
 
