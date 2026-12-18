@@ -443,7 +443,7 @@ export function createEntitlementPanel({
 
   // Owned and price of Campaign II; a store that cannot answer leaves it offered, without a price.
   async function readOwnedIds() {
-    try { return (await platform.getOwnedProductIds()) ?? []; } catch { return []; }
+    try { return (await platform.getOwnedProductIds({ fresh: true })) ?? []; } catch { return []; }
   }
 
   async function readCampaign2(ownedRead = readOwnedIds()) {
@@ -512,7 +512,7 @@ export function createEntitlementPanel({
   async function restoreExtras(result) {
     if (result?.outcome !== RESTORE_OUTCOMES.RESTORED || typeof platform.getOwnedProductIds !== 'function') return [];
     let owned = [];
-    try { owned = (await platform.getOwnedProductIds()) ?? []; } catch { owned = []; }
+    try { owned = (await platform.getOwnedProductIds({ fresh: true })) ?? []; } catch { owned = []; }
     if (owned.length) onExtrasRestored(owned);
     if (campaign2) campaign2 = { ...campaign2, owned: owned.includes(CAMPAIGN2_PRODUCT_ID) || campaign2.owned };
     if (angles) angles = { ...angles, owned: owned.includes(ANGLES_PRODUCT_ID) || angles.owned };

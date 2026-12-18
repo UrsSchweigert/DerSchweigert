@@ -16,7 +16,19 @@ import { createEntitlementStore } from './entitlement.js';
 
 // Progress and the entitlement cache share the Capacitor Preferences store.
 const localProfiles = createLocalProfileAdapter({ backend: createPreferencesBackend() });
-const purchases = createPurchasesPlugin();
+const nativePurchases = createPurchasesPlugin();
+// The three entitlements each read the store's purchase list when they refresh. Concurrent readers
+// share one native call: Play answers slowly (seconds), and asking it three times at once only queues.
+let purchasesInFlight = null;
+const purchases = {
+  ...nativePurchases,
+  getPurchases() {
+    if (!purchasesInFlight) {
+      purchasesInFlight = nativePurchases.getPurchases().finally(() => { purchasesInFlight = null; });
+    }
+    return purchasesInFlight;
+  },
+};
 // The bundles unlock every campaign, so each of the three entitlements also reads them as a grant.
 const entitlement = createEntitlementStore({
   backend: createPreferencesBackend(),
@@ -42,6 +54,28 @@ const anglesEntitlement = createEntitlementStore({
   alsoGrantedBy: BUNDLE_IDS,
   key: 'arithmoslayer:entitlement:angles',
 });
+
+// How long a store read stays good for the background refresh behind the cached ownership answer.
+const OWNED_REFRESH_MS = 60_000;
+let ownedRefreshedAt = 0;
+let ownedRefresh = null;
+// Read each product on its own, so one that cannot be read never hides the other. One read at a time:
+// callers that arrive meanwhile share it.
+function refreshOwned() {
+  if (!ownedRefresh) {
+    const read = async (entitlement, id) => {
+      try { return (await entitlement.refresh())?.premium_access === true ? [id] : []; } catch { return []; }
+    };
+    ownedRefresh = Promise.all([
+      read(campaign2Entitlement, CAMPAIGN2_PRODUCT_ID),
+      read(anglesEntitlement, ANGLES_PRODUCT_ID),
+    ]).then(([campaign2, angles]) => {
+      ownedRefreshedAt = Date.now();
+      return [...campaign2, ...angles];
+    }).finally(() => { ownedRefresh = null; });
+  }
+  return ownedRefresh;
+}
 
 // level-data.js is generated into www/ at build time, so premium configs are
 // imported lazily and only once the cached entitlement allows them.
@@ -268,18 +302,27 @@ const platform = {
     return entitlement.refresh();
   },
 
-  // The extra store products this player owns (Campaigns II and III). Reads the store and
-  // keeps the cached answer when it is unreachable. Never rejects.
-  async getOwnedProductIds() {
-    // Each product is read on its own, so one that cannot be read never hides the other.
-    const read = async (entitlement, id) => {
-      try { return (await entitlement.refresh())?.premium_access === true ? [id] : []; } catch { return []; }
+  // The extra store products this player owns (Campaigns II and III). Never rejects.
+  // Default: the cached answer, instantly. The campaign switcher asks on every render and a tap, and a
+  // store read takes seconds on Android, so it must not wait on one; a throttled background refresh
+  // keeps the cache current. `{ fresh: true }` (store page, restore, after a purchase) reads the store
+  // and keeps the cached answer when it is unreachable.
+  async getOwnedProductIds({ fresh = false } = {}) {
+    const readCached = async () => {
+      const [campaign2, angles] = await Promise.all([
+        campaign2Entitlement.getStatus().catch(() => null),
+        anglesEntitlement.getStatus().catch(() => null),
+      ]);
+      return [
+        ...(campaign2?.premium_access === true ? [CAMPAIGN2_PRODUCT_ID] : []),
+        ...(angles?.premium_access === true ? [ANGLES_PRODUCT_ID] : []),
+      ];
     };
-    const [campaign2, angles] = await Promise.all([
-      read(campaign2Entitlement, CAMPAIGN2_PRODUCT_ID),
-      read(anglesEntitlement, ANGLES_PRODUCT_ID),
-    ]);
-    return [...campaign2, ...angles];
+    if (!fresh) {
+      if (Date.now() - ownedRefreshedAt > OWNED_REFRESH_MS) refreshOwned().catch(() => {});
+      return readCached();
+    }
+    return refreshOwned();
   },
 };
 

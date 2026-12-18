@@ -15,7 +15,7 @@ import { BUNDLE_IDS, BUNDLE_PRODUCT_ID, CAMPAIGN2_PRODUCT_ID, COMPLETION_PRODUCT
 // wiring. The bundle's generated level-data.js is absent here, so an entitled
 // premium level reports 404 rather than a config.
 const preferences = new Map();
-const fakeStore = { items: [] };
+const fakeStore = { items: [], reads: 0, gate: null };
 globalThis.Capacitor = {
   Plugins: {
     Preferences: {
@@ -23,7 +23,7 @@ globalThis.Capacitor = {
       async set({ key, value }) { preferences.set(key, value); },
     },
     NativePurchases: {
-      async getPurchases() { return { purchases: fakeStore.items }; },
+      async getPurchases() { fakeStore.reads += 1; if (fakeStore.gate) await fakeStore.gate; return { purchases: fakeStore.items }; },
     },
   },
 };
@@ -264,10 +264,33 @@ test('the app adapter reads a bundle as the full unlock, Campaign II and Campaig
   try {
     assert.equal((await platform.refreshEntitlement()).premium_access, true);
     assert.deepEqual(
-      (await platform.getOwnedProductIds()).sort(),
+      (await platform.getOwnedProductIds({ fresh: true })).sort(),
       [CAMPAIGN2_PRODUCT_ID, 'arithmoslayer_angles_unlock'].sort(),
     );
   } finally {
+    fakeStore.items = [];
+    for (const key of [...preferences.keys()]) if (!before.includes(key)) preferences.delete(key);
+  }
+});
+
+test('the default ownership answer comes from the cache without waiting on the store; fresh reads the store once', async () => {
+  // The campaign switcher asks on every render and tap; a Play read takes seconds, so it must not wait on one.
+  const before = [...preferences.keys()];
+  let release;
+  fakeStore.reads = 0;
+  fakeStore.gate = new Promise((resolve) => { release = resolve; });
+  fakeStore.items = [owned({ productIdentifier: BUNDLE_PRODUCT_ID })];
+  try {
+    // Nothing cached yet: instant, empty, while the background refresh is still waiting on the store.
+    assert.deepEqual(await platform.getOwnedProductIds(), []);
+    const fresh = platform.getOwnedProductIds({ fresh: true });
+    release();
+    assert.deepEqual((await fresh).sort(), [CAMPAIGN2_PRODUCT_ID, 'arithmoslayer_angles_unlock'].sort());
+    assert.equal(fakeStore.reads, 1, 'concurrent entitlement refreshes share one native purchase read');
+    // The cache now holds the answer, so the default read returns it at once.
+    assert.deepEqual((await platform.getOwnedProductIds()).sort(), [CAMPAIGN2_PRODUCT_ID, 'arithmoslayer_angles_unlock'].sort());
+  } finally {
+    fakeStore.gate = null;
     fakeStore.items = [];
     for (const key of [...preferences.keys()]) if (!before.includes(key)) preferences.delete(key);
   }
