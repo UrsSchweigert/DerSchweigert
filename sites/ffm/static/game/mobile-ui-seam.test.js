@@ -45,6 +45,8 @@ function context({ isApp, calls, loadMobileUi }) {
         calls.push('listener');
       },
     },
+    // main.js waits on this before mounting the volume control (the engine's const is initialised later).
+    audioReadyPromise: Promise.resolve(),
     mobileUi: null,
     appLifecycle: null,
     gameRunning: false,

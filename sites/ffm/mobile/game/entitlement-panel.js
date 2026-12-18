@@ -409,9 +409,23 @@ export function createEntitlementPanel({
     outcome = null;
     render();
     try {
-      const next = refresh
+      ownershipUnknown = false;
+      let next = refresh
         ? await platform.refreshEntitlement()
         : await platform.getBillingStatus();
+      // The cached grant is empty on a fresh install until the launch refresh has finished, and the page can open
+      // before that: the full-unlock owner was then offered the full bundle on the first load. When the cache says
+      // "not entitled", confirm with the store before deciding which offer to show. An unreachable store leaves
+      // the ownership unknown, so no bundle is offered on a guess.
+      if (!refresh && next?.premium_access !== true && typeof platform.refreshEntitlement === 'function') {
+        try {
+          const confirmed = await platform.refreshEntitlement();
+          if (confirmed && typeof confirmed === 'object') {
+            next = confirmed;
+            if (confirmed.offline === true && confirmed.premium_access !== true) ownershipUnknown = true;
+          }
+        } catch { ownershipUnknown = true; }
+      }
       if (destroyed || version !== loadVersion) return null;
       if (!next || typeof next !== 'object') throw new Error('entitlement status unavailable');
       status = next;
@@ -446,8 +460,11 @@ export function createEntitlementPanel({
   }
 
   // Owned and price of Campaign II; a store that cannot answer leaves it offered, without a price.
+  // A failed read is remembered (ownershipUnknown) because "owns nothing" and "could not ask" must not look alike:
+  // which bundle is offered depends on it, and a player who owns a campaign must not be offered the full bundle.
+  let ownershipUnknown = false;
   async function readOwnedIds() {
-    try { return (await platform.getOwnedProductIds({ fresh: true })) ?? []; } catch { return []; }
+    try { return (await platform.getOwnedProductIds({ fresh: true })) ?? []; } catch { ownershipUnknown = true; return []; }
   }
 
   async function readCampaign2(ownedRead = readOwnedIds()) {
@@ -470,7 +487,7 @@ export function createEntitlementPanel({
   // tell the two apart, so the app does. A store that cannot give the price still offers it, without one.
   async function readBundle() {
     bundle = null;
-    if (!sellsCampaign2 || !campaign2 || !angles) return;
+    if (!sellsCampaign2 || !campaign2 || !angles || ownershipUnknown) return;
     const owned = [status?.premium_access === true, campaign2.owned, angles.owned].filter(Boolean).length;
     if (owned > 1) return;
     const kind = owned === 0 ? 'bundle' : 'completion';

@@ -194,6 +194,11 @@ let mobileUi = null;
 // App-only top-bar gain control (see ./volume-control.js, shipped by the app
 // overlay). Stays null on the web build and until the overlay module loads.
 let volumeControl = null;
+// Settles once `audio` below exists: the app-only volume control is mounted from dynamic imports that can resolve
+// during an earlier top-level await, before the engine's `const` is initialised (a ReferenceError that left the
+// control unmounted).
+let audioReady;
+const audioReadyPromise = new Promise((resolve) => { audioReady = resolve; });
 
 // App-only contextual help handle (see ./help-overlay.js, shipped by the app
 // overlay). Stays null on the web build; its question-mark buttons live in the
@@ -284,11 +289,11 @@ if (platform.isApp) {
     .catch(() => {});
   // App-only music/effects gain control in the top bar, wired to the same
   // engine and persisted preferences as the pause-menu audio settings. It is
-  // created after the engine exists because the overlay import resolves after
-  // this synchronous module body.
+  // created once the engine exists (audioReadyPromise): the imports can resolve before it is initialised.
   Promise.all([
     import('./volume-control.js'),
     import('./ios-platform.js').catch(() => null),
+    audioReadyPromise,
   ])
     .then(([{ createVolumeControl }, iosPlatform]) => {
       volumeControl = createVolumeControl({
@@ -1077,6 +1082,7 @@ const audio = new AudioEngine({
   onMusicVolumeReady: () => flushDeferredMusicVolume(),
   onMusicVolumeUnavailable: () => audioPreferenceStatus(),
 });
+audioReady();
 
 // Haptics: one facade for the session. It is published on globalThis because
 // several tests evaluate single functions from this module in a bare VM where
