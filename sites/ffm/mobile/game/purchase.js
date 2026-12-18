@@ -141,7 +141,14 @@ export function needsSettlement(transaction) {
  * @param {object} [scope] object holding Capacitor.Plugins
  * @returns {object} adapter with the store's plugin surface
  */
+// Store products found, per scope, shared by every adapter made on it: the app warms the prices on launch and
+// the store page reads them from here. Only a found product is kept (a miss or an error is asked again), and
+// an ask in flight is shared by whoever arrives meanwhile.
+const productCaches = new WeakMap();
+
 export function createPurchasesPlugin(scope = globalThis) {
+  if (!productCaches.has(scope)) productCaches.set(scope, new Map());
+  const productCache = productCaches.get(scope);
   const native = () => scope?.Capacitor?.Plugins?.NativePurchases ?? null;
   const call = (method) => {
     const plugin = native();
@@ -171,12 +178,19 @@ export function createPurchasesPlugin(scope = globalThis) {
         && typeof plugin.getPurchases === 'function',
       );
     },
-    async getProduct(productId = PRODUCT_ID) {
-      const { product } = await call('getProduct')({
-        productIdentifier: storeId(productId),
-        productType: PRODUCT_TYPE,
-      });
-      return product ? withLogicalId(product) : null;
+    getProduct(productId = PRODUCT_ID) {
+      if (!productCache.has(productId)) {
+        const ask = (async () => {
+          const { product } = await call('getProduct')({
+            productIdentifier: storeId(productId),
+            productType: PRODUCT_TYPE,
+          });
+          return product ? withLogicalId(product) : null;
+        })();
+        productCache.set(productId, ask);
+        ask.then((product) => { if (!product) productCache.delete(productId); }, () => productCache.delete(productId));
+      }
+      return productCache.get(productId);
     },
     async purchaseProduct(productId = PRODUCT_ID) {
       return withLogicalId(await call('purchaseProduct')({

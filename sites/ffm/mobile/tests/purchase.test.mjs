@@ -511,3 +511,23 @@ test('on Android the bundle ids map to the Play ids and back; other ids and iOS 
   const ios = await run('ios');
   assert.deepEqual(ios.calls, [['get', BUNDLE_PRODUCT_ID], ['get', PRODUCT_ID], ['buy', COMPLETION_PRODUCT_ID]]);
 });
+
+test('a found product is asked of the store once per scope; a miss is asked again', async () => {
+  let asks = 0;
+  let found = false;
+  const scope = { Capacitor: { Plugins: { NativePurchases: {
+    async getProduct() { asks += 1; return { product: found ? PRODUCT : null }; },
+  } } } };
+  const first = createPurchasesPlugin(scope);
+  const second = createPurchasesPlugin(scope);
+  assert.equal(await first.getProduct(), null);
+  assert.equal(await second.getProduct(), null);
+  assert.equal(asks, 2, 'a miss is not kept');
+  found = true;
+  const [a, b] = await Promise.all([first.getProduct(), second.getProduct()]);
+  assert.deepEqual(a, PRODUCT);
+  assert.deepEqual(b, PRODUCT);
+  assert.equal(asks, 3, 'two askers at once share one store call');
+  await first.getProduct();
+  assert.equal(asks, 3, 'a found product is kept');
+});
