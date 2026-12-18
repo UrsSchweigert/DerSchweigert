@@ -43,6 +43,16 @@ export const ANGLES_PRODUCT_ID = 'arithmoslayer_angles_unlock';
 export const BUNDLE_PRODUCT_ID = 'arithmoslayer_angles_bundle';
 export const COMPLETION_PRODUCT_ID = 'arithmoslayer_angles_completion';
 
+/**
+ * Google Play: the two bundle products were created there without underscores, and a Play product id cannot be
+ * renamed, so on Android the logical ids above map to these. The other three ids match in both stores. Without this
+ * map Play finds neither bundle product: no price, and buying or restoring them fails.
+ */
+export const ANDROID_PRODUCT_IDS = Object.freeze({
+  [BUNDLE_PRODUCT_ID]: 'arithmoslayeranglesbundle',
+  [COMPLETION_PRODUCT_ID]: 'arithmoslayeranglescompletion',
+});
+
 /** Owning either of these is owning every campaign. */
 export const BUNDLE_IDS = Object.freeze([BUNDLE_PRODUCT_ID, COMPLETION_PRODUCT_ID]);
 
@@ -140,6 +150,18 @@ export function createPurchasesPlugin(scope = globalThis) {
     }
     return plugin[method].bind(plugin);
   };
+  const isAndroid = () => {
+    try { return scope?.Capacitor?.getPlatform?.() === 'android'; } catch { return false; }
+  };
+  const storeId = (id) => (isAndroid() ? (ANDROID_PRODUCT_IDS[id] ?? id) : id);
+  const logicalId = (id) => {
+    if (!isAndroid()) return id;
+    return Object.keys(ANDROID_PRODUCT_IDS).find((key) => ANDROID_PRODUCT_IDS[key] === id) ?? id;
+  };
+  const withLogicalId = (transaction) => (
+    transaction && typeof transaction === 'object' && transaction.productIdentifier
+      ? { ...transaction, productIdentifier: logicalId(transaction.productIdentifier) }
+      : transaction);
   return {
     isAvailable() {
       const plugin = native();
@@ -151,21 +173,21 @@ export function createPurchasesPlugin(scope = globalThis) {
     },
     async getProduct(productId = PRODUCT_ID) {
       const { product } = await call('getProduct')({
-        productIdentifier: productId,
+        productIdentifier: storeId(productId),
         productType: PRODUCT_TYPE,
       });
-      return product ?? null;
+      return product ? withLogicalId(product) : null;
     },
     async purchaseProduct(productId = PRODUCT_ID) {
-      return call('purchaseProduct')({
-        productIdentifier: productId,
+      return withLogicalId(await call('purchaseProduct')({
+        productIdentifier: storeId(productId),
         productType: PRODUCT_TYPE,
         quantity: 1,
-      });
+      }));
     },
     async getPurchases() {
       const { purchases } = await call('getPurchases')({ productType: PRODUCT_TYPE });
-      return Array.isArray(purchases) ? purchases : [];
+      return Array.isArray(purchases) ? purchases.map(withLogicalId) : [];
     },
     async restorePurchases() {
       await call('restorePurchases')();

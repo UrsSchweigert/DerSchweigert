@@ -9,6 +9,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  ANDROID_PRODUCT_IDS,
+  BUNDLE_PRODUCT_ID,
+  COMPLETION_PRODUCT_ID,
   CATALOGUE_IDS,
   PRODUCT_ID,
   PRODUCT_TYPE,
@@ -466,4 +469,45 @@ test('a bundle is bought like any catalogue product and restoring one counts as 
     assert.equal(result.entitled, true, `${id} unlocks the bound full unlock too`);
     assert.ok(result.ownedProducts.includes(id));
   }
+});
+
+test('on Android the bundle ids map to the Play ids and back; other ids and iOS are untouched', async () => {
+  const run = async (platform) => {
+    const calls = [];
+    const scope = {
+      Capacitor: {
+        getPlatform: () => platform,
+        Plugins: {
+          NativePurchases: {
+            async getProduct(o) { calls.push(['get', o.productIdentifier]); return { product: { identifier: o.productIdentifier } }; },
+            async purchaseProduct(o) { calls.push(['buy', o.productIdentifier]); return transaction({ productIdentifier: o.productIdentifier }); },
+            async getPurchases() {
+              return { purchases: [
+                transaction({ productIdentifier: 'arithmoslayeranglesbundle' }),
+                transaction({ productIdentifier: PRODUCT_ID }),
+              ] };
+            },
+          },
+        },
+      },
+    };
+    const adapter = createPurchasesPlugin(scope);
+    await adapter.getProduct(BUNDLE_PRODUCT_ID);
+    await adapter.getProduct(PRODUCT_ID);
+    const bought = await adapter.purchaseProduct(COMPLETION_PRODUCT_ID);
+    const owned = (await adapter.getPurchases()).map((t) => t.productIdentifier);
+    return { calls, bought: bought.productIdentifier, owned };
+  };
+  assert.deepEqual(ANDROID_PRODUCT_IDS, {
+    arithmoslayer_angles_bundle: 'arithmoslayeranglesbundle',
+    arithmoslayer_angles_completion: 'arithmoslayeranglescompletion',
+  });
+  const android = await run('android');
+  assert.deepEqual(android.calls, [
+    ['get', 'arithmoslayeranglesbundle'], ['get', PRODUCT_ID], ['buy', 'arithmoslayeranglescompletion'],
+  ]);
+  assert.equal(android.bought, COMPLETION_PRODUCT_ID);
+  assert.deepEqual(android.owned, [BUNDLE_PRODUCT_ID, PRODUCT_ID]);
+  const ios = await run('ios');
+  assert.deepEqual(ios.calls, [['get', BUNDLE_PRODUCT_ID], ['get', PRODUCT_ID], ['buy', COMPLETION_PRODUCT_ID]]);
 });

@@ -628,7 +628,9 @@ the uploaded build number in the release record.
   no campaign) and `arithmoslayer_angles_completion` ("Complete your collection",
   offered at a lower price to a player who owns exactly one). The "angles" in
   those two ids is a slip made when they were created in the stores; they are the
-  real ids and stay. Create both in App Store Connect and Play Console before a
+  real ids and stay. In Play Console the two were created without underscores
+  (`arithmoslayeranglesbundle`, `arithmoslayeranglescompletion`); `purchase.js`
+  maps to them on Android (`ANDROID_PRODUCT_IDS`). Create both in App Store Connect and Play Console before a
   build ships: a product that does not exist shows its button without a price.
   One "Restore purchase" on the Players page (and on the paywall) restores all
   of them. Screenshots: `store-art/review/`.
