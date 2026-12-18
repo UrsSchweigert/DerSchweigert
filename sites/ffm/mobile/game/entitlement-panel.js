@@ -409,15 +409,28 @@ export function createEntitlementPanel({
     outcome = null;
     render();
     try {
-      const next = refresh
+      ownershipUnknown = false;
+      let next = refresh
         ? await platform.refreshEntitlement()
         : await platform.getBillingStatus();
+      // The cached grant is empty on a fresh install until the launch refresh has finished, and the page can open
+      // before that: the full-unlock owner was then offered the full bundle on the first load. When the cache says
+      // "not entitled", confirm with the store before deciding which offer to show. An unreachable store leaves
+      // the ownership unknown, so no bundle is offered on a guess.
+      if (!refresh && next?.premium_access !== true && typeof platform.refreshEntitlement === 'function') {
+        try {
+          const confirmed = await platform.refreshEntitlement();
+          if (confirmed && typeof confirmed === 'object') {
+            next = confirmed;
+            if (confirmed.offline === true && confirmed.premium_access !== true) ownershipUnknown = true;
+          }
+        } catch { ownershipUnknown = true; }
+      }
       if (destroyed || version !== loadVersion) return null;
       if (!next || typeof next !== 'object') throw new Error('entitlement status unavailable');
       status = next;
       // The store answers one call at a time slowly on Android (each opens or waits on the billing
       // connection), so every independent read starts together instead of queueing behind the last.
-      ownershipUnknown = false;
       const ownedRead = sellsCampaign2 ? readOwnedIds() : Promise.resolve([]);
       const [, queried] = await Promise.all([
         computeFreeCount(),

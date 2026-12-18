@@ -484,6 +484,37 @@ test('no bundle is offered while ownership could not be read, and the next load 
   assert.equal(panel.getBundle()?.kind, 'completion');
 });
 
+test('on a fresh install the full-unlock owner is offered the completion on the first load, not the full bundle', async () => {
+  // The cache is empty until the launch refresh ends (premium_access false), but the store lists the unlock.
+  const platform = Object.assign(
+    fakePlatform({ status: { premium_access: false, offline: false }, refreshStatus: { premium_access: true, offline: false } }),
+    { async getOwnedProductIds() { return []; } },
+  );
+  const { panel } = await loadedPanel({ platform, purchaseStore: fakeStore(), totalLevels: 60 });
+  assert.equal(panel.getBundle()?.kind, 'completion');
+  assert.equal(platform.refreshes, 1, 'one store confirmation, not one per read');
+});
+
+test('a player who owns nothing still gets the full bundle, and an unreachable store offers no bundle on a guess', async () => {
+  const none = Object.assign(fakePlatform(), { async getOwnedProductIds() { return []; } });
+  const a = await loadedPanel({ platform: none, purchaseStore: fakeStore(), totalLevels: 60 });
+  assert.equal(a.panel.getBundle()?.kind, 'bundle');
+
+  const offline = Object.assign(
+    fakePlatform({ refreshStatus: { premium_access: false, offline: true } }),
+    { async getOwnedProductIds() { return []; } },
+  );
+  const b = await loadedPanel({ platform: offline, purchaseStore: fakeStore(), totalLevels: 60 });
+  assert.equal(b.panel.getBundle(), null);
+
+  const throwing = Object.assign(fakePlatform(), {
+    async refreshEntitlement() { throw new Error('store down'); },
+    async getOwnedProductIds() { return []; },
+  });
+  const c = await loadedPanel({ platform: throwing, purchaseStore: fakeStore(), totalLevels: 60 });
+  assert.equal(c.panel.getBundle(), null);
+});
+
 test('buying the bundle buys that product only, tells every campaign it was granted and then hides the offer', async () => {
   const gateUi = { ask: async () => 42 };
   const store = fakeStore({ purchase: { outcome: PURCHASE_OUTCOMES.SUCCESS } });
