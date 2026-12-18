@@ -146,6 +146,27 @@ export function needsSettlement(transaction) {
 // an ask in flight is shared by whoever arrives meanwhile.
 const productCaches = new WeakMap();
 
+// Native calls run one at a time per scope. The Android plugin builds a fresh BillingClient inside every call and
+// closes the shared one first, so two calls in flight tear each other down: SERVICE_DISCONNECTED, 5 s setup
+// timeouts and retries that made the Players page take 7 to 15 s (the plugin's own docs warn against concurrent
+// calls). A read that never answers frees the queue after READ_SLOT_MS; a purchase sheet may stay open as long as
+// the player likes, so it holds the slot until it settles.
+const nativeQueues = new WeakMap();
+const READ_SLOT_MS = 30_000;
+const SLOW_METHODS = new Set(['purchaseProduct']);
+function enqueue(scope, method, run) {
+  const previous = nativeQueues.get(scope) ?? Promise.resolve();
+  const result = previous.then(run, run);
+  const slot = SLOW_METHODS.has(method)
+    ? result.then(() => {}, () => {})
+    : Promise.race([
+      result.then(() => {}, () => {}),
+      new Promise((resolve) => { setTimeout(resolve, READ_SLOT_MS).unref?.(); }),
+    ]);
+  nativeQueues.set(scope, slot);
+  return result;
+}
+
 // Diagnostics for the store: every native call is logged with its start, its duration and a short summary of
 // the answer, to the console (Capacitor copies that to Android logcat, release builds too) and to a ring
 // buffer at globalThis.__ffmStoreLog. It carries product ids, prices and timings only: no account or
@@ -161,10 +182,18 @@ export function storeLog(message, scope = globalThis) {
     console.log(`[ffm-store] ${line}`);
   } catch { /* logging never breaks the store */ }
 }
+// fullPrice and the discount are set by Play only on a discounted one-time offer; offerId is null on the base offer.
+// None of these is a token, so they are safe to log.
+const productSummary = (p) => `product ${p.identifier} price=${p.priceString ?? p.price} ${p.currencyCode ?? ''} title="${p.title ?? ''}"`
+  + ` offer=${p.offerId ?? 'base'} fullPrice=${p.fullPrice ?? '-'} discount=${p.discountDisplayInfo?.percentageDiscount ?? '-'}`;
 const summarize = (method, value) => {
   if (method === 'getProduct') {
     const p = value?.product;
-    return p ? `product ${p.identifier} price=${p.priceString ?? p.price} ${p.currencyCode ?? ''} title="${p.title ?? ''}"` : 'no product';
+    return p ? productSummary(p) : 'no product';
+  }
+  if (method === 'getProducts') {
+    const list = Array.isArray(value?.products) ? value.products : [];
+    return `${list.length} products [${list.map(productSummary).join('; ')}]`;
   }
   if (method === 'getPurchases') {
     const list = Array.isArray(value?.purchases) ? value.purchases : [];
@@ -183,19 +212,32 @@ export function createPurchasesPlugin(scope = globalThis) {
       throw new Error('Capacitor NativePurchases is unavailable');
     }
     const bound = plugin[method].bind(plugin);
-    return async (options) => {
-      const started = Date.now();
+    return (options) => {
       const what = `${method}${options?.productIdentifier ? ` ${options.productIdentifier}` : ''}`;
-      storeLog(`-> ${what}`, scope);
-      try {
-        const result = await bound(options);
-        storeLog(`<- ${what} ${Date.now() - started}ms ${summarize(method, result)}`, scope);
-        return result;
-      } catch (error) {
-        storeLog(`!! ${what} ${Date.now() - started}ms ${error?.message ?? error}`, scope);
-        throw error;
-      }
+      return enqueue(scope, method, async () => {
+        const started = Date.now();
+        storeLog(`-> ${what}`, scope);
+        try {
+          const result = await bound(options);
+          storeLog(`<- ${what} ${Date.now() - started}ms ${summarize(method, result)}`, scope);
+          return result;
+        } catch (error) {
+          storeLog(`!! ${what} ${Date.now() - started}ms ${error?.message ?? error}`, scope);
+          throw error;
+        }
+      });
     };
+  };
+  const askOne = async (productId) => {
+    const { product } = await call('getProduct')({
+      productIdentifier: storeId(productId),
+      productType: PRODUCT_TYPE,
+    });
+    return product ? withLogicalId(product) : null;
+  };
+  const cacheProduct = (productId, ask) => {
+    productCache.set(productId, ask);
+    ask.then((product) => { if (!product) productCache.delete(productId); }, () => productCache.delete(productId));
   };
   const isAndroid = () => {
     try { return scope?.Capacitor?.getPlatform?.() === 'android'; } catch { return false; }
@@ -219,18 +261,31 @@ export function createPurchasesPlugin(scope = globalThis) {
       );
     },
     getProduct(productId = PRODUCT_ID) {
-      if (!productCache.has(productId)) {
-        const ask = (async () => {
-          const { product } = await call('getProduct')({
-            productIdentifier: storeId(productId),
-            productType: PRODUCT_TYPE,
-          });
-          return product ? withLogicalId(product) : null;
-        })();
-        productCache.set(productId, ask);
-        ask.then((product) => { if (!product) productCache.delete(productId); }, () => productCache.delete(productId));
-      }
+      if (!productCache.has(productId)) cacheProduct(productId, askOne(productId));
       return productCache.get(productId);
+    },
+    /**
+     * Ask the store for several products in one native call and cache each one, so the page's per-product reads are
+     * answered from the cache. A product the batch does not return, or a failed batch, is asked again on its own
+     * by getProduct() (still one native call at a time). Returns nothing; failures are never thrown.
+     * @param {string[]} [ids] logical product ids, default the whole catalogue
+     */
+    prefetchProducts(ids = CATALOGUE_IDS) {
+      const missing = ids.filter((id) => !productCache.has(id));
+      if (!missing.length) return;
+      const batch = (async () => {
+        const { products } = await call('getProducts')({
+          productIdentifiers: missing.map(storeId),
+          productType: PRODUCT_TYPE,
+        });
+        return Array.isArray(products) ? products : [];
+      })();
+      batch.catch(() => {});
+      for (const id of missing) {
+        // The first offer per product, like the plugin's own single-product read.
+        cacheProduct(id, batch.then((list) => list.find((p) => p?.identifier === storeId(id)) ?? null)
+          .then((product) => product ?? askOne(id), () => askOne(id)));
+      }
     },
     async purchaseProduct(productId = PRODUCT_ID) {
       return withLogicalId(await call('purchaseProduct')({
@@ -240,7 +295,15 @@ export function createPurchasesPlugin(scope = globalThis) {
       }));
     },
     async getPurchases() {
-      const { purchases } = await call('getPurchases')({ productType: PRODUCT_TYPE });
+      let answer;
+      try {
+        answer = await call('getPurchases')({ productType: PRODUCT_TYPE });
+      } catch (error) {
+        // The billing service can drop between its setup and the query; one more try on a fresh connection.
+        if (!/disconnect/i.test(`${error?.code ?? ''} ${error?.message ?? ''}`)) throw error;
+        answer = await call('getPurchases')({ productType: PRODUCT_TYPE });
+      }
+      const { purchases } = answer;
       return Array.isArray(purchases) ? purchases.map(withLogicalId) : [];
     },
     async restorePurchases() {

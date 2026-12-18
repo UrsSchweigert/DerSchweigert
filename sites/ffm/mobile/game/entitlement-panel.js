@@ -417,6 +417,7 @@ export function createEntitlementPanel({
       status = next;
       // The store answers one call at a time slowly on Android (each opens or waits on the billing
       // connection), so every independent read starts together instead of queueing behind the last.
+      ownershipUnknown = false;
       const ownedRead = sellsCampaign2 ? readOwnedIds() : Promise.resolve([]);
       const [, queried] = await Promise.all([
         computeFreeCount(),
@@ -446,8 +447,11 @@ export function createEntitlementPanel({
   }
 
   // Owned and price of Campaign II; a store that cannot answer leaves it offered, without a price.
+  // A failed read is remembered (ownershipUnknown) because "owns nothing" and "could not ask" must not look alike:
+  // which bundle is offered depends on it, and a player who owns a campaign must not be offered the full bundle.
+  let ownershipUnknown = false;
   async function readOwnedIds() {
-    try { return (await platform.getOwnedProductIds({ fresh: true })) ?? []; } catch { return []; }
+    try { return (await platform.getOwnedProductIds({ fresh: true })) ?? []; } catch { ownershipUnknown = true; return []; }
   }
 
   async function readCampaign2(ownedRead = readOwnedIds()) {
@@ -470,7 +474,7 @@ export function createEntitlementPanel({
   // tell the two apart, so the app does. A store that cannot give the price still offers it, without one.
   async function readBundle() {
     bundle = null;
-    if (!sellsCampaign2 || !campaign2 || !angles) return;
+    if (!sellsCampaign2 || !campaign2 || !angles || ownershipUnknown) return;
     const owned = [status?.premium_access === true, campaign2.owned, angles.owned].filter(Boolean).length;
     if (owned > 1) return;
     const kind = owned === 0 ? 'bundle' : 'completion';

@@ -89,7 +89,7 @@ function warmStore() {
   warmed = true;
   storeLog('launch warm-up: ownership and prices');
   refreshOwned().catch(() => {});
-  for (const id of CATALOGUE_IDS) nativePurchases.getProduct(id).catch(() => {});
+  nativePurchases.prefetchProducts(CATALOGUE_IDS);
 }
 
 // level-data.js is generated into www/ at build time, so premium configs are

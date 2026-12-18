@@ -470,6 +470,20 @@ test('the bundle is offered to a player with no campaign, the completion to one 
   }
 });
 
+test('no bundle is offered while ownership could not be read, and the next load offers the right one', async () => {
+  let fail = true;
+  const platform = Object.assign(fakePlatform({ status: { premium_access: true } }), {
+    async getOwnedProductIds() { if (fail) throw new Error('SERVICE_DISCONNECTED'); return []; },
+  });
+  const { panel, view } = await loadedPanel({ platform, purchaseStore: fakeStore(), totalLevels: 60 });
+  // Without this a player who owns a campaign was shown the full bundle after a failed read.
+  assert.equal(panel.getBundle(), null);
+  assert.doesNotMatch(view.markup, /entitlement-bundle|buyBundle/);
+  fail = false;
+  await panel.load();
+  assert.equal(panel.getBundle()?.kind, 'completion');
+});
+
 test('buying the bundle buys that product only, tells every campaign it was granted and then hides the offer', async () => {
   const gateUi = { ask: async () => 42 };
   const store = fakeStore({ purchase: { outcome: PURCHASE_OUTCOMES.SUCCESS } });
