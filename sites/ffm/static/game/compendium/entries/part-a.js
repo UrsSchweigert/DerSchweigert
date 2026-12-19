@@ -17,6 +17,7 @@ export const CONTENT_A = [
         { t: 'h', text: 'Zehner und Einer' },
         { t: 'p', text: 'Zehn Dinge bilden einen Zehner. Was übrig bleibt, sind die Einer. 34 sind 3 Zehner und 4 Einer: 34 = 30 + 4.' },
         { t: 'fig', id: 'tenFrame', args: { frames: 2, filled: 14 }, caption: '14 ist ein voller Zehner und 4 Einer.' },
+        { t: 'fig', id: 'placeValue', args: { heads: ['Zehner', 'Einer'], counts: [3, 4] }, caption: 'Die 34 hat 3 Plättchen bei den Zehnern und 4 bei den Einern.' },
         { t: 'table', head: ['Zahl', 'Zehner', 'Einer'], rows: [['14', '1', '4'], ['27', '2', '7'], ['40', '4', '0'], ['58', '5', '8']],
           caption: 'Bei 40 gibt es keine Einer. Die 0 hält den Platz frei.' },
 
@@ -34,6 +35,7 @@ export const CONTENT_A = [
           'In Fünferschritten: 5, 10, 15, …, 60.',
           'In Zehnerschritten: Nur die Zehnerzahl wächst, die Einer bleiben. Von 23 aus: 33, 43, 53.',
         ] },
+        { t: 'fig', id: 'hundredChart', args: { upTo: 60, step: 5 }, caption: 'Die Fünferschritte enden immer auf 5 oder 0: Sie bilden zwei Spalten.' },
         { t: 'fig', id: 'numberLine', args: { min: 20, max: 50, hops: [{ from: 23, to: 33, label: '+10' }, { from: 33, to: 43, label: '+10' }], marks: [23, 33, 43] },
           caption: 'Zehn Schritte weiter: Die Zehner wachsen, die 3 bleibt.' },
 
@@ -55,6 +57,7 @@ export const CONTENT_A = [
         { t: 'h', text: 'Tens and ones' },
         { t: 'p', text: 'Ten things make one ten. What is left over are the ones. 34 is 3 tens and 4 ones: 34 = 30 + 4.' },
         { t: 'fig', id: 'tenFrame', args: { frames: 2, filled: 14 }, caption: '14 is one full ten and 4 ones.' },
+        { t: 'fig', id: 'placeValue', args: { heads: ['Tens', 'Ones'], counts: [3, 4] }, caption: 'The number 34 has 3 counters in the tens column and 4 in the ones column.' },
         { t: 'table', head: ['Number', 'Tens', 'Ones'], rows: [['14', '1', '4'], ['27', '2', '7'], ['40', '4', '0'], ['58', '5', '8']],
           caption: 'In 40 there are no ones. The 0 keeps the place.' },
 
@@ -72,6 +75,7 @@ export const CONTENT_A = [
           'In steps of five: 5, 10, 15, …, 60.',
           'In steps of ten: only the tens grow, the ones stay. From 23: 33, 43, 53.',
         ] },
+        { t: 'fig', id: 'hundredChart', args: { upTo: 60, step: 5 }, caption: 'Steps of five always end in 5 or 0: they form two columns.' },
         { t: 'fig', id: 'numberLine', args: { min: 20, max: 50, hops: [{ from: 23, to: 33, label: '+10' }, { from: 33, to: 43, label: '+10' }], marks: [23, 33, 43] },
           caption: 'Ten steps on: the tens grow, the 3 stays.' },
 
@@ -310,6 +314,7 @@ export const CONTENT_A = [
         { t: 'p', text: 'Im Spiel steht manchmal ein Fragezeichen: 6 + ? = 10. Du sollst die Zahl finden, die an der Stelle fehlt. Frag dich: „Wie viel fehlt von 6 bis 10?“' },
         { t: 'fig', id: 'numberLine', args: { min: 0, max: 12, hops: [{ from: 6, to: 10, label: '?' }] },
           caption: 'Von 6 bis 10 sind es 4 Schritte. Also ist 6 + 4 = 10.' },
+        { t: 'fig', id: 'balance', args: { left: '? + 4', right: '10', tilt: 0 }, caption: 'Die Waage ist im Gleichgewicht: Links muss genauso viel liegen wie rechts, also ist ? = 6.' },
 
         { t: 'h', text: 'Plus: Ergebnis minus die bekannte Zahl' },
         { t: 'p', text: 'Bei 6 + ? = 10 und bei ? + 4 = 10 rechnest du Minus: 10 − 6 = **4**, und 10 − 4 = **6**.' },
@@ -350,6 +355,7 @@ export const CONTENT_A = [
         { t: 'p', text: 'Sometimes the game shows a question mark: 6 + ? = 10. You have to find the number that is missing. Ask yourself: “How much is missing from 6 to 10?”' },
         { t: 'fig', id: 'numberLine', args: { min: 0, max: 12, hops: [{ from: 6, to: 10, label: '?' }] },
           caption: 'From 6 to 10 is 4 steps. So 6 + 4 = 10.' },
+        { t: 'fig', id: 'balance', args: { left: '? + 4', right: '10', tilt: 0 }, caption: 'The scale is balanced: the left side must hold as much as the right, so ? = 6.' },
 
         { t: 'h', text: 'Plus: the result minus the known number' },
         { t: 'p', text: 'For 6 + ? = 10 and for ? + 4 = 10 you do a minus: 10 − 6 = **4**, and 10 − 4 = **6**.' },
@@ -416,7 +422,7 @@ export const CONTENT_A = [
 
         { t: 'h', text: 'Trick 3: Schwere Aufgaben aus leichten bauen' },
         { t: 'p', text: '6 × 7 kennst du nicht? Nimm 5 × 7 = 35 und noch einmal 7 dazu: 35 + 7 = **42**.' },
-        { t: 'fig', id: 'dotArray', args: { rows: 6, cols: 7 }, caption: '6 Reihen mit je 7: erst 5 Reihen (35), dann noch eine Reihe (7). Zusammen 42.' },
+        { t: 'fig', id: 'areaSplit', args: { a: 6, b: 7, cutA: 5 }, caption: '6 · 7 ist 5 · 7 plus 1 · 7: das Rechteck in zwei Teile geschnitten, 35 und 7.' },
         { t: 'p', text: 'Mal 9: Rechne mal 10 und nimm einmal die Zahl weg. 9 × 6 = 60 − 6 = **54**.' },
         { t: 'p', text: 'Die schwersten Aufgaben lernst du am besten auswendig: 6 × 6 = 36, 6 × 8 = 48, 7 × 7 = 49, 7 × 8 = 56, 8 × 8 = 64.' },
 
@@ -450,7 +456,7 @@ export const CONTENT_A = [
 
         { t: 'h', text: 'Trick 3: Build hard problems from easy ones' },
         { t: 'p', text: 'Don’t know 6 × 7? Take 5 × 7 = 35 and add one more 7: 35 + 7 = **42**.' },
-        { t: 'fig', id: 'dotArray', args: { rows: 6, cols: 7 }, caption: '6 rows of 7: first 5 rows (35), then one more row (7). Together 42.' },
+        { t: 'fig', id: 'areaSplit', args: { a: 6, b: 7, cutA: 5 }, caption: '6 · 7 is 5 · 7 plus 1 · 7: the rectangle cut in two parts, 35 and 7.' },
         { t: 'p', text: 'Times 9: work out times 10 and take away one copy of the number. 9 × 6 = 60 − 6 = **54**.' },
         { t: 'p', text: 'The hardest ones are best learned by heart: 6 × 6 = 36, 6 × 8 = 48, 7 × 7 = 49, 7 × 8 = 56, 8 × 8 = 64.' },
 

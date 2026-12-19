@@ -87,7 +87,7 @@ its own line, `$...$` for a symbol inside a sentence.
 
 ## Figures (the catalogue; `figures.js`)
 
-Use a figure when a picture makes the idea believable, not for decoration. One or two per entry, three at most.
+Use a figure when a picture makes the idea believable, not for decoration. One to three per entry, four where an entry has several ideas that each need one.
 Arguments are numbers (and short labels). A bad or missing argument throws in the test, so you will see it.
 
 | id | args | Shows |
@@ -105,10 +105,25 @@ Arguments are numbers (and short labels). A bad or missing argument throws in th
 | `angle` | `{ deg, text, rightMark }` | One angle, 0-360 degrees, with an arc and a label. |
 | `anglePair` | `{ deg, kind: 'complement' \| 'supplement' }` | A given angle and the missing one (marked `?`). |
 | `triangle` | `{ angles: [a, b, c], labels: [..] }` | A triangle drawn from its angles (they must sum to 180); `labels` replace the degree text at each corner. |
-| `rightTriangle` | `{ opposite, adjacent, hypotenuse, angleText, highlight }` | The right triangle for sin/cos/tan; side labels are short text; `highlight` is 'opposite', 'adjacent' or 'hypotenuse'. |
-| `unitCircle` | `{ deg, cosText, sinText, quadrants }` | The unit circle with the point at `deg` and its cosine and sine. |
+| `rightTriangle` | `{ opposite, adjacent, hypotenuse, angleText, highlight, known }` | The right triangle for sin/cos/tan; side labels are short text; `highlight` (gold) and `known` (green) each name a side: 'opposite', 'adjacent' or 'hypotenuse', so the wanted and the given side can differ in colour. |
+| `unitCircle` | `{ deg, cosText, sinText, quadrants, ref, arc }` | The unit circle with the point at `deg` and its cosine and sine. `ref: true` adds the reference angle β against the x-axis (green arc); `arc: true` marks the arc of length α on the circle (radians). |
+| `hundredChart` | `{ upTo, step, marks }` | The hundred chart 1..`upTo` (at most 100) in rows of ten; every `step`-th number or the listed `marks` shaded: counting in steps, even/odd, the 2-, 5-, 10-times table. |
+| `placeValue` | `{ heads: ['H','Z','E'], counts: [h, t, o] }` | A place-value board with counters per column (at most 9). The headings are short labels: use `H Z E` in German and `H T O` in English. |
+| `balance` | `{ left, right, tilt }` | A balance with a short term on each side, `tilt` -1, 0 or 1 (0 = level): the missing number as an equation. |
+| `areaSplit` | `{ a, b, cutA, cutB }` | An a × b rectangle cut at `cutA` (and optionally `cutB`) with the partial products inside: 13 · 14 = 13 · 10 + 13 · 4, 6 · 7 = 5 · 7 + 1 · 7. |
+| `fractionLine` | `{ d, max, marks: [numerators] }` | A number line 0..`max` in steps of 1/`d`, labelled dots at k/`d`: placing fractions, improper fractions beyond 1. |
+| `improper` | `{ parts, filled }` | Whole bars in `parts` pieces with `filled` shaded across several wholes: 5/4 = 1 1/4. |
+| `fractionProduct` | `{ n1, d1, n2, d2 }` | The unit square for n1/d1 · n2/d2: columns for the first factor, rows for the second, the overlap (gold) is the product. |
+| `pythagoras` | `{ a, b, areas }` | A right triangle with a square on each side; labels `a² b² c²`, or with `areas: true` the area numbers (3, 4 gives 9, 16, 25). |
+| `cube` | `{ n }` | An n × n × n block of small cubes (n up to 6): n³. |
+| `powerBars` | `{ base, upTo }` | Bars for base⁰ .. base^`upTo` drawn to scale, values at the bar ends: how fast powers grow, doubling. |
+| `specialTriangle` | `{ kind: 45 \| 30, labels }` | Half a square (45°) or half an equilateral triangle (30°), the other half dashed. `labels`: `{ leg, hyp }` or `{ short, long, hyp }`, defaults 1, √2 and 1, √3, 2. Also for a diagonal such as 6√2. |
+| `protractor` | `{ deg }` | A protractor (Geodreieck) with a ray at `deg` (0 to 180) on the scale. |
+| `exteriorAngle` | `{ a, c, labels }` | A triangle with its base extended and the exterior angle at B marked; `a` and `c` are the far angles, the exterior angle is `a + c`. `labels` is `[A, C, B, exterior]` texts, e.g. `'?'`. |
+| `rotation` | `{ deg }` | A turn from -360 to 360 degrees with an arrowhead: counter-clockwise is positive, clockwise negative. |
+| `expLog` | `{ base: 2 \| 3 }` | The graphs of base^x and log to that base, mirrored in the dashed line y = x. |
 
-Labels are limited to letters, digits, Greek letters and `° + − = ? · : / ( ) . , √ π ² ³`, at most 24 characters.
+Labels are limited to letters, digits, Greek letters and `° + − = ? · : / ( ) . , √ π ² ³ ⁰¹⁴⁵⁶⁷⁸⁹ ⁻ ˣ ₀-₉`, at most 24 characters.
 If you need a picture that is not in the catalogue, **do not edit `figures.js`**: describe the idea in plain words in
 your report and carry on without it.
 

@@ -26,8 +26,8 @@ export const CONTENT_G = [
         { t: 'math', tex: '\\sin\\alpha=\\frac{a}{c}\\qquad \\cos\\alpha=\\frac{b}{c}\\qquad \\tan\\alpha=\\frac{a}{b}' },
         { t: 'table', head: ['', 'Ausgeschrieben'], rows: [['$\\sin\\alpha$', 'Gegenkathete durch Hypotenuse'], ['$\\cos\\alpha$', 'Ankathete durch Hypotenuse'], ['$\\tan\\alpha$', 'Gegenkathete durch Ankathete']], caption: 'Dieselben Formeln in Worten.' },
         { t: 'p', text: '*Warum nur vom Winkel abhängig?* Zwei rechtwinklige Dreiecke mit demselben Winkel $\\alpha$ sind ähnlich: Das eine ist eine Vergrößerung des anderen. Alle Seiten wachsen um denselben Faktor, also bleiben die Verhältnisse gleich.' },
-        { t: 'fig', id: 'rightTriangle', args: { opposite: '3', adjacent: '4', hypotenuse: '5', angleText: 'α', highlight: 'hypotenuse' },
-          caption: 'Das 3-4-5-Dreieck: Die Hypotenuse (grün) steht im Nenner von Sinus und Kosinus.' },
+        { t: 'fig', id: 'rightTriangle', args: { opposite: '3', adjacent: '4', hypotenuse: '5', angleText: 'α', highlight: 'opposite', known: 'hypotenuse' },
+          caption: 'Das 3-4-5-Dreieck für $\\sin\\alpha$: Die Gegenkathete (Gold) steht im Zähler, die Hypotenuse (Grün) im Nenner.' },
         { t: 'math', tex: '\\sin\\alpha=\\frac{3}{5}\\qquad \\cos\\alpha=\\frac{4}{5}\\qquad \\tan\\alpha=\\frac{3}{4}' },
 
         { t: 'h', text: 'Merkhilfe' },
@@ -76,8 +76,8 @@ export const CONTENT_G = [
         { t: 'math', tex: '\\sin\\alpha=\\frac{a}{c}\\qquad \\cos\\alpha=\\frac{b}{c}\\qquad \\tan\\alpha=\\frac{a}{b}' },
         { t: 'table', head: ['', 'In words'], rows: [['$\\sin\\alpha$', 'opposite over hypotenuse'], ['$\\cos\\alpha$', 'adjacent over hypotenuse'], ['$\\tan\\alpha$', 'opposite over adjacent']], caption: 'The same formulas in words.' },
         { t: 'p', text: '*Why does only the angle matter?* Two right triangles with the same angle $\\alpha$ are similar: one is an enlargement of the other. All sides grow by the same factor, so the ratios stay the same.' },
-        { t: 'fig', id: 'rightTriangle', args: { opposite: '3', adjacent: '4', hypotenuse: '5', angleText: 'α', highlight: 'hypotenuse' },
-          caption: 'The 3-4-5 triangle: the hypotenuse (highlighted) is the denominator of sine and cosine.' },
+        { t: 'fig', id: 'rightTriangle', args: { opposite: '3', adjacent: '4', hypotenuse: '5', angleText: 'α', highlight: 'opposite', known: 'hypotenuse' },
+          caption: 'The 3-4-5 triangle for $\\sin\\alpha$: the opposite side (gold) is the numerator, the hypotenuse (green) the denominator.' },
         { t: 'math', tex: '\\sin\\alpha=\\frac{3}{5}\\qquad \\cos\\alpha=\\frac{4}{5}\\qquad \\tan\\alpha=\\frac{3}{4}' },
 
         { t: 'h', text: 'A memory aid' },
@@ -134,15 +134,15 @@ export const CONTENT_G = [
 
         { t: 'h', text: '45°: das halbe Quadrat' },
         { t: 'p', text: 'Teile ein Quadrat der Seite 1 an der Diagonale. Die Diagonale ist nach Pythagoras $\\sqrt{1^2+1^2}=\\sqrt2$ lang, und die Winkel sind $45^\\circ$, $45^\\circ$ und $90^\\circ$.' },
-        { t: 'fig', id: 'rightTriangle', args: { opposite: '1', adjacent: '1', hypotenuse: '√2', angleText: '45°', highlight: 'hypotenuse' },
-          caption: 'Halbes Quadrat: Beide Katheten sind 1, die Hypotenuse (grün) ist $\\sqrt2$.' },
+        { t: 'fig', id: 'specialTriangle', args: { kind: 45 },
+          caption: 'Halbes Quadrat: Beide Katheten sind 1, die Diagonale (Hypotenuse) ist $\\sqrt2$.' },
         { t: 'math', tex: '\\sin 45^\\circ=\\frac{1}{\\sqrt2}=\\frac{\\sqrt2}{2}\\qquad \\cos 45^\\circ=\\frac{\\sqrt2}{2}\\qquad \\tan 45^\\circ=\\frac11=1' },
         { t: 'p', text: 'Den Nenner $\\sqrt2$ machst du rational, indem du mit $\\sqrt2$ erweiterst: $\\frac{1}{\\sqrt2}=\\frac{\\sqrt2}{\\sqrt2\\cdot\\sqrt2}=\\frac{\\sqrt2}{2}$. Im Spiel steht der Wert immer in dieser Form.' },
 
         { t: 'h', text: '30° und 60°: das halbe gleichseitige Dreieck' },
         { t: 'p', text: 'Ein gleichseitiges Dreieck mit der Seite 2 hat drei Winkel zu $60^\\circ$. Die Höhe halbiert die Grundseite und den oberen Winkel. Es entsteht ein rechtwinkliges Dreieck mit den Winkeln $30^\\circ$, $60^\\circ$, $90^\\circ$ und den Seiten 1 (kurze Kathete), 2 (Hypotenuse) und nach Pythagoras $\\sqrt{2^2-1^2}=\\sqrt3$ (lange Kathete).' },
-        { t: 'fig', id: 'rightTriangle', args: { opposite: '1', adjacent: '√3', hypotenuse: '2', angleText: '30°', highlight: 'opposite' },
-          caption: 'Halbes gleichseitiges Dreieck: Die kurze Kathete (grün) liegt dem $30^\\circ$-Winkel gegenüber.' },
+        { t: 'fig', id: 'specialTriangle', args: { kind: 30 },
+          caption: 'Halbes gleichseitiges Dreieck (das gestrichelte Spiegelbild ergänzt es zum gleichseitigen Dreieck der Seite 2): Die kurze Kathete 1 liegt dem $30^\\circ$-Winkel gegenüber.' },
         { t: 'math', tex: '\\sin 30^\\circ=\\frac12\\qquad \\cos 30^\\circ=\\frac{\\sqrt3}{2}\\qquad \\tan 30^\\circ=\\frac{1}{\\sqrt3}=\\frac{\\sqrt3}{3}' },
         { t: 'p', text: 'Der andere spitze Winkel ist $60^\\circ$. Dort sind Gegen- und Ankathete vertauscht:' },
         { t: 'math', tex: '\\sin 60^\\circ=\\frac{\\sqrt3}{2}\\qquad \\cos 60^\\circ=\\frac12\\qquad \\tan 60^\\circ=\\frac{\\sqrt3}{1}=\\sqrt3' },
@@ -187,15 +187,15 @@ export const CONTENT_G = [
 
         { t: 'h', text: '45°: half a square' },
         { t: 'p', text: 'Cut a square of side 1 along its diagonal. By Pythagoras the diagonal is $\\sqrt{1^2+1^2}=\\sqrt2$ long, and the angles are $45^\\circ$, $45^\\circ$ and $90^\\circ$.' },
-        { t: 'fig', id: 'rightTriangle', args: { opposite: '1', adjacent: '1', hypotenuse: '√2', angleText: '45°', highlight: 'hypotenuse' },
-          caption: 'Half a square: both legs are 1, the hypotenuse (highlighted) is $\\sqrt2$.' },
+        { t: 'fig', id: 'specialTriangle', args: { kind: 45 },
+          caption: 'Half a square: both legs are 1, the diagonal (hypotenuse) is $\\sqrt2$.' },
         { t: 'math', tex: '\\sin 45^\\circ=\\frac{1}{\\sqrt2}=\\frac{\\sqrt2}{2}\\qquad \\cos 45^\\circ=\\frac{\\sqrt2}{2}\\qquad \\tan 45^\\circ=\\frac11=1' },
         { t: 'p', text: 'You rationalize the denominator by multiplying top and bottom by $\\sqrt2$: $\\frac{1}{\\sqrt2}=\\frac{\\sqrt2}{\\sqrt2\\cdot\\sqrt2}=\\frac{\\sqrt2}{2}$. The game always writes the value in this form.' },
 
         { t: 'h', text: '30° and 60°: half an equilateral triangle' },
         { t: 'p', text: 'An equilateral triangle of side 2 has three angles of $60^\\circ$. Its altitude halves the base and the top angle. This leaves a right triangle with angles $30^\\circ$, $60^\\circ$, $90^\\circ$ and sides 1 (short leg), 2 (hypotenuse) and, by Pythagoras, $\\sqrt{2^2-1^2}=\\sqrt3$ (long leg).' },
-        { t: 'fig', id: 'rightTriangle', args: { opposite: '1', adjacent: '√3', hypotenuse: '2', angleText: '30°', highlight: 'opposite' },
-          caption: 'Half an equilateral triangle: the short leg (highlighted) is opposite the $30^\\circ$ angle.' },
+        { t: 'fig', id: 'specialTriangle', args: { kind: 30 },
+          caption: 'Half an equilateral triangle (the dashed mirror image completes it to an equilateral triangle of side 2): the short leg 1 is opposite the $30^\\circ$ angle.' },
         { t: 'math', tex: '\\sin 30^\\circ=\\frac12\\qquad \\cos 30^\\circ=\\frac{\\sqrt3}{2}\\qquad \\tan 30^\\circ=\\frac{1}{\\sqrt3}=\\frac{\\sqrt3}{3}' },
         { t: 'p', text: 'The other acute angle is $60^\\circ$. There the opposite and adjacent legs trade places:' },
         { t: 'math', tex: '\\sin 60^\\circ=\\frac{\\sqrt3}{2}\\qquad \\cos 60^\\circ=\\frac12\\qquad \\tan 60^\\circ=\\frac{\\sqrt3}{1}=\\sqrt3' },
@@ -263,8 +263,8 @@ export const CONTENT_G = [
 
         { t: 'h', text: 'Eine Seite berechnen' },
         { t: 'p', text: 'Beispiel: $\\alpha=30^\\circ$, Hypotenuse $12$. Gesucht ist die Gegenkathete $x$. Gegenkathete und Hypotenuse gehören zum Sinus.' },
-        { t: 'fig', id: 'rightTriangle', args: { opposite: 'x', adjacent: '', hypotenuse: '12', angleText: '30°', highlight: 'opposite' },
-          caption: 'Gegeben: Hypotenuse 12 und $30^\\circ$. Gesucht: die Gegenkathete $x$ (grün).' },
+        { t: 'fig', id: 'rightTriangle', args: { opposite: 'x', adjacent: '', hypotenuse: '12', angleText: '30°', highlight: 'opposite', known: 'hypotenuse' },
+          caption: 'Gegeben: Hypotenuse 12 und $30^\\circ$. Gesucht: die Gegenkathete $x$ (Gold). Gegeben: die Hypotenuse (Grün).' },
         { t: 'math', tex: '\\sin 30^\\circ=\\frac{x}{12}\\;\\Rightarrow\\; x=12\\cdot\\sin 30^\\circ=12\\cdot\\frac12=6' },
         { t: 'p', text: 'Steht die gesuchte Seite im **Nenner**, dividierst du. Beispiel: $\\alpha=30^\\circ$, Gegenkathete $5$, gesucht ist die Hypotenuse $h$:' },
         { t: 'math', tex: '\\sin 30^\\circ=\\frac{5}{h}\\;\\Rightarrow\\; h=\\frac{5}{\\sin 30^\\circ}=\\frac{5}{1/2}=10' },
@@ -274,8 +274,8 @@ export const CONTENT_G = [
 
         { t: 'h', text: 'Einen Winkel berechnen' },
         { t: 'p', text: 'Aus $\\sin\\alpha=\\frac35$ folgt $\\alpha=\\sin^{-1}\\!\\left(\\frac35\\right)$, gelesen „Arkussinus von $\\frac35$“. Die Umkehrfunktion macht aus dem Verhältnis wieder den Winkel. Entsprechend gibt es $\\cos^{-1}$ und $\\tan^{-1}$.' },
-        { t: 'fig', id: 'rightTriangle', args: { opposite: '3', adjacent: '4', hypotenuse: '5', angleText: 'α', highlight: 'opposite' },
-          caption: 'Im 3-4-5-Dreieck ist $\\sin\\alpha=\\frac35$ und $\\tan\\alpha=\\frac34$.' },
+        { t: 'fig', id: 'rightTriangle', args: { opposite: '3', adjacent: '4', hypotenuse: '5', angleText: 'α', highlight: 'opposite', known: 'hypotenuse' },
+          caption: 'Im 3-4-5-Dreieck ist $\\sin\\alpha=\\frac35$ (Gold durch Grün) und $\\tan\\alpha=\\frac34$.' },
         { t: 'list', items: [
           'Exakte Werte kennst du aus der Tabelle: $\\sin^{-1}\\!\\left(\\frac12\\right)=30^\\circ$, $\\sin^{-1}\\!\\left(\\frac{\\sqrt2}{2}\\right)=45^\\circ$, $\\cos^{-1}\\!\\left(\\frac{\\sqrt3}{2}\\right)=30^\\circ$, $\\tan^{-1}(1)=45^\\circ$.',
           'Im 3-4-5-Dreieck: $\\sin^{-1}\\!\\left(\\frac35\\right)\\approx 36{,}87^\\circ\\approx 37^\\circ$ und $\\cos^{-1}\\!\\left(\\frac35\\right)\\approx 53{,}13^\\circ\\approx 53^\\circ$. Auch $\\tan^{-1}\\!\\left(\\frac34\\right)\\approx 37^\\circ$ und $\\tan^{-1}\\!\\left(\\frac43\\right)\\approx 53^\\circ$.',
@@ -313,8 +313,8 @@ export const CONTENT_G = [
 
         { t: 'h', text: 'Finding a side' },
         { t: 'p', text: 'Example: $\\alpha=30^\\circ$, hypotenuse $12$. Find the opposite side $x$. Opposite and hypotenuse go with the sine.' },
-        { t: 'fig', id: 'rightTriangle', args: { opposite: 'x', adjacent: '', hypotenuse: '12', angleText: '30°', highlight: 'opposite' },
-          caption: 'Given: hypotenuse 12 and $30^\\circ$. Wanted: the opposite side $x$ (highlighted).' },
+        { t: 'fig', id: 'rightTriangle', args: { opposite: 'x', adjacent: '', hypotenuse: '12', angleText: '30°', highlight: 'opposite', known: 'hypotenuse' },
+          caption: 'Given: hypotenuse 12 and $30^\\circ$. Wanted: the opposite side $x$ (gold). Given: the hypotenuse (green).' },
         { t: 'math', tex: '\\sin 30^\\circ=\\frac{x}{12}\\;\\Rightarrow\\; x=12\\cdot\\sin 30^\\circ=12\\cdot\\frac12=6' },
         { t: 'p', text: 'If the wanted side is in the **denominator**, you divide. Example: $\\alpha=30^\\circ$, opposite side $5$, find the hypotenuse $h$:' },
         { t: 'math', tex: '\\sin 30^\\circ=\\frac{5}{h}\\;\\Rightarrow\\; h=\\frac{5}{\\sin 30^\\circ}=\\frac{5}{1/2}=10' },
@@ -324,8 +324,8 @@ export const CONTENT_G = [
 
         { t: 'h', text: 'Finding an angle' },
         { t: 'p', text: 'From $\\sin\\alpha=\\frac35$ it follows that $\\alpha=\\sin^{-1}\\!\\left(\\frac35\\right)$, read “inverse sine of $\\frac35$” (also written arcsin). The inverse function turns the ratio back into the angle. There are also $\\cos^{-1}$ and $\\tan^{-1}$.' },
-        { t: 'fig', id: 'rightTriangle', args: { opposite: '3', adjacent: '4', hypotenuse: '5', angleText: 'α', highlight: 'opposite' },
-          caption: 'In the 3-4-5 triangle, $\\sin\\alpha=\\frac35$ and $\\tan\\alpha=\\frac34$.' },
+        { t: 'fig', id: 'rightTriangle', args: { opposite: '3', adjacent: '4', hypotenuse: '5', angleText: 'α', highlight: 'opposite', known: 'hypotenuse' },
+          caption: 'In the 3-4-5 triangle, $\\sin\\alpha=\\frac35$ (gold over green) and $\\tan\\alpha=\\frac34$.' },
         { t: 'list', items: [
           'You know exact values from the table: $\\sin^{-1}\\!\\left(\\frac12\\right)=30^\\circ$, $\\sin^{-1}\\!\\left(\\frac{\\sqrt2}{2}\\right)=45^\\circ$, $\\cos^{-1}\\!\\left(\\frac{\\sqrt3}{2}\\right)=30^\\circ$, $\\tan^{-1}(1)=45^\\circ$.',
           'In the 3-4-5 triangle: $\\sin^{-1}\\!\\left(\\frac35\\right)\\approx 36.87^\\circ\\approx 37^\\circ$ and $\\cos^{-1}\\!\\left(\\frac35\\right)\\approx 53.13^\\circ\\approx 53^\\circ$. Also $\\tan^{-1}\\!\\left(\\frac34\\right)\\approx 37^\\circ$ and $\\tan^{-1}\\!\\left(\\frac43\\right)\\approx 53^\\circ$.',
@@ -369,8 +369,8 @@ export const CONTENT_G = [
 
         { t: 'h', text: 'Die Idee' },
         { t: 'p', text: 'Der Einheitskreis hat den Radius 1 und damit den Umfang $2\\pi$. Ein Winkel $\\alpha$ schneidet aus ihm einen Bogen heraus. Die **Länge dieses Bogens** ist das Bogenmaß von $\\alpha$ (die Einheit heißt Radiant, rad; sie wird meist weggelassen). Der halbe Kreis hat den Bogen $\\pi$, der Viertelkreis $\\frac{\\pi}{2}$.' },
-        { t: 'fig', id: 'angle', args: { deg: 60, text: '60° = π/3', rightMark: false },
-          caption: 'Der Winkel $60^\\circ$ ist ein Sechstel des Vollwinkels. Sein Bogen auf dem Einheitskreis ist $\\frac{2\\pi}{6}=\\frac{\\pi}{3}$ lang.' },
+        { t: 'fig', id: 'unitCircle', args: { deg: 60, cosText: '1/2', sinText: '√3/2', quadrants: false, arc: true },
+          caption: 'Der Winkel $60^\\circ$ ist ein Sechstel des Vollwinkels. Der markierte Bogen auf dem Einheitskreis ist $\\frac{2\\pi}{6}=\\frac{\\pi}{3}$ lang.' },
 
         { t: 'h', text: 'Umrechnen' },
         { t: 'math', tex: '\\pi\\;\\widehat{=}\\;180^\\circ\\qquad \\alpha_{\\mathrm{rad}}=\\alpha_{\\mathrm{deg}}\\cdot\\frac{\\pi}{180}\\qquad \\alpha_{\\mathrm{deg}}=\\alpha_{\\mathrm{rad}}\\cdot\\frac{180}{\\pi}' },
@@ -409,8 +409,8 @@ export const CONTENT_G = [
 
         { t: 'h', text: 'The idea' },
         { t: 'p', text: 'The unit circle has radius 1, so its circumference is $2\\pi$. An angle $\\alpha$ cuts an arc out of it. The **length of that arc** is the radian measure of $\\alpha$ (the unit is the radian, rad; it is usually left out). A half circle has arc $\\pi$, a quarter circle $\\frac{\\pi}{2}$.' },
-        { t: 'fig', id: 'angle', args: { deg: 60, text: '60° = π/3', rightMark: false },
-          caption: 'The angle $60^\\circ$ is one sixth of a full turn. Its arc on the unit circle has length $\\frac{2\\pi}{6}=\\frac{\\pi}{3}$.' },
+        { t: 'fig', id: 'unitCircle', args: { deg: 60, cosText: '1/2', sinText: '√3/2', quadrants: false, arc: true },
+          caption: 'The angle $60^\\circ$ is one sixth of a full turn. The marked arc on the unit circle has length $\\frac{2\\pi}{6}=\\frac{\\pi}{3}$.' },
 
         { t: 'h', text: 'Converting' },
         { t: 'math', tex: '\\pi\\;\\widehat{=}\\;180^\\circ\\qquad \\alpha_{\\mathrm{rad}}=\\alpha_{\\mathrm{deg}}\\cdot\\frac{\\pi}{180}\\qquad \\alpha_{\\mathrm{deg}}=\\alpha_{\\mathrm{rad}}\\cdot\\frac{180}{\\pi}' },
@@ -463,8 +463,8 @@ export const CONTENT_G = [
 
         { t: 'h', text: 'Warum der Punkt (cos α | sin α) ist' },
         { t: 'p', text: 'Zeichne vom Mittelpunkt zum Punkt $P$ auf dem Kreis. Das ist die Hypotenuse mit der Länge 1. Das Lot von $P$ auf die waagerechte Achse bildet ein rechtwinkliges Dreieck: Die Ankathete ist $\\cos\\alpha$ lang, die Gegenkathete $\\sin\\alpha$, denn bei Hypotenuse 1 ist $\\sin\\alpha=\\frac{\\text{Gegenk.}}{1}$. Daraus folgt auch $\\sin^2\\alpha+\\cos^2\\alpha=1$ (Pythagoras).' },
-        { t: 'fig', id: 'unitCircle', args: { deg: 150, cosText: '−√3/2', sinText: '1/2', quadrants: true },
-          caption: 'Bei $150^\\circ$ liegt der Punkt im II. Quadranten: Der Kosinus (waagerecht) ist negativ, der Sinus (senkrecht) positiv.' },
+        { t: 'fig', id: 'unitCircle', args: { deg: 150, cosText: '−√3/2', sinText: '1/2', quadrants: true, ref: true },
+          caption: 'Bei $150^\\circ$ liegt der Punkt im II. Quadranten: Kosinus (waagerecht) negativ, Sinus (senkrecht) positiv. Der grüne Bogen $\\beta=180^\\circ-150^\\circ=30^\\circ$ ist der Bezugswinkel.' },
 
         { t: 'h', text: 'Die vier Quadranten und die Vorzeichen' },
         { t: 'p', text: 'Die Quadranten zählst du **gegen den Uhrzeigersinn** ab dem rechten oberen Feld. Winkel auf den Achsen ($0^\\circ$, $90^\\circ$, $180^\\circ$, $270^\\circ$) gehören zu keinem Quadranten.' },
@@ -483,8 +483,8 @@ export const CONTENT_G = [
           rows: [['I', '$\\beta=\\alpha$'], ['II', '$\\beta=180^\\circ-\\alpha$'], ['III', '$\\beta=\\alpha-180^\\circ$'], ['IV', '$\\beta=360^\\circ-\\alpha$']],
           caption: 'So findest du den Bezugswinkel. Umgekehrt: $\\alpha=180^\\circ-\\beta$ in II, $180^\\circ+\\beta$ in III und $360^\\circ-\\beta$ in IV.' },
         { t: 'p', text: 'Beispiel: $\\sin 210^\\circ$. Der Winkel liegt im III. Quadranten, der Bezugswinkel ist $210^\\circ-180^\\circ=30^\\circ$. Der Betrag ist $\\sin 30^\\circ=\\frac12$, der Sinus ist im III. Quadranten negativ: $\\sin 210^\\circ=-\\frac12$.' },
-        { t: 'fig', id: 'unitCircle', args: { deg: 225, cosText: '−√2/2', sinText: '−√2/2', quadrants: true },
-          caption: 'Bei $225^\\circ$ (III. Quadrant, Bezugswinkel $45^\\circ$) sind beide Koordinaten negativ.' },
+        { t: 'fig', id: 'unitCircle', args: { deg: 225, cosText: '−√2/2', sinText: '−√2/2', quadrants: true, ref: true },
+          caption: 'Bei $225^\\circ$ (III. Quadrant) ist der Bezugswinkel (grün) $225^\\circ-180^\\circ=45^\\circ$, beide Koordinaten sind negativ.' },
 
         { t: 'h', text: 'Alle exakten Werte rundherum' },
         { t: 'table', head: ['$\\alpha$', '$\\sin\\alpha$', '$\\cos\\alpha$', '$\\alpha$', '$\\sin\\alpha$', '$\\cos\\alpha$'],
@@ -529,8 +529,8 @@ export const CONTENT_G = [
 
         { t: 'h', text: 'Why the point is (cos α | sin α)' },
         { t: 'p', text: 'Draw from the center to the point $P$ on the circle. That is the hypotenuse, with length 1. Dropping a perpendicular from $P$ to the horizontal axis makes a right triangle: the adjacent side has length $\\cos\\alpha$, the opposite side $\\sin\\alpha$, because with hypotenuse 1 we get $\\sin\\alpha=\\frac{\\text{opposite}}{1}$. This also gives $\\sin^2\\alpha+\\cos^2\\alpha=1$ (Pythagoras).' },
-        { t: 'fig', id: 'unitCircle', args: { deg: 150, cosText: '−√3/2', sinText: '1/2', quadrants: true },
-          caption: 'At $150^\\circ$ the point is in quadrant II: the cosine (horizontal) is negative, the sine (vertical) positive.' },
+        { t: 'fig', id: 'unitCircle', args: { deg: 150, cosText: '−√3/2', sinText: '1/2', quadrants: true, ref: true },
+          caption: 'At $150^\\circ$ the point is in quadrant II: cosine (horizontal) negative, sine (vertical) positive. The green arc $\\beta=180^\\circ-150^\\circ=30^\\circ$ is the reference angle.' },
 
         { t: 'h', text: 'The four quadrants and the signs' },
         { t: 'p', text: 'Count the quadrants **counterclockwise**, starting at the upper right. Angles on the axes ($0^\\circ$, $90^\\circ$, $180^\\circ$, $270^\\circ$) belong to no quadrant.' },
@@ -549,8 +549,8 @@ export const CONTENT_G = [
           rows: [['I', '$\\beta=\\alpha$'], ['II', '$\\beta=180^\\circ-\\alpha$'], ['III', '$\\beta=\\alpha-180^\\circ$'], ['IV', '$\\beta=360^\\circ-\\alpha$']],
           caption: 'How to find the reference angle. Backwards: $\\alpha=180^\\circ-\\beta$ in II, $180^\\circ+\\beta$ in III and $360^\\circ-\\beta$ in IV.' },
         { t: 'p', text: 'Example: $\\sin 210^\\circ$. The angle is in quadrant III, the reference angle is $210^\\circ-180^\\circ=30^\\circ$. The size is $\\sin 30^\\circ=\\frac12$, and the sine is negative in quadrant III: $\\sin 210^\\circ=-\\frac12$.' },
-        { t: 'fig', id: 'unitCircle', args: { deg: 225, cosText: '−√2/2', sinText: '−√2/2', quadrants: true },
-          caption: 'At $225^\\circ$ (quadrant III, reference angle $45^\\circ$) both coordinates are negative.' },
+        { t: 'fig', id: 'unitCircle', args: { deg: 225, cosText: '−√2/2', sinText: '−√2/2', quadrants: true, ref: true },
+          caption: 'At $225^\\circ$ (quadrant III) the reference angle (green) is $225^\\circ-180^\\circ=45^\\circ$, and both coordinates are negative.' },
 
         { t: 'h', text: 'All the exact values all the way round' },
         { t: 'table', head: ['$\\alpha$', '$\\sin\\alpha$', '$\\cos\\alpha$', '$\\alpha$', '$\\sin\\alpha$', '$\\cos\\alpha$'],

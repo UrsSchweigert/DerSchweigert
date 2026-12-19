@@ -130,3 +130,11 @@
 .c-table th, .c-table td { padding: 6px 10px; border: 1px solid #4a5a52; text-align: left; vertical-align: top; }
 .c-table th { background: rgba(181, 154, 74, 0.2); color: #f3e3a8; }
 .c-table caption { caption-side: bottom; padding-top: 6px; color: #c8c8e0; font-size: 0.9rem; text-align: left; }
+
+/* more figures */
+.fig-blue { fill: #4a78b5; stroke: #cfc7a0; stroke-width: 2; }
+.fig-hl2 { stroke: #7fd1a0; stroke-width: 6; stroke-linecap: round; }
+.fig-arclen { fill: none; stroke: #e0b84a; stroke-width: 6; stroke-linecap: round; }
+.fig-cellnum { fill: #e8e8f4; font: 600 11px system-ui, sans-serif; }
+.fig-cellnum.fig-onfill, .fig-hoplabel.fig-onfill { fill: #10281f; }
+.fig-ref { fill: #7fd1a0; }

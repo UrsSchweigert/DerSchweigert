@@ -123,6 +123,28 @@ test('figures refuse non-numbers instead of building markup from them', () => {
   assert.equal(figureSvg('constructor', {}), null);
 });
 
+test('the newer figures draw, stay inside their picture and refuse bad numbers', () => {
+  const samples = [
+    ['hundredChart', { upTo: 60, step: 5 }], ['placeValue', { counts: [2, 4, 7] }], ['balance', { left: '?+4', right: '10', tilt: 0 }],
+    ['areaSplit', { a: 13, b: 14, cutA: 10 }], ['areaSplit', { a: 7, b: 6, cutA: 5, cutB: 3 }], ['fractionLine', { d: 4, max: 2, marks: [1, 3, 6] }],
+    ['improper', { parts: 4, filled: 5 }], ['fractionProduct', { n1: 2, d1: 3, n2: 3, d2: 4 }], ['pythagoras', { a: 3, b: 4 }],
+    ['pythagoras', { a: 5, b: 12, areas: true }], ['cube', { n: 3 }], ['powerBars', { base: 2, upTo: 8 }], ['specialTriangle', { kind: 45 }],
+    ['specialTriangle', { kind: 30, labels: { short: 'a', long: 'a√3', hyp: '2a' } }], ['protractor', { deg: 50 }], ['exteriorAngle', { a: 50, c: 60 }],
+    ['rotation', { deg: -90 }], ['rotation', { deg: 270 }], ['expLog', { base: 2 }], ['expLog', { base: 3 }],
+    ['unitCircle', { deg: 150, ref: true, arc: true }], ['rightTriangle', { opposite: 'a', adjacent: 'b', hypotenuse: 'c', highlight: 'opposite', known: 'hypotenuse' }],
+  ];
+  for (const [id, args] of samples) {
+    const svg = figureSvg(id, args);
+    assert.ok(svg, `${id} exists`);
+    assert.doesNotMatch(svg, /NaN|undefined|Infinity|<script|onerror/, id);
+    assert.match(svg, /role="img" aria-label="[^"]+"/, id);
+  }
+  assert.throws(() => FIGURES.pythagoras({ a: 'x', b: 4 }), RangeError);
+  assert.throws(() => FIGURES.exteriorAngle({ a: 100, c: 90 }), RangeError);
+  assert.throws(() => FIGURES.expLog({ base: 10 }), RangeError);
+  assert.doesNotMatch(FIGURES.balance({ left: '<img onerror=x>', right: '1' }), /<img/);   // the brackets are stripped, what is left is plain text
+});
+
 test('hop labels cannot carry markup', () => {
   const svg = FIGURES.numberLine({ min: 0, max: 10, hops: [{ from: 8, to: 5, label: '<img onerror=x>' }] });
   assert.doesNotMatch(svg, /<img|onerror/);

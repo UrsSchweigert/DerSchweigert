@@ -21,6 +21,8 @@ export const CONTENT_B = [
         { t: 'h', text: 'Trick 1: Zerlegen' },
         { t: 'p', text: 'Zerlege einen Faktor in 10 und den Rest. Dann rechnest du zwei leichte Aufgaben und zählst die Ergebnisse zusammen.' },
         { t: 'math', tex: '13\\cdot14=13\\cdot10+13\\cdot4=130+52=182' },
+        { t: 'fig', id: 'areaSplit', args: { a: 14, b: 13, cutA: 10 },
+          caption: 'Das Rechteck mit 13 Reihen und 14 Spalten, bei 10 durchgeschnitten: $13 \\cdot 10 = 130$ und $13 \\cdot 4 = 52$.' },
         { t: 'p', text: '*Warum funktioniert das?* Ein Rechteck aus 13 Reihen mit je 14 Punkten lässt sich in zwei Teile schneiden: 13 Reihen mit 10 Punkten und 13 Reihen mit 4 Punkten. Zusammen sind es genau so viele Punkte wie vorher.' },
         { t: 'p', text: 'Noch ein Beispiel: $12 \\cdot 15 = 12 \\cdot 10 + 12 \\cdot 5 = 120 + 60 = 180$.' },
 
@@ -67,6 +69,8 @@ export const CONTENT_B = [
         { t: 'h', text: 'Trick 1: Splitting' },
         { t: 'p', text: 'Split one factor into 10 and the rest. Then you do two easy problems and add the results.' },
         { t: 'math', tex: '13\\cdot14=13\\cdot10+13\\cdot4=130+52=182' },
+        { t: 'fig', id: 'areaSplit', args: { a: 14, b: 13, cutA: 10 },
+          caption: 'The rectangle of 13 rows and 14 columns, cut at 10: $13 \\cdot 10 = 130$ and $13 \\cdot 4 = 52$.' },
         { t: 'p', text: '*Why does it work?* A rectangle of 13 rows with 14 dots each can be cut into two pieces: 13 rows of 10 dots and 13 rows of 4 dots. Together they hold exactly as many dots as before.' },
         { t: 'p', text: 'One more example: $12 \\cdot 15 = 12 \\cdot 10 + 12 \\cdot 5 = 120 + 60 = 180$.' },
 
@@ -143,6 +147,8 @@ export const CONTENT_B = [
           '**Zahlen von 11 bis 15:** Zerlege in 10 und den Rest $b$: $(10+b)^2 = 100 + 20b + b^2$. Das ist die erste binomische Formel. $13^2 = 100 + 60 + 9 = 169$ und $14^2 = 100 + 80 + 16 = 196$.',
           '**Vom Nachbarn:** $14^2 = 13^2 + 27 = 169 + 27 = 196$.',
         ] },
+        { t: 'fig', id: 'areaSplit', args: { a: 15, b: 15, cutA: 10, cutB: 10 },
+          caption: 'Das Quadrat $15 \\cdot 15$, bei 10 in beide Richtungen geschnitten: $100 + 50 + 50 + 25 = 225$.' },
 
         { t: 'h', text: 'Wurzeln: rückwärts denken' },
         { t: 'p', text: 'Bei $\\sqrt{196}$ fragst du: Welche Zahl mal sich selbst gibt 196? Die Endziffer hilft: Eine Quadratzahl endet nur auf 0, 1, 4, 5, 6 oder 9, **nie** auf 2, 3, 7 oder 8. Und die Endziffer 6 kommt nur von Zahlen, die auf 4 oder 6 enden. Wegen $10^2 = 100$ und $20^2 = 400$ liegt die Wurzel zwischen 10 und 20. Also ist es 14 oder 16. Wegen $15^2 = 225 > 196$ ist es 14.' },
@@ -182,6 +188,8 @@ export const CONTENT_B = [
           '**Numbers from 11 to 15:** Split into 10 and the rest $b$: $(10+b)^2 = 100 + 20b + b^2$. This is the first binomial formula. $13^2 = 100 + 60 + 9 = 169$ and $14^2 = 100 + 80 + 16 = 196$.',
           '**From the neighbor:** $14^2 = 13^2 + 27 = 169 + 27 = 196$.',
         ] },
+        { t: 'fig', id: 'areaSplit', args: { a: 15, b: 15, cutA: 10, cutB: 10 },
+          caption: 'The square $15 \\cdot 15$, cut at 10 in both directions: $100 + 50 + 50 + 25 = 225$.' },
 
         { t: 'h', text: 'Roots: think backwards' },
         { t: 'p', text: 'For $\\sqrt{196}$ you ask: which number times itself gives 196? The last digit helps: a square number ends only in 0, 1, 4, 5, 6 or 9, **never** in 2, 3, 7 or 8. And the last digit 6 only comes from numbers ending in 4 or 6. Since $10^2 = 100$ and $20^2 = 400$, the root lies between 10 and 20. So it is 14 or 16. Because $15^2 = 225 > 196$, it is 14.' },

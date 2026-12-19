@@ -494,6 +494,15 @@ export const CONTENT_H = [
           "text": "Die **Quersumme** ist die Summe aller Ziffern einer Zahl. Für 4125 ist sie 4 + 1 + 2 + 5 = 12."
         },
         {
+          "t": "fig",
+          "id": "hundredChart",
+          "args": {
+            "upTo": 100,
+            "step": 9
+          },
+          "caption": "Die Vielfachen von 9 liegen auf einer schrägen Linie: Ihre Quersumme ist immer 9 oder 18."
+        },
+        {
           "t": "h",
           "text": "Primzahlen bis 50"
         },
@@ -538,6 +547,16 @@ export const CONTENT_H = [
             "**Mal 9:** Rechne mal 10 minus die Zahl. $9 \\cdot 7 = 70 - 7 = 63$. Die Quersumme des Ergebnisses ist bei der 9er-Reihe bis $9 \\cdot 10$ immer 9: $6 + 3 = 9$.",
             "**Mal 11:** Schreibe die Ziffern auseinander und setze ihre Summe dazwischen. $11 \\cdot 34$: 3, (3 + 4), 4 gibt 374. Ist die Summe größer als 9, trage 1 weiter: $11 \\cdot 78$: 7, (7 + 8 = 15), 8 gibt $7 | 15 | 8 = 858$."
           ]
+        },
+        {
+          "t": "fig",
+          "id": "areaSplit",
+          "args": {
+            "a": 6,
+            "b": 7,
+            "cutA": 5
+          },
+          "caption": "Zerlegetrick: $6\\cdot7=5\\cdot7+1\\cdot7=35+7=42$. Eine Aufgabe, die du nicht kennst, wird aus zwei bekannten."
         },
         {
           "t": "try",
@@ -997,6 +1016,15 @@ export const CONTENT_H = [
           "text": "The **digit sum** is the sum of all the digits of a number. For 4125 it is 4 + 1 + 2 + 5 = 12."
         },
         {
+          "t": "fig",
+          "id": "hundredChart",
+          "args": {
+            "upTo": 100,
+            "step": 9
+          },
+          "caption": "The multiples of 9 lie on a slanting line: their digit sum is always 9 or 18."
+        },
+        {
           "t": "h",
           "text": "Prime numbers up to 50"
         },
@@ -1041,6 +1069,16 @@ export const CONTENT_H = [
             "**Times 9:** multiply by 10 and subtract the number. $9 \\cdot 7 = 70 - 7 = 63$. In the 9 times table up to $9 \\cdot 10$ the digit sum of the answer is always 9: $6 + 3 = 9$.",
             "**Times 11:** spread the digits apart and put their sum between them. $11 \\cdot 34$: 3, (3 + 4), 4 gives 374. If the sum is more than 9, carry the 1: $11 \\cdot 78$: 7, (7 + 8 = 15), 8 gives $7 | 15 | 8 = 858$."
           ]
+        },
+        {
+          "t": "fig",
+          "id": "areaSplit",
+          "args": {
+            "a": 6,
+            "b": 7,
+            "cutA": 5
+          },
+          "caption": "Splitting trick: $6\\cdot7=5\\cdot7+1\\cdot7=35+7=42$. A fact you do not know becomes two you do."
         },
         {
           "t": "try",
@@ -1197,6 +1235,15 @@ export const CONTENT_H = [
             ]
           ],
           "caption": "Jede Zeile gehört zum Exponenten $n$. Die Potenzen von 2 reichen bis $2^{10}=1024$."
+        },
+        {
+          "t": "fig",
+          "id": "powerBars",
+          "args": {
+            "base": 2,
+            "upTo": 6
+          },
+          "caption": "Jeder Balken ist doppelt so lang wie der davor: Potenzen wachsen immer schneller ($2^6=64$)."
         },
         {
           "t": "h",
@@ -1421,6 +1468,14 @@ export const CONTENT_H = [
           "caption": "Lies von links nach rechts: $\\log_2 64=6$, $\\log_3 81$ steht in der Zeile $k=4$ ($3^4=81$) und gleich 4, $\\log_{10} 1000=3$."
         },
         {
+          "t": "fig",
+          "id": "expLog",
+          "args": {
+            "base": 2
+          },
+          "caption": "Die Kurven von $2^x$ und $\\log_2 x$ sind Spiegelbilder an der gestrichelten Linie $y=x$: Logarithmus und Potenz sind Umkehrungen."
+        },
+        {
           "t": "list",
           "items": [
             "Die Zahl in der Tabelle ist das Argument, die Zeile $k$ ist der Logarithmus: $\\log_b(b^k)=k$.",
@@ -1553,6 +1608,15 @@ export const CONTENT_H = [
             ]
           ],
           "caption": "Each row belongs to the exponent $n$. The powers of 2 go up to $2^{10}=1024$."
+        },
+        {
+          "t": "fig",
+          "id": "powerBars",
+          "args": {
+            "base": 2,
+            "upTo": 6
+          },
+          "caption": "Each bar is twice as long as the one before: powers grow faster and faster ($2^6=64$)."
         },
         {
           "t": "h",
@@ -1777,6 +1841,14 @@ export const CONTENT_H = [
           "caption": "Read it from the left: $\\log_2 64=6$, $\\log_3 81$ is in row $k=4$ ($3^4=81$) and equals 4, $\\log_{10} 1000=3$."
         },
         {
+          "t": "fig",
+          "id": "expLog",
+          "args": {
+            "base": 2
+          },
+          "caption": "The curves of $2^x$ and $\\log_2 x$ are mirror images in the dashed line $y=x$: logarithm and power undo each other."
+        },
+        {
           "t": "list",
           "items": [
             "The number in the table is the argument, the row $k$ is the logarithm: $\\log_b(b^k)=k$.",
@@ -1917,18 +1989,6 @@ export const CONTENT_H = [
           "text": "Winkel im Dreieck"
         },
         {
-          "t": "fig",
-          "id": "triangle",
-          "args": {
-            "angles": [
-              50,
-              60,
-              70
-            ]
-          },
-          "caption": "Die drei Winkel eines Dreiecks ergeben zusammen immer $180^\\circ$: $50^\\circ+60^\\circ+70^\\circ=180^\\circ$."
-        },
-        {
           "t": "list",
           "items": [
             "Winkelsumme im Dreieck: $\\alpha+\\beta+\\gamma=180^\\circ$.",
@@ -1955,6 +2015,16 @@ export const CONTENT_H = [
         {
           "t": "math",
           "tex": "a^2+b^2=c^2"
+        },
+        {
+          "t": "fig",
+          "id": "pythagoras",
+          "args": {
+            "a": 3,
+            "b": 4,
+            "areas": true
+          },
+          "caption": "Die Quadrate über den Katheten haben die Flächen 9 und 16, das Quadrat über der Hypotenuse 25: $9+16=25$."
         },
         {
           "t": "p",
@@ -2017,6 +2087,22 @@ export const CONTENT_H = [
             ]
           ],
           "caption": "Beim Tangens für $30^\\circ$ gilt auch $\\frac{\\sqrt3}{3}=\\frac{1}{\\sqrt3}$."
+        },
+        {
+          "t": "fig",
+          "id": "specialTriangle",
+          "args": {
+            "kind": 45
+          },
+          "caption": "Das halbe Quadrat mit Seite 1 hat die Diagonale $\\sqrt2$: daraus folgen die Werte für $45^\\circ$ ($\\sin 45^\\circ=\\frac{1}{\\sqrt2}=\\frac{\\sqrt2}{2}$)."
+        },
+        {
+          "t": "fig",
+          "id": "specialTriangle",
+          "args": {
+            "kind": 30
+          },
+          "caption": "Das halbe gleichseitige Dreieck mit Seite 2 hat die Seiten 1, $\\sqrt3$ und 2: daraus folgen die Werte für $30^\\circ$ und $60^\\circ$."
         },
         {
           "t": "p",
@@ -2132,9 +2218,10 @@ export const CONTENT_H = [
             "deg": 150,
             "cosText": "−√3/2",
             "sinText": "1/2",
-            "quadrants": true
+            "quadrants": true,
+            "ref": true
           },
-          "caption": "Der Punkt für $150^\\circ$ liegt im II. Quadranten: der Kosinus ist negativ, der Sinus positiv."
+          "caption": "Der Punkt für $150^\\circ$ liegt im II. Quadranten, der Referenzwinkel (grün) ist $30^\\circ$: der Kosinus ist negativ, der Sinus positiv."
         },
         {
           "t": "h",
@@ -2218,18 +2305,6 @@ export const CONTENT_H = [
           "text": "Angles in a triangle"
         },
         {
-          "t": "fig",
-          "id": "triangle",
-          "args": {
-            "angles": [
-              50,
-              60,
-              70
-            ]
-          },
-          "caption": "The three angles of a triangle always add up to $180^\\circ$: $50^\\circ+60^\\circ+70^\\circ=180^\\circ$."
-        },
-        {
           "t": "list",
           "items": [
             "Angle sum in a triangle: $\\alpha+\\beta+\\gamma=180^\\circ$.",
@@ -2256,6 +2331,16 @@ export const CONTENT_H = [
         {
           "t": "math",
           "tex": "a^2+b^2=c^2"
+        },
+        {
+          "t": "fig",
+          "id": "pythagoras",
+          "args": {
+            "a": 3,
+            "b": 4,
+            "areas": true
+          },
+          "caption": "The squares on the legs have areas 9 and 16, the square on the hypotenuse 25: $9+16=25$."
         },
         {
           "t": "p",
@@ -2318,6 +2403,22 @@ export const CONTENT_H = [
             ]
           ],
           "caption": "For the tangent of $30^\\circ$, $\\frac{\\sqrt3}{3}=\\frac{1}{\\sqrt3}$ as well."
+        },
+        {
+          "t": "fig",
+          "id": "specialTriangle",
+          "args": {
+            "kind": 45
+          },
+          "caption": "Half a square of side 1 has the diagonal $\\sqrt2$: this gives the values for $45^\\circ$ ($\\sin 45^\\circ=\\frac{1}{\\sqrt2}=\\frac{\\sqrt2}{2}$)."
+        },
+        {
+          "t": "fig",
+          "id": "specialTriangle",
+          "args": {
+            "kind": 30
+          },
+          "caption": "Half an equilateral triangle of side 2 has sides 1, $\\sqrt3$ and 2: this gives the values for $30^\\circ$ and $60^\\circ$."
         },
         {
           "t": "p",
@@ -2433,9 +2534,10 @@ export const CONTENT_H = [
             "deg": 150,
             "cosText": "−√3/2",
             "sinText": "1/2",
-            "quadrants": true
+            "quadrants": true,
+            "ref": true
           },
-          "caption": "The point for $150^\\circ$ is in quadrant II: the cosine is negative, the sine positive."
+          "caption": "The point for $150^\\circ$ is in quadrant II and the reference angle (green) is $30^\\circ$: the cosine is negative, the sine positive."
         },
         {
           "t": "h",

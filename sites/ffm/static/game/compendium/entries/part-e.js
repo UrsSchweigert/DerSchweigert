@@ -22,6 +22,8 @@ export const CONTENT_E = [
         { t: 'h', text: '1. Eine Quadratzahl herausziehen' },
         { t: 'p', text: r`Für nicht negative Zahlen $a$ und $b$ gilt $\sqrt{a\cdot b}=\sqrt a\cdot\sqrt b$. Warum? Beide Seiten sind nicht negativ, und quadriert ergeben beide $a\cdot b$. Du zerlegst also den Radikanden so, dass ein Faktor eine Quadratzahl ist, und ziehst aus ihm die Wurzel.` },
         { t: 'math', tex: r`\sqrt{72}=\sqrt{36\cdot 2}=\sqrt{36}\cdot\sqrt2=6\sqrt2` },
+        { t: 'fig', id: 'specialTriangle', args: { kind: 45, labels: { leg: '6', hyp: '6√2' } },
+          caption: r`Die Diagonale eines Quadrats mit Seite $6$ ist $\sqrt{6^2+6^2}=\sqrt{72}$, und sie ist $6\sqrt2$ lang.` },
         { t: 'p', text: r`Man sagt dazu **teilweises Radizieren**. Du bist fertig, wenn unter der Wurzel **keine Quadratzahl größer als 1** mehr als Faktor steckt. Dann ist $\sqrt{2}$, $\sqrt3$, $\sqrt5$, $\sqrt6$, $\sqrt7$ oder $\sqrt{10}$ nicht weiter zu vereinfachen. Die Zahl $6$ vor der Wurzel heißt **Koeffizient**; $6\sqrt2$ bedeutet $6\cdot\sqrt2$.` },
 
         { t: 'h', text: 'Quadratzahlen als Faktor erkennen' },
@@ -73,6 +75,8 @@ export const CONTENT_E = [
         { t: 'h', text: '1. Pulling out a square factor' },
         { t: 'p', text: r`For non-negative $a$ and $b$ we have $\sqrt{a\cdot b}=\sqrt a\cdot\sqrt b$. Why? Both sides are non-negative and both square to $a\cdot b$. So split the radicand so that one factor is a perfect square, and take the root of that factor.` },
         { t: 'math', tex: r`\sqrt{72}=\sqrt{36\cdot 2}=\sqrt{36}\cdot\sqrt2=6\sqrt2` },
+        { t: 'fig', id: 'specialTriangle', args: { kind: 45, labels: { leg: '6', hyp: '6√2' } },
+          caption: r`The diagonal of a square with side $6$ is $\sqrt{6^2+6^2}=\sqrt{72}$, and it is $6\sqrt2$ long.` },
         { t: 'p', text: r`You are finished when **no perfect square greater than 1** is left as a factor under the root. Then $\sqrt2$, $\sqrt3$, $\sqrt5$, $\sqrt6$, $\sqrt7$ or $\sqrt{10}$ cannot be simplified any more. The $6$ in front is the **coefficient**; $6\sqrt2$ means $6\cdot\sqrt2$.` },
 
         { t: 'h', text: 'Spotting square factors' },
@@ -268,6 +272,8 @@ export const CONTENT_E = [
             ['10', '10, 100, 1000, 10 000, 100 000, 1 000 000'],
           ],
           caption: 'Die Potenzen, die im Spiel vorkommen. Die erste Zahl hat den Exponenten 1, die zweite 2 und so weiter.' },
+        { t: 'fig', id: 'powerBars', args: { base: 2, upTo: 6 },
+          caption: 'Jeder Balken ist doppelt so lang wie der davor: $\log_2$ zählt, wie oft du verdoppelt hast.' },
         { t: 'math', tex: r`\log_5 625=4\qquad 5\cdot5\cdot5\cdot5=625` },
 
         { t: 'h', text: 'Rückwärts: Zahl oder Basis gesucht' },
@@ -279,6 +285,8 @@ export const CONTENT_E = [
         { t: 'math', tex: r`\log_3\frac1{81}=-4\qquad \log_5\frac1{125}=-3\qquad \log_{10}\frac1{10^4}=-4` },
         { t: 'p', text: r`Vorgehen: Finde zuerst, welche Potenz der **Nenner** ist ($8=2^3$), und setze dann ein Minuszeichen davor.` },
 
+        { t: 'fig', id: 'expLog', args: { base: 2 },
+          caption: 'Die Kurve $\log_2 x$ ist die an der gestrichelten Geraden $y=x$ gespiegelte Kurve $2^x$; links von 1 ist sie negativ.' },
         { t: 'h', text: 'Zwei Merksätze' },
         { t: 'list', items: [
           r`$\log_b 1=0$, denn $b^0=1$ (jede Basis hoch 0 ist 1).`,
@@ -325,6 +333,8 @@ export const CONTENT_E = [
             ['10', '10, 100, 1000, 10,000, 100,000, 1,000,000'],
           ],
           caption: 'The powers that occur in the game. The first number has exponent 1, the second 2, and so on.' },
+        { t: 'fig', id: 'powerBars', args: { base: 2, upTo: 6 },
+          caption: 'Each bar is twice as long as the one before: $\log_2$ counts how many times you doubled.' },
         { t: 'math', tex: r`\log_5 625=4\qquad 5\cdot5\cdot5\cdot5=625` },
 
         { t: 'h', text: 'Backwards: number or base missing' },
@@ -336,6 +346,8 @@ export const CONTENT_E = [
         { t: 'math', tex: r`\log_3\frac1{81}=-4\qquad \log_5\frac1{125}=-3\qquad \log_{10}\frac1{10^4}=-4` },
         { t: 'p', text: r`Method: first find which power the **denominator** is ($8=2^3$), then put a minus sign in front.` },
 
+        { t: 'fig', id: 'expLog', args: { base: 2 },
+          caption: 'The curve $\log_2 x$ is the curve $2^x$ mirrored in the dashed line $y=x$; left of 1 it is negative.' },
         { t: 'h', text: 'Two facts to remember' },
         { t: 'list', items: [
           r`$\log_b 1=0$, because $b^0=1$ (any base to the power 0 is 1).`,

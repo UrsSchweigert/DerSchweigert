@@ -22,6 +22,8 @@ export const CONTENT_D = [
         { t: 'p', text: 'Hoch 2 heißt auch „Quadrat“, hoch 3 „Kubik“. Ein Quadrat siehst du: $4^2$ sind 4 Reihen mit je 4 Punkten.' },
         { t: 'fig', id: 'squares', args: { n: 4, markL: true },
           caption: '$4^2=4\\cdot4=16$ Punkte. Von $3^2=9$ auf $4^2=16$ kommen die 7 markierten Punkte dazu.' },
+        { t: 'fig', id: 'cube', args: { n: 3 },
+          caption: '$3^3=3\\cdot3\\cdot3=27$ kleine Würfel: 3 Schichten mit je 3 mal 3.' },
 
         { t: 'h', text: '2. Werte, die du kennen solltest' },
         { t: 'table', head: ['Exponent', 'Basis 2', 'Basis 3', 'Basis 5', 'Basis 10'], rows: [
@@ -38,6 +40,8 @@ export const CONTENT_D = [
           'Zehnerpotenzen: $10^n$ ist eine 1 mit $n$ Nullen.',
         ] },
         { t: 'p', text: '**Trick für Zweierpotenzen:** Jeder Schritt im Exponenten verdoppelt. Wenn du $2^7$ brauchst und $2^5=32$ kennst, rechne $32\\cdot2\\cdot2=128$.' },
+        { t: 'fig', id: 'powerBars', args: { base: 2, upTo: 6 },
+          caption: 'Links stehen die Potenzen von 2, rechts ihre Werte: Jeder Balken ist doppelt so lang wie der darüber.' },
         { t: 'p', text: '**Rückwärts:** Bei $2^{\\,?}=64$ zählst du die Verdopplungen: 2, 4, 8, 16, 32, 64. Das sind 6 Schritte, also $2^6$.' },
 
         { t: 'h', text: '3. Negative Basis und das Vorzeichen' },
@@ -85,6 +89,8 @@ export const CONTENT_D = [
         { t: 'p', text: 'Power 2 is also called “squared”, power 3 “cubed”. You can see a square: $4^2$ is 4 rows of 4 dots.' },
         { t: 'fig', id: 'squares', args: { n: 4, markL: true },
           caption: '$4^2=4\\cdot4=16$ dots. Going from $3^2=9$ to $4^2=16$ adds the 7 marked dots.' },
+        { t: 'fig', id: 'cube', args: { n: 3 },
+          caption: '$3^3=3\\cdot3\\cdot3=27$ small cubes: 3 layers of 3 by 3.' },
 
         { t: 'h', text: '2. Values worth knowing' },
         { t: 'table', head: ['Exponent', 'Base 2', 'Base 3', 'Base 5', 'Base 10'], rows: [
@@ -101,6 +107,8 @@ export const CONTENT_D = [
           'Powers of ten: $10^n$ is a 1 followed by $n$ zeros.',
         ] },
         { t: 'p', text: '**Trick for powers of two:** every step up in the exponent doubles the value. If you need $2^7$ and know $2^5=32$, compute $32\\cdot2\\cdot2=128$.' },
+        { t: 'fig', id: 'powerBars', args: { base: 2, upTo: 6 },
+          caption: 'Powers of 2 on the left, their values on the right: each bar is twice as long as the one above.' },
         { t: 'p', text: '**Backwards:** for $2^{\\,?}=64$ count the doublings: 2, 4, 8, 16, 32, 64. That is 6 steps, so $2^6$.' },
 
         { t: 'h', text: '3. A negative base and the sign' },
@@ -180,6 +188,8 @@ export const CONTENT_D = [
         { t: 'h', text: '3. Wurzeln im Dreieck: Pythagoras' },
         { t: 'p', text: 'Im rechtwinkligen Dreieck gilt $a^2+b^2=c^2$. Die Hypotenuse ist also $c=\\sqrt{a^2+b^2}$. **Erst** die Quadrate, **dann** die Summe, **zuletzt** die Wurzel.' },
         { t: 'math', tex: '\\sqrt{3^2+4^2}=\\sqrt{9+16}=\\sqrt{25}=5' },
+        { t: 'fig', id: 'pythagoras', args: { a: 3, b: 4, areas: true },
+          caption: 'Die Quadrate über den Katheten haben die Flächen 9 und 16. Zusammen sind das 25, die Fläche des Quadrats über der Hypotenuse, also ist ihre Seite $\\sqrt{25}=5$.' },
         { t: 'p', text: 'Diese Tripel gehen glatt auf. Das Spiel verwendet sie:' },
         { t: 'table', head: ['Kathete', 'Kathete', 'Hypotenuse'], rows: [
           ['3', '4', '5'], ['6', '8', '10'], ['5', '12', '13'], ['9', '12', '15'],
@@ -235,6 +245,8 @@ export const CONTENT_D = [
         { t: 'h', text: '3. Roots in a triangle: Pythagoras' },
         { t: 'p', text: 'In a right triangle $a^2+b^2=c^2$. So the hypotenuse is $c=\\sqrt{a^2+b^2}$. **First** the squares, **then** the sum, **last** the root.' },
         { t: 'math', tex: '\\sqrt{3^2+4^2}=\\sqrt{9+16}=\\sqrt{25}=5' },
+        { t: 'fig', id: 'pythagoras', args: { a: 3, b: 4, areas: true },
+          caption: 'The squares on the legs have areas 9 and 16. Together that is 25, the area of the square on the hypotenuse, so its side is $\\sqrt{25}=5$.' },
         { t: 'p', text: 'These triples come out even. The game uses them:' },
         { t: 'table', head: ['Leg', 'Leg', 'Hypotenuse'], rows: [
           ['3', '4', '5'], ['6', '8', '10'], ['5', '12', '13'], ['9', '12', '15'],
@@ -292,6 +304,8 @@ export const CONTENT_D = [
         { t: 'p', text: 'Schreib die Potenzen aus und zähle die Faktoren:' },
         { t: 'math', tex: '2^3\\cdot2^4=(2\\cdot2\\cdot2)\\cdot(2\\cdot2\\cdot2\\cdot2)=2^7=128' },
         { t: 'p', text: 'Es stehen $3+4=7$ Faktoren da. Ganz allgemein sind es $m+n$ Faktoren.' },
+        { t: 'fig', id: 'powerBars', args: { base: 2, upTo: 7 },
+          caption: 'Links die Potenzen von 2, rechts die Werte: $2^3=8$ und $2^4=16$ ergeben $8\\cdot16=128=2^7$. Drei plus vier Schritte sind sieben Schritte.' },
 
         { t: 'h', text: '2. Gleiche Basis teilen' },
         { t: 'p', text: 'Im Bruch kürzt du gleiche Faktoren oben und unten:' },
@@ -340,6 +354,8 @@ export const CONTENT_D = [
         { t: 'p', text: 'Write the powers out and count the factors:' },
         { t: 'math', tex: '2^3\\cdot2^4=(2\\cdot2\\cdot2)\\cdot(2\\cdot2\\cdot2\\cdot2)=2^7=128' },
         { t: 'p', text: 'There are $3+4=7$ factors. In general there are $m+n$ factors.' },
+        { t: 'fig', id: 'powerBars', args: { base: 2, upTo: 7 },
+          caption: 'Powers of 2 on the left, values on the right: $2^3=8$ and $2^4=16$ give $8\\cdot16=128=2^7$. Three steps plus four steps is seven steps.' },
 
         { t: 'h', text: '2. Dividing with the same base' },
         { t: 'p', text: 'In a fraction you cancel equal factors above and below:' },
