@@ -318,20 +318,20 @@ test('the book joins the game\'s modal trap, or it would sit under a level-clear
 
 // ---- the free minute ----------------------------------------------------------------------------
 
-test('the preview is five minutes, and a fresh five minutes start each time the book opens', () => {
-  assert.equal(TRIAL_MS, 300_000);
+test('the preview is one minute, and a fresh one starts each time the book opens', () => {
+  assert.equal(TRIAL_MS, 60_000);
   const timers = [];
   let expired = 0;
   const trial = createTrial({ onExpire: () => { expired++; },
     setTimer: (fn, ms) => { timers.push({ fn, ms, live: true }); return timers.length - 1; },
     clearTimer: id => { timers[id].live = false; } });
   trial.start();
-  assert.equal(timers[0].ms, 300_000);
+  assert.equal(timers[0].ms, 60_000);
   assert.ok(trial.isRunning() && !trial.isExpired());
-  timers[0].fn();                                   // the five minutes run out
+  timers[0].fn();                                   // the free time runs out
   assert.equal(expired, 1);
   assert.ok(!trial.isRunning() && trial.isExpired());
-  trial.start();                                    // opened again: a new five minutes, no longer expired
+  trial.start();                                    // opened again: a new short spell, no longer expired
   assert.ok(trial.isRunning() && !trial.isExpired());
   assert.equal(timers.length, 2);
 });

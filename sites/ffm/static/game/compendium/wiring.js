@@ -77,7 +77,7 @@ export function createCompendiumWiring({ doc = document, t, getLocale, onLocaleC
     resetMisses() { missed = new Map(); },
     /**
      * Fills a card's offer with up to three entries, or hides it. Everyone is offered it: whoever has bought nothing
-     * gets five minutes of preview when they open it (see trial.js).
+     * gets a short free look-up when they open it (see trial.js).
      */
     async offer(id, { campaign, level, nextLevel = false }) {
       const byMisses = [...missed.entries()].sort((a, b) => b[1] - a[1]).map(([k]) => k);

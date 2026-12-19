@@ -77,7 +77,7 @@ export function createCompendium({ doc = document, t, getLocale, getAccess, entr
   }
 
   // The preview time is over: a notice in place of whatever page was open. The titles stay listed (they are
-  // public), the pages do not. Closing and opening the book again starts another five minutes.
+  // public), the pages do not. Closing and opening the book again starts another short spell.
   function showExpired() {
     view = { kind: 'expired' };
     token++;
