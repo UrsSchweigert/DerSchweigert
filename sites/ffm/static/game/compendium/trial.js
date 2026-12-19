@@ -1,8 +1,8 @@
-// The free preview: someone who has bought nothing may browse the compendium for five minutes at a time. The
+// The free preview: someone who has bought nothing may look things up in the compendium for a short while at a time. The
 // clock is only a nudge, not protection (the entries ship in the bundle), so it is plain and forgiving: it
-// starts when the book opens, stops when it closes, and opening it again starts a fresh five minutes.
+// starts when the book opens, stops when it closes, and opening it again starts a fresh short spell.
 
-export const TRIAL_MS = 5 * 60_000;
+export const TRIAL_MS = 60_000;
 
 /**
  * @param {{ms?: number, onExpire: () => void, setTimer?: Function, clearTimer?: Function}} options
@@ -12,7 +12,7 @@ export function createTrial({ ms = TRIAL_MS, onExpire, setTimer = setTimeout, cl
   let handle = null;
   let expired = false;
   return Object.freeze({
-    /** Starts a fresh five minutes. */
+    /** Starts a fresh short spell. */
     start() {
       this.stop();
       expired = false;
