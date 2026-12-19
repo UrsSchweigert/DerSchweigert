@@ -46,13 +46,13 @@ const DICTIONARY = {
   'compendium.searchPlaceholder': { en: 'Search, e.g. minus or fractions', de: 'Suchen, z. B. minus oder Brüche' },
   'compendium.noResults': { en: 'Nothing found. Try another word.', de: 'Nichts gefunden. Probier ein anderes Wort.' },
   'compendium.trialBanner': {
-    en: 'Free preview: one minute at a time. The compendium comes with any campaign or bundle.',
-    de: 'Kostenlose Vorschau: eine Minute am Stück. Das Kompendium gehört zu jeder Kampagne und jedem Paket.',
+    en: 'Free preview: five minutes at a time. The compendium comes with any campaign or bundle.',
+    de: 'Kostenlose Vorschau: fünf Minuten am Stück. Das Kompendium gehört zu jeder Kampagne und jedem Paket.',
   },
   'compendium.trialOverTitle': { en: 'Preview over', de: 'Vorschau beendet' },
   'compendium.trialOver': {
-    en: 'Your free minute is up. With any campaign or bundle the compendium is yours to read as long as you like. You can open it again any time for another free minute.',
-    de: 'Deine kostenlose Minute ist um. Mit jeder Kampagne oder jedem Paket kannst du im Kompendium so lange lesen, wie du willst. Du kannst es jederzeit für eine weitere kostenlose Minute öffnen.',
+    en: 'Your five free minutes are up. With any campaign or bundle the compendium is yours to read as long as you like. You can open it again any time for another five free minutes.',
+    de: 'Deine fünf kostenlosen Minuten sind um. Mit jeder Kampagne oder jedem Paket kannst du im Kompendium so lange lesen, wie du willst. Du kannst es jederzeit für weitere fünf kostenlose Minuten öffnen.',
   },
   'compendium.gradeOne': { en: 'Grade {n}', de: 'Klasse {n}' },
   'compendium.gradeRange': { en: 'Grades {from}–{to}', de: 'Klasse {from}–{to}' },

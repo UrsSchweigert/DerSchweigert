@@ -18,6 +18,7 @@ export function blockText(blocks) {
   const out = { headings: [], body: [] };
   for (const b of blocks ?? []) {
     if (b.t === 'h') out.headings.push(plain(b.text));
+    else if (b.t === 'table') out.body.push(...(b.head ?? []).map(plain), ...(b.rows ?? []).flat().map(plain));
     else if (typeof b.text === 'string') out.body.push(plain(b.text));
     else if (Array.isArray(b.items)) out.body.push(...b.items.map(plain));
     if (typeof b.caption === 'string') out.body.push(plain(b.caption));

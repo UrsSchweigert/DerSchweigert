@@ -70,14 +70,14 @@ export function createCompendiumWiring({ doc = document, t, getLocale, onLocaleC
     open: opts => book.open(opts),
     /** A wrong answer: remember which kind of question it was. */
     noteMiss(problem) {
-      for (const key of new Set([problem?.kind, problem?.base, problem?.operation].filter(k => typeof k === 'string'))) {
-        missed.set(key, (missed.get(key) ?? 0) + 1);
-      }
+      const keys = new Set([problem?.kind, problem?.base, problem?.operation].filter(k => typeof k === 'string'));
+      if (problem?.hidden) keys.add('missing');          // a hidden operand: "6 + ? = 10"
+      for (const key of keys) missed.set(key, (missed.get(key) ?? 0) + 1);
     },
     resetMisses() { missed = new Map(); },
     /**
      * Fills a card's offer with up to three entries, or hides it. Everyone is offered it: whoever has bought nothing
-     * gets a minute of preview when they open it (see trial.js).
+     * gets five minutes of preview when they open it (see trial.js).
      */
     async offer(id, { campaign, level, nextLevel = false }) {
       const byMisses = [...missed.entries()].sort((a, b) => b[1] - a[1]).map(([k]) => k);

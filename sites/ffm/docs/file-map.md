@@ -70,9 +70,9 @@ cannot inject markup. `compendium.test.js` parses every formula with the real Ka
 links and strings exist, so a new entry fails there before it fails in front of a child.
 
 - **Access**: anyone may open it. Any purchase (web subscription, the app's full unlock, or any campaign or bundle
-  product; the rule is `access.js`) reads without limit. Without one, `trial.js` gives a minute at a time: a banner
+  product; the rule is `access.js`) reads without limit. Without one, `trial.js` gives five minutes at a time: a banner
   says so while reading, then a notice replaces the page and only the titles stay listed. Closing and reopening the book
-  starts a fresh minute. The clock is a nudge, not protection (the entries ship in the bundle).
+  starts a fresh five minutes. The clock is a nudge, not protection (the entries ship in the bundle).
 - **KaTeX** is self-hosted in `vendor/katex/` (the site's CSP allows scripts and fonts from its own origin only, and the
   apps are offline-first) and imported on first use. The ESM build is named `katex.esm.js`, not `.mjs`, so every
   web view serves it as JavaScript. To update it, replace `katex.esm.js` with the package's `dist/katex.mjs`,

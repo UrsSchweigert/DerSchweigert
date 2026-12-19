@@ -95,6 +95,17 @@
 .fig-empty { fill: #1a2a24; stroke: #cfc7a0; stroke-width: 2; }
 .fig-soft { fill: #3d7a58; stroke: #cfc7a0; stroke-width: 2; }
 .fig-strong { fill: #e0b84a; stroke: #cfc7a0; stroke-width: 2; }
+.fig-thin { stroke-width: 2 !important; fill: none; }
+.fig-vertex { fill: #f3e3a8; }
+.fig-arc { fill: none; stroke: #e0b84a; stroke-width: 3; }
+.fig-arc2 { stroke: #7fd1a0; }
+.fig-wall { stroke: #cfc7a0; stroke-width: 3; stroke-dasharray: 6 5; }
+.fig-tri { fill: rgba(61, 122, 88, 0.55); stroke: #cfc7a0; stroke-width: 3; stroke-linejoin: round; }
+.fig-tri-side { stroke: #cfc7a0; stroke-width: 4; stroke-linecap: round; }
+.fig-hl { stroke: #e0b84a; stroke-width: 6; stroke-linecap: round; }
+.fig-circle { fill: rgba(26, 42, 36, 0.7); stroke: #cfc7a0; stroke-width: 3; }
+.fig-cos { stroke: #7fd1a0; stroke-width: 4; }
+.fig-quadrant { fill: #8aa79a; font: 700 14px system-ui, sans-serif; }
 
 /* the offer on the level-clear and game-over cards */
 .compendium-offer { margin: 0 0 14px; }
@@ -112,3 +123,10 @@
   .compendium-card { height: 100%; padding: 12px; border-radius: 0; }
   .c-page { font-size: 1rem; }
 }
+
+/* tables */
+.c-table-wrap { margin: 12px 0; overflow-x: auto; }
+.c-table { border-collapse: collapse; width: 100%; font-size: 0.95rem; }
+.c-table th, .c-table td { padding: 6px 10px; border: 1px solid #4a5a52; text-align: left; vertical-align: top; }
+.c-table th { background: rgba(181, 154, 74, 0.2); color: #f3e3a8; }
+.c-table caption { caption-side: bottom; padding-top: 6px; color: #c8c8e0; font-size: 0.9rem; text-align: left; }

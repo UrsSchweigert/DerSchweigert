@@ -76,8 +76,8 @@ export function createCompendium({ doc = document, t, getLocale, getAccess, entr
     body.append(list);
   }
 
-  // The preview minute is over: a notice in place of whatever page was open. The titles stay listed (they are
-  // public), the pages do not. Closing and opening the book again starts another minute.
+  // The preview time is over: a notice in place of whatever page was open. The titles stay listed (they are
+  // public), the pages do not. Closing and opening the book again starts another five minutes.
   function showExpired() {
     view = { kind: 'expired' };
     token++;
@@ -106,7 +106,7 @@ export function createCompendium({ doc = document, t, getLocale, getAccess, entr
   async function showEntry(id) {
     const entry = entryById(id);
     if (!entry) return showList(input.value);
-    if (view.kind === 'expired') return;            // the minute is over; nothing opens until the book is reopened
+    if (view.kind === 'expired') return;            // the preview time is over; nothing opens until the book is reopened
     view = { kind: 'entry', id };
     const mine = ++token;
     title.textContent = titleOf(entry);
@@ -149,9 +149,9 @@ export function createCompendium({ doc = document, t, getLocale, getAccess, entr
     try { granted = (await getAccess())?.granted === true; } catch { granted = false; }
     input.value = query;
     root.style.display = 'flex';
-    // Anyone may read; without a purchase the minute starts now and runs out into showExpired().
+    // Anyone may read; without a purchase the preview clock starts now and runs out into showExpired().
     trial.stop();
-    view = { kind: 'list' };                        // a minute that ran out last time must not block this opening
+    view = { kind: 'list' };                        // a preview that ran out last time must not block this opening
     trialBanner.hidden = granted;
     trialBanner.textContent = t('compendium.trialBanner');
     if (!granted) trial.start();

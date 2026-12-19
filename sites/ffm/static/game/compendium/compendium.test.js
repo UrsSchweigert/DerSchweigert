@@ -2,7 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import katex from './vendor/katex/katex.esm.js';
-import { ENTRIES, entryById } from './entries.js';
+import { ENTRIES, entryById, CONTENT } from './entries.js';
+import { SPEC, SPEC_IDS } from './entries/spec.js';
 import { FIGURES, figureSvg } from './figures.js';
 import { buildIndex, search, fold, blockText } from './search.js';
 import { suggestEntries } from './suggest.js';
@@ -22,20 +23,57 @@ function* textsOf(entry) {
       if (typeof b.caption === 'string') yield b.caption;
       if (typeof b.solution === 'string') yield b.solution;
       for (const item of b.items ?? []) yield item;
+      for (const cell of (b.rows ?? []).flat()) yield cell;
+      // A table's corner header cell is empty on purpose, so only non-empty headers are texts.
+      for (const cell of b.head ?? []) if (cell !== '') yield cell;
     }
   }
 }
 
 test('entries are well formed and their ids are unique', () => {
   assert.equal(new Set(ENTRIES.map(e => e.id)).size, ENTRIES.length);
+  assert.equal(new Set(SPEC_IDS).size, SPEC_IDS.length);
   for (const e of ENTRIES) {
     assert.match(e.id, /^c[0-3]-[a-z0-9-]+$/, e.id);
     assert.ok(e.grade[0] >= 1 && e.grade[1] >= e.grade[0] && e.grade[1] <= 13, `${e.id} grade`);
     assert.ok([0, 1, 2, 3].includes(e.campaign), `${e.id} campaign`);
-    assert.ok(e.title.de, `${e.id} has a German title`);
-    assert.ok(e.keywords.de.length >= 5, `${e.id} needs search words`);
-    assert.ok(e.body.de.length > 0, `${e.id} has a German body`);
-    for (const r of e.related ?? []) if (r.id) assert.ok(entryById(r.id), `${e.id} links to a missing ${r.id}`);
+    assert.ok(e.title.de && e.title.en, `${e.id} has a title in both languages`);
+    for (const lang of LANGS) {
+      assert.ok(e.keywords[lang]?.length >= 8, `${e.id} needs at least 8 ${lang} search words`);
+      assert.ok(e.body[lang]?.length > 4, `${e.id} has a ${lang} body`);
+    }
+    assert.ok(e.related.length >= 2, `${e.id} links to at least two other entries`);
+    for (const r of e.related) assert.ok(SPEC_IDS.includes(r.id), `${e.id} links to unknown ${r.id}`);
+    assert.ok(!e.related.some(r => r.id === e.id), `${e.id} links to itself`);
+  }
+});
+
+test('every entry of the spec has content, and no content lacks a spec', () => {
+  assert.deepEqual(ENTRIES.map(e => e.id), SPEC_IDS, 'missing: ' + SPEC_IDS.filter(id => !entryById(id)).join(', '));
+  for (const c of CONTENT) assert.ok(SPEC_IDS.includes(c.id), `${c.id} is not in entries/spec.js`);
+  assert.equal(new Set(CONTENT.map(c => c.id)).size, CONTENT.length, 'an id has content twice');
+});
+
+test('German and English tell the same story: same blocks, same figures, same tasks', () => {
+  const shape = blocks => blocks.map(b => b.t === 'fig' ? `fig:${b.id}:${JSON.stringify(b.args, (k, v) => typeof v === 'string' && k !== 'kind' && /[a-zäöüß]{3}/i.test(v) ? '' : v)}`  // label words are translated, numbers are not
+    : b.t === 'math' ? `math:${b.tex.replace(/\\text\{[^}]*\}/g, '\\text{}').replace(/\{,\}/g, '.')}`  // words inside \text{} and the decimal comma are translated
+      : b.t === 'table' ? `table:${b.head.length}x${b.rows.length}`
+      : b.t === 'try' ? `try:${b.items.length}` : b.t);
+  for (const e of ENTRIES) {
+    assert.deepEqual(shape(e.body.en), shape(e.body.de), `${e.id}: the English body differs in structure from the German`);
+    const tries = e.body.de.filter(b => b.t === 'try');
+    assert.equal(tries.length, 1, `${e.id} has exactly one try block`);
+    assert.equal(tries[0].items.length, 3, `${e.id} has three try tasks`);
+    assert.equal(e.body.de[0].t, 'lead', `${e.id} starts with a lead`);
+    assert.equal(e.body.en[0].t, 'lead');
+  }
+});
+
+test('no text is left empty or unfinished', () => {
+  for (const e of ENTRIES) for (const text of textsOf(e)) {
+    assert.ok(text.trim().length > 0, `${e.id}: empty text`);
+    assert.doesNotMatch(text, /TODO|FIXME|XXX|lorem|\?\?\?/i, `${e.id}: unfinished text "${text}"`);
+    assert.doesNotMatch(text, /<[a-z/][^>]*>/i, `${e.id}: HTML in text "${text}"`);
   }
 });
 
@@ -96,23 +134,23 @@ const index = buildIndex(ENTRIES);
 const ids = q => search(index, q).map(e => e.id);
 
 test('search finds entries by title, keyword and body, in either language', () => {
-  assert.deepEqual(ids('minus'), ['c1-subtraktion']);
-  assert.deepEqual(ids('Kehrwert'), ['c2-brueche-mal-geteilt']);
-  assert.deepEqual(ids('reciprocal'), ['c2-brueche-mal-geteilt']);
-  assert.deepEqual(ids('subtraction'), ['c1-subtraktion']);
-  assert.deepEqual(ids('umkehraufgabe'), ['c1-subtraktion']);
+  assert.ok(ids('minus').includes('c1-subtraktion'));
+  assert.ok(ids('Kehrwert').includes('c2-brueche-mal-geteilt'));
+  assert.ok(ids('reciprocal').includes('c2-brueche-mal-geteilt'));
+  assert.ok(ids('subtraction').includes('c1-subtraktion'));
+  assert.ok(ids('umkehraufgabe').includes('c1-subtraktion'));
 });
 
 test('search ignores case, accents and ß, and takes word beginnings', () => {
   assert.equal(fold('Brüche ÄÖÜ Straße'), 'bruche aou strasse');
-  assert.deepEqual(ids('BRUCHE'), ['c2-brueche-mal-geteilt']);
-  assert.deepEqual(ids('brüche'), ['c2-brueche-mal-geteilt']);
-  assert.deepEqual(ids('subtrak'), ['c1-subtraktion']);
+  assert.ok(ids('BRUCHE').includes('c2-brueche-mal-geteilt'));
+  assert.deepEqual(ids('brüche'), ids('BRUCHE'));
+  assert.ok(ids('subtrak').includes('c1-subtraktion'));
 });
 
 test('search needs every word, tolerates one typo, and an empty query finds nothing', () => {
-  assert.deepEqual(ids('minus kehrwert'), []);
-  assert.deepEqual(ids('subtraktin'), ['c1-subtraktion']);
+  assert.ok(!ids('minus kehrwert').includes('c1-subtraktion'));
+  assert.ok(ids('subtraktin').includes('c1-subtraktion'));
   assert.deepEqual(ids(''), []);
   assert.deepEqual(ids('   '), []);
   assert.deepEqual(ids('qqqqq'), []);
@@ -129,17 +167,17 @@ test('maths and markup are not searchable text', () => {
 // ---- suggestions ------------------------------------------------------------------------------
 
 test('the level-clear screen offers what the level teaches, and looks one level ahead', () => {
-  assert.deepEqual(suggestEntries(ENTRIES, { campaign: 1, level: 12 }).map(e => e.id), ['c1-subtraktion']);
-  assert.deepEqual(suggestEntries(ENTRIES, { campaign: 1, level: 9 }).map(e => e.id), []);
-  assert.deepEqual(suggestEntries(ENTRIES, { campaign: 1, level: 9, nextLevel: true }).map(e => e.id), ['c1-subtraktion']);
-  assert.deepEqual(suggestEntries(ENTRIES, { campaign: 2, level: 8 }).map(e => e.id), ['c2-brueche-mal-geteilt']);
+  assert.ok(suggestEntries(ENTRIES, { campaign: 1, level: 12 }).map(e => e.id).includes('c1-subtraktion'));
+  assert.ok(!suggestEntries(ENTRIES, { campaign: 1, level: 9 }).map(e => e.id).includes('c1-subtraktion'));
+  assert.ok(suggestEntries(ENTRIES, { campaign: 1, level: 9, nextLevel: true }).map(e => e.id).includes('c1-subtraktion'));
+  assert.ok(suggestEntries(ENTRIES, { campaign: 2, level: 8 }).length > 0);
 });
 
 test('what was missed outranks where the player is, and a campaign never offers another one\'s entries', () => {
   const rank = suggestEntries(ENTRIES, { campaign: 2, level: 30, missed: ['div'] });
-  assert.deepEqual(rank.map(e => e.id), ['c2-brueche-mal-geteilt']);
-  assert.deepEqual(suggestEntries(ENTRIES, { campaign: 3, level: 12, missed: ['-', 'mul'] }), []);
-  assert.deepEqual(suggestEntries(ENTRIES, { campaign: 1, level: 5, missed: ['-'] }).map(e => e.id), ['c1-subtraktion']);
+  assert.equal(rank[0].id, 'c2-brueche-mal-geteilt');
+  assert.ok(suggestEntries(ENTRIES, { campaign: 3, level: 12, missed: ['-', 'mul'] }).every(e => e.campaign === 3));
+  assert.equal(suggestEntries(ENTRIES, { campaign: 1, level: 5, missed: ['-'] })[0].id, 'c1-subtraktion');
   assert.equal(suggestEntries(ENTRIES, { campaign: 1, level: 12, limit: 0 }).length, 0);
 });
 
@@ -258,20 +296,20 @@ test('the book joins the game\'s modal trap, or it would sit under a level-clear
 
 // ---- the free minute ----------------------------------------------------------------------------
 
-test('the preview is one minute, and a fresh minute starts each time the book opens', () => {
-  assert.equal(TRIAL_MS, 60_000);
+test('the preview is five minutes, and a fresh five minutes start each time the book opens', () => {
+  assert.equal(TRIAL_MS, 300_000);
   const timers = [];
   let expired = 0;
   const trial = createTrial({ onExpire: () => { expired++; },
     setTimer: (fn, ms) => { timers.push({ fn, ms, live: true }); return timers.length - 1; },
     clearTimer: id => { timers[id].live = false; } });
   trial.start();
-  assert.equal(timers[0].ms, 60_000);
+  assert.equal(timers[0].ms, 300_000);
   assert.ok(trial.isRunning() && !trial.isExpired());
-  timers[0].fn();                                   // the minute runs out
+  timers[0].fn();                                   // the five minutes run out
   assert.equal(expired, 1);
   assert.ok(!trial.isRunning() && trial.isExpired());
-  trial.start();                                    // opened again: a new minute, no longer expired
+  trial.start();                                    // opened again: a new five minutes, no longer expired
   assert.ok(trial.isRunning() && !trial.isExpired());
   assert.equal(timers.length, 2);
 });

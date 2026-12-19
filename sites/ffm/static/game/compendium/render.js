@@ -77,6 +77,25 @@ export function renderBlocks(doc, into, blocks, { katex = null, labels }) {
         into.append(fig);
         break;
       }
+      case 'table': {
+        const wrap = el(doc, 'div', 'c-table-wrap');
+        const table = el(doc, 'table', 'c-table');
+        if (b.caption) table.append(withText(doc, 'caption', '', b.caption, katex));
+        const head = el(doc, 'thead');
+        const headRow = el(doc, 'tr');
+        for (const cell of b.head) headRow.append(withText(doc, 'th', '', cell, katex));
+        head.append(headRow);
+        const bodyEl = el(doc, 'tbody');
+        for (const row of b.rows) {
+          const tr = el(doc, 'tr');
+          for (const cell of row) tr.append(withText(doc, 'td', '', cell, katex));
+          bodyEl.append(tr);
+        }
+        table.append(head, bodyEl);
+        wrap.append(table);
+        into.append(wrap);
+        break;
+      }
       case 'try': {
         const box = el(doc, 'div', 'c-try');
         box.append(el(doc, 'h3', 'c-h', labels.tryIt));
