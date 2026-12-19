@@ -36,6 +36,14 @@ export const ABILITY_ICONS = Object.freeze([
 export const BUNDLE_FILES = Object.freeze([
   ...REQUIRED_FILES,
   'game/levels.js',
+  // The compendium (book button, overlay, pages) and its self-hosted KaTeX, which entries load on demand.
+  'game/compendium/book.webp',
+  'game/compendium/compendium.js',
+  'game/compendium/compendium.css',
+  'game/compendium/entries.js',
+  'game/compendium/vendor/katex/katex.esm.js',
+  'game/compendium/vendor/katex/katex.min.css',
+  'game/compendium/vendor/katex/fonts/KaTeX_Main-Regular.woff2',
   'game/levels/manifest.json',
   'game/heroes.js',
   'game/heroes/manifest.json',

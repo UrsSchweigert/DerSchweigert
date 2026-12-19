@@ -52,6 +52,7 @@ import { updateHealHold, getHealHoldRatio, isInHealZone } from './heal-hold.js';
 import { generateShapesProblem } from './shapes.js';
 import { buildBadgeMedal, PRACTICE_BADGE_ORDER } from './practice-badge-medals.js';
 import { initI18n, t, toggleLocale, translateServerMessage, onLocaleChange, getLocale } from './i18n.js';
+import { createCompendiumWiring } from './compendium/wiring.js';
 import { initWardenMode } from './boss-run.js';
 import { createGameplayChrome } from './gameplay-chrome.js';
 import { createAbilityBar } from './ability-bar.js';
@@ -528,6 +529,16 @@ document.getElementById('btn-replay-intro')?.addEventListener('click', () => {
 });
 // Nothing to replay while the story is switched off.
 if (!STORY_SCENES_ENABLED) document.getElementById('btn-replay-intro')?.style.setProperty('display', 'none', 'important');
+
+// The compendium: the book left of the story button, and the topic offer on the level-clear and
+// game-over cards (compendium/wiring.js). Whoever has bought any campaign or bundle may open it.
+const compendium = createCompendiumWiring({ t, getLocale, onLocaleChange, platform, registerOverlay: gameplayModalFocus.registerOverlay });
+// `where` null hides the card's offer (practice, Shapes, a won run); otherwise the wiring fills it in.
+function offerCompendium(id, where) {
+  const box = document.getElementById(id);
+  if (box) box.hidden = true;
+  if (where && compendium) compendium.offer(id, where);
+}
 
 // --- Checkout redirect handling ---
 // After Stripe checkout completes, user is redirected back with billing=success
@@ -4185,6 +4196,7 @@ function finishStartLevel(levelIndex, cfg, baselineScore = 0) {
   spawnInterval = SPAWN_INTERVAL_SECONDS;
   answerClock.reset();
   attemptSummary = createAttemptSummary();
+  if (typeof compendium !== 'undefined') compendium?.resetMisses();
   completionFeedback = null;
   lastCastAbility = null;
   state.isShapesMode = practiceRun?.kind === 'shapes';
@@ -5135,6 +5147,7 @@ function handleWrongAnswer({ timeout = false, origin = null } = {}) {
   attemptSummary.recordAnswer(problem, false, { timeout });
   if (typeof noteTrophyAnswer === 'function') noteTrophyAnswer(activeFiend, false);
   if (!practiceRun) rememberMissedProblem(problem, currentLevelIndex);
+  if (!practiceRun && typeof compendium !== 'undefined') compendium?.noteMiss(problem);
   if (practiceRun && !['targeted', 'shapes'].includes(practiceRun.kind)) {
     practiceRun.session.recordAnswer(problem, false, { timeout });
   }
@@ -5727,6 +5740,8 @@ function triggerLevelClear() {
     updateHUDLogoutVisibility();
     profileUI?.refresh();
   });
+  if (typeof offerCompendium === 'function') offerCompendium('level-clear-compendium', !practiceRun && !state.isShapesMode
+    ? { campaign: campaignIdOf(state), level: completedLevelNum, nextLevel: true } : null);
   levelClearOverlay.style.display = 'flex';
   globalThis.ffmScreenFx?.play('levelWon');
   audio.playWinPop?.();
@@ -5822,6 +5837,8 @@ function triggerGameOver(won = false) {
     gameOverOverlay.style.display = 'none';
     returnToTitle();
   };
+  if (typeof offerCompendium === 'function') offerCompendium('game-over-compendium', !practiceRun && !state.isShapesMode && !won
+    ? { campaign: campaignIdOf(state), level: state.level } : null);
   gameOverOverlay.style.display = 'flex';
 }
 

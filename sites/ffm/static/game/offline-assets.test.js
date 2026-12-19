@@ -30,6 +30,10 @@ const BASELINE = Object.freeze({
   'cookie-consent.js': Object.freeze({ urls: 1 }),
   'level-numerals.js': Object.freeze({ urls: 1 }),
   'main.js': Object.freeze({ urls: 1, fetches: 3 }),
+  // KaTeX, vendored. Its 28 `fetch(` are the parser's own token reader (`this.fetch()`), and the 30 URLs are
+  // documentation links in comments and XML namespace names. It opens no connection; the counts are pinned so a
+  // version bump that adds one shows up here.
+  'compendium/vendor/katex/katex.esm.js': Object.freeze({ urls: 30, fetches: 28 }),
   'tracks.json': Object.freeze({ urls: 8 }),
 });
 

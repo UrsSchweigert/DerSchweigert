@@ -1,0 +1,140 @@
+/* The compendium: the book button's overlay, its pages, the figures and the offer on the end screens.
+   The book button copies the story-intro button's frame (styles.css, #top-bar #btn-replay-intro: 44px round,
+   dark glow behind the art) so the two sit side by side as a pair. */
+
+#top-bar #btn-compendium {
+  flex: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%;
+  background: radial-gradient(circle, rgba(9, 20, 17, 0.55), rgba(9, 20, 17, 0) 72%);
+  cursor: pointer; touch-action: manipulation; filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.6));
+}
+#top-bar #btn-compendium:hover { background: radial-gradient(circle, rgba(32, 70, 58, 0.8), rgba(9, 20, 17, 0) 72%); }
+#top-bar #btn-compendium:hover .intro-replay-icon { filter: brightness(1.15); }
+#top-bar #btn-compendium:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
+
+.compendium-overlay { z-index: 960; }                 /* above the top bar (200) and every end screen */
+.compendium-card {
+  display: flex; flex-direction: column;
+  max-width: 760px; height: calc(100% - 24px); padding: 16px 20px 20px;
+  overflow: hidden; border-color: #b59a4a;
+}
+.compendium-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.compendium-head h2 { flex: 1; margin: 0; font-size: 1.25rem; outline: none; }
+.compendium-nav {
+  flex: none; width: 44px; height: 44px; border: 2px solid #b59a4a; border-radius: 50%;
+  background: #20203f; color: #f3e3a8; font-size: 1.5rem; line-height: 1; cursor: pointer; touch-action: manipulation;
+}
+.compendium-nav[hidden] { display: none; }
+.compendium-nav:focus-visible, .c-item:focus-visible, .c-chip:focus-visible, #compendium-search:focus-visible,
+.c-solution summary:focus-visible { outline: 3px solid var(--focus-ring, #ffd34d); outline-offset: 2px; }
+.compendium-search-row { margin-bottom: 10px; }
+.compendium-search-row[hidden] { display: none; }
+#compendium-search {
+  width: 100%; box-sizing: border-box; padding: 10px 12px; font-size: 1rem; /* 16px+ keeps iOS from zooming */
+  border: 2px solid #4040a0; border-radius: 8px; background: #101028; color: #f0f0f0;
+}
+.compendium-body { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding-right: 4px; text-align: left; }
+
+/* the free-preview banner and the notice that replaces the page when the minute is up */
+.compendium-trial { margin: 0 0 8px; padding: 6px 10px; border-left: 4px solid #b59a4a; background: rgba(181, 154, 74, 0.12); border-radius: 4px; color: #e8dcae; font-size: 0.85rem; }
+.compendium-trial[hidden] { display: none; }
+.c-expired { margin: 0 0 16px; padding: 14px; border: 2px solid #b59a4a; border-radius: 10px; background: rgba(181, 154, 74, 0.1); }
+.c-expired .c-h { margin-top: 0; }
+
+/* list */
+.c-list { display: flex; flex-direction: column; gap: 8px; }
+.c-item {
+  box-sizing: border-box; display: flex; flex-direction: column; gap: 2px; width: 100%; padding: 12px 14px; text-align: left;
+  border: 2px solid #4040a0; border-radius: 10px; background: #20203f; color: #f0f0f0; cursor: pointer; font: inherit;
+}
+.c-item:hover { background: #2a2a55; }
+.c-item-locked { cursor: default; opacity: 0.8; }
+.c-item-locked:hover { background: #20203f; }
+.c-item-title { font-weight: 700; font-size: 1.05rem; }
+.c-item-meta { color: #b9b9d6; font-size: 0.85rem; }
+.c-empty, .c-note { color: #c8c8e0; }
+
+/* page */
+.c-page { color: #e8e8f4; line-height: 1.55; font-size: 1.05rem; }
+.c-grade { margin: 0 0 8px; color: #f3e3a8; font-size: 0.85rem; letter-spacing: 0.04em; text-transform: uppercase; }
+.c-lead { font-size: 1.15rem; font-weight: 600; color: #fff; }
+.c-note { padding: 8px 12px; border-left: 4px solid #b59a4a; background: rgba(181, 154, 74, 0.12); border-radius: 4px; font-size: 0.95rem; }
+.c-h { margin: 22px 0 6px; font-size: 1.1rem; color: #f3e3a8; }
+.c-page p { margin: 0 0 12px; }
+.c-math { margin: 10px 0; overflow-x: auto; overflow-y: hidden; }
+.math-source { font-family: ui-monospace, monospace; color: #f3e3a8; }
+.c-content ul { padding-left: 1.4em; margin: 0 0 12px; }
+.c-content ol { padding-left: 2em; margin: 0 0 12px; }
+.c-content li { margin-bottom: 4px; }
+.c-pitfalls { list-style: none; padding-left: 0 !important; }
+.c-pitfalls li { position: relative; padding-left: 1.7em; }
+.c-pitfalls li::before { content: "✗"; position: absolute; left: 0.2em; color: #ff8a80; font-weight: 700; }
+.c-try { margin-top: 24px; padding: 12px 14px; border: 2px dashed #b59a4a; border-radius: 10px; }
+.c-try .c-h { margin-top: 0; }
+.c-try-items .katex { font-size: 1.25em; }
+.c-solution summary { cursor: pointer; color: #f3e3a8; font: inherit; padding: 4px 0; }
+.c-related { margin-top: 24px; }
+.c-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.c-chip { padding: 6px 12px; border: 2px solid #4040a0; border-radius: 999px; background: #20203f; color: #f0f0f0; font: inherit; font-size: 0.9rem; cursor: pointer; }
+.c-chip-soon { cursor: default; opacity: 0.65; border-style: dashed; }
+
+/* figures: the app's brass and forest palette on the dark card */
+.c-fig { margin: 12px 0; text-align: center; }
+.c-fig figcaption { margin-top: 6px; color: #c8c8e0; font-size: 0.9rem; }
+.fig { max-width: 100%; height: auto; }
+.fig-axis { stroke: #cfc7a0; stroke-width: 3; stroke-linecap: round; }
+.fig-tick { stroke: #cfc7a0; stroke-width: 2; }
+.fig-num { fill: #e8e8f4; font: 600 13px system-ui, sans-serif; }
+.fig-onfill { fill: #10281f; }
+.fig-hop { fill: none; stroke: #e0b84a; stroke-width: 3; stroke-linecap: round; }
+.fig-arrowhead { fill: #e0b84a; }
+.fig-hoplabel { fill: #f3e3a8; font: 700 15px system-ui, sans-serif; }
+.fig-apple { fill: #d8453a; stroke: #7a1f1a; stroke-width: 2; }
+.fig-leaf { fill: #4caf6a; }
+.fig-gone { opacity: 0.35; }
+.fig-cross { stroke: #fff; stroke-width: 4; stroke-linecap: round; }
+.fig-empty { fill: #1a2a24; stroke: #cfc7a0; stroke-width: 2; }
+.fig-soft { fill: #3d7a58; stroke: #cfc7a0; stroke-width: 2; }
+.fig-strong { fill: #e0b84a; stroke: #cfc7a0; stroke-width: 2; }
+.fig-thin { stroke-width: 2 !important; fill: none; }
+.fig-vertex { fill: #f3e3a8; }
+.fig-arc { fill: none; stroke: #e0b84a; stroke-width: 3; }
+.fig-arc2 { stroke: #7fd1a0; }
+.fig-wall { stroke: #cfc7a0; stroke-width: 3; stroke-dasharray: 6 5; }
+.fig-tri { fill: rgba(61, 122, 88, 0.55); stroke: #cfc7a0; stroke-width: 3; stroke-linejoin: round; }
+.fig-tri-side { stroke: #cfc7a0; stroke-width: 4; stroke-linecap: round; }
+.fig-hl { stroke: #e0b84a; stroke-width: 6; stroke-linecap: round; }
+.fig-circle { fill: rgba(26, 42, 36, 0.7); stroke: #cfc7a0; stroke-width: 3; }
+.fig-cos { stroke: #7fd1a0; stroke-width: 4; }
+.fig-quadrant { fill: #8aa79a; font: 700 14px system-ui, sans-serif; }
+
+/* the offer on the level-clear and game-over cards */
+.compendium-offer { margin: 0 0 14px; }
+.compendium-offer[hidden] { display: none; }
+.compendium-offer-title { margin: 0 0 6px; color: #f3e3a8; font-size: 0.95rem; }
+.compendium-offer-row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.compendium-offer-btn {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 12px;
+  border: 2px solid #b59a4a; border-radius: 999px; background: #20203f; color: #f0f0f0; font: inherit; cursor: pointer; touch-action: manipulation;
+}
+.compendium-offer-btn img { width: 28px; height: 28px; }
+.compendium-offer-btn:hover { background: #2a2a55; }
+
+@media (max-width: 480px) {
+  .compendium-card { height: 100%; padding: 12px; border-radius: 0; }
+  .c-page { font-size: 1rem; }
+}
+
+/* tables */
+.c-table-wrap { margin: 12px 0; overflow-x: auto; }
+.c-table { border-collapse: collapse; width: 100%; font-size: 0.95rem; }
+.c-table th, .c-table td { padding: 6px 10px; border: 1px solid #4a5a52; text-align: left; vertical-align: top; }
+.c-table th { background: rgba(181, 154, 74, 0.2); color: #f3e3a8; }
+.c-table caption { caption-side: bottom; padding-top: 6px; color: #c8c8e0; font-size: 0.9rem; text-align: left; }
+
+/* more figures */
+.fig-blue { fill: #4a78b5; stroke: #cfc7a0; stroke-width: 2; }
+.fig-hl2 { stroke: #7fd1a0; stroke-width: 6; stroke-linecap: round; }
+.fig-arclen { fill: none; stroke: #e0b84a; stroke-width: 6; stroke-linecap: round; }
+.fig-cellnum { fill: #e8e8f4; font: 600 11px system-ui, sans-serif; }
+.fig-cellnum.fig-onfill, .fig-hoplabel.fig-onfill { fill: #10281f; }
+.fig-ref { fill: #7fd1a0; }
