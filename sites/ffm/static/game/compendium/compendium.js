@@ -5,6 +5,7 @@
 import { ENTRIES, entryById } from './entries.js';
 import { buildIndex, search } from './search.js';
 import { renderBlocks } from './render.js';
+import { createTrial } from './trial.js';
 
 const KATEX_CSS = new URL('./vendor/katex/katex.min.css', import.meta.url).href;
 let katexPromise = null;
@@ -30,7 +31,7 @@ export function loadKatex() {
  * @param {{doc?: Document, t: Function, getLocale: () => string, getAccess: () => Promise<{granted: boolean}>,
  *          entries?: readonly object[], onOpen?: () => void, onClose?: () => void}} deps
  */
-export function createCompendium({ doc = document, t, getLocale, getAccess, entries = ENTRIES, onOpen, onClose }) {
+export function createCompendium({ doc = document, t, getLocale, getAccess, entries = ENTRIES, trialMs, onOpen, onClose }) {
   const root = doc.getElementById('compendium');
   const body = doc.getElementById('compendium-body');
   const input = doc.getElementById('compendium-search');
@@ -38,12 +39,14 @@ export function createCompendium({ doc = document, t, getLocale, getAccess, entr
   const close = doc.getElementById('compendium-close');
   const title = doc.getElementById('compendium-title');
   const searchRow = doc.getElementById('compendium-search-row');
+  const trialBanner = doc.getElementById('compendium-trial');
   if (!root || !body || !input) return null;
 
   const index = buildIndex(entries);
   let opener = null;
   let view = { kind: 'list' };
   let token = 0;                     // a slow KaTeX load must not paint over a newer view
+  const trial = createTrial({ ms: trialMs, onExpire: () => { if (root.style.display !== 'none') showExpired(); } });
 
   const lang = () => (getLocale() === 'de' ? 'de' : 'en');
   const titleOf = e => e.title[lang()] ?? e.title.de;
@@ -59,32 +62,51 @@ export function createCompendium({ doc = document, t, getLocale, getAccess, entr
     return b;
   }
 
-  function showList(query = '', locked = false) {
+  function showList(query = '') {
     view = { kind: 'list' };
     token++;
     title.textContent = t('compendium.title');
     back.hidden = true;
-    searchRow.hidden = locked;
+    searchRow.hidden = false;
     body.replaceChildren();
-    if (locked) {
-      body.append(make('p', 'c-note', t('compendium.locked')));
-    }
     const found = query.trim() ? search(index, query) : entries;
     if (!found.length) { body.append(make('p', 'c-empty', t('compendium.noResults'))); return; }
     const list = make('div', 'c-list');
-    for (const entry of found) {
-      if (locked) {                     // a teaser: the titles are public, the pages are not
-        const row = make('div', 'c-item c-item-locked');
-        row.append(make('span', 'c-item-title', titleOf(entry)), make('span', 'c-item-meta', `${gradeOf(entry)} · ${t(`compendium.campaign.${entry.campaign}`)}`));
-        list.append(row);
-      } else list.append(entryButton(entry));
-    }
+    for (const entry of found) list.append(entryButton(entry));
     body.append(list);
+  }
+
+  // The preview minute is over: a notice in place of whatever page was open. The titles stay listed (they are
+  // public), the pages do not. Closing and opening the book again starts another minute.
+  function showExpired() {
+    view = { kind: 'expired' };
+    token++;
+    title.textContent = t('compendium.title');
+    back.hidden = true;
+    searchRow.hidden = true;
+    trialBanner.hidden = true;
+    body.replaceChildren();
+    const card = make('div', 'c-expired');
+    card.setAttribute('role', 'status');
+    card.append(make('h3', 'c-h', t('compendium.trialOverTitle')), make('p', 'c-p', t('compendium.trialOver')));
+    const done = make('button', 'diff-btn', t('compendium.close'));
+    done.type = 'button';
+    done.addEventListener('click', closeIt);
+    card.append(done);
+    const list = make('div', 'c-list');
+    for (const entry of entries) {
+      const row = make('div', 'c-item c-item-locked');
+      row.append(make('span', 'c-item-title', titleOf(entry)), make('span', 'c-item-meta', `${gradeOf(entry)} · ${t(`compendium.campaign.${entry.campaign}`)}`));
+      list.append(row);
+    }
+    body.append(card, list);
+    done.focus();
   }
 
   async function showEntry(id) {
     const entry = entryById(id);
     if (!entry) return showList(input.value);
+    if (view.kind === 'expired') return;            // the minute is over; nothing opens until the book is reopened
     view = { kind: 'entry', id };
     const mine = ++token;
     title.textContent = titleOf(entry);
@@ -127,14 +149,20 @@ export function createCompendium({ doc = document, t, getLocale, getAccess, entr
     try { granted = (await getAccess())?.granted === true; } catch { granted = false; }
     input.value = query;
     root.style.display = 'flex';
-    root.classList.toggle('is-locked', !granted);
-    if (!granted) showList('', true);
-    else if (entryId) await showEntry(entryId);
+    // Anyone may read; without a purchase the minute starts now and runs out into showExpired().
+    trial.stop();
+    view = { kind: 'list' };                        // a minute that ran out last time must not block this opening
+    trialBanner.hidden = granted;
+    trialBanner.textContent = t('compendium.trialBanner');
+    if (!granted) trial.start();
+    if (entryId) await showEntry(entryId);
     else showList(query);
     title.focus();
   }
 
   function closeIt() {
+    trial.stop();
+    trialBanner.hidden = true;
     token++;
     root.style.display = 'none';
     onClose?.();
@@ -153,7 +181,10 @@ export function createCompendium({ doc = document, t, getLocale, getAccess, entr
   /** Redraws the current page, e.g. after a language switch. */
   function refresh() {
     if (root.style.display === 'none') return;
-    if (view.kind === 'entry') showEntry(view.id); else showList(input.value, root.classList.contains('is-locked'));
+    if (view.kind === 'expired') showExpired();
+    else if (view.kind === 'entry') showEntry(view.id);
+    else showList(input.value);
+    trialBanner.textContent = t('compendium.trialBanner');
   }
 
   return Object.freeze({ open, close: closeIt, refresh, isOpen: () => root.style.display !== 'none' });

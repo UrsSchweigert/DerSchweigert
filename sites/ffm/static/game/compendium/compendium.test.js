@@ -7,6 +7,7 @@ import { FIGURES, figureSvg } from './figures.js';
 import { buildIndex, search, fold, blockText } from './search.js';
 import { suggestEntries } from './suggest.js';
 import { compendiumAccess } from './access.js';
+import { createTrial, TRIAL_MS } from './trial.js';
 import { renderBlocks, richText } from './render.js';
 
 const read = rel => readFileSync(new URL(rel, import.meta.url), 'utf8');
@@ -217,7 +218,7 @@ test('the book sits left of the story button, and the end screens carry an offer
   const top = html.slice(html.indexOf('<div id="top-bar">'));
   assert.ok(top.indexOf('id="btn-compendium"') > -1 && top.indexOf('id="btn-compendium"') < top.indexOf('id="btn-replay-intro"'));
   for (const id of ['compendium', 'compendium-body', 'compendium-search', 'compendium-search-row', 'compendium-back',
-    'compendium-close', 'compendium-title', 'level-clear-compendium', 'game-over-compendium']) {
+    'compendium-close', 'compendium-title', 'compendium-trial', 'level-clear-compendium', 'game-over-compendium']) {
     assert.equal(html.split(`id="${id}"`).length - 1, 1, `#${id} appears once`);
   }
   assert.match(html, /<link rel="stylesheet" href="game\/compendium\/compendium\.css">/);
@@ -253,4 +254,43 @@ test('KaTeX is self-hosted: no remote URL in the loader, the stylesheet or the m
 test('the book joins the game\'s modal trap, or it would sit under a level-clear card\'s inert rule and take no clicks', () => {
   assert.match(read('../main.js'), /createCompendiumWiring\(\{[^}]*registerOverlay:\s*gameplayModalFocus\.registerOverlay/);
   assert.match(read('wiring.js'), /registerOverlay\?\.\(doc\.getElementById\('compendium'\)\)/);
+});
+
+// ---- the free minute ----------------------------------------------------------------------------
+
+test('the preview is one minute, and a fresh minute starts each time the book opens', () => {
+  assert.equal(TRIAL_MS, 60_000);
+  const timers = [];
+  let expired = 0;
+  const trial = createTrial({ onExpire: () => { expired++; },
+    setTimer: (fn, ms) => { timers.push({ fn, ms, live: true }); return timers.length - 1; },
+    clearTimer: id => { timers[id].live = false; } });
+  trial.start();
+  assert.equal(timers[0].ms, 60_000);
+  assert.ok(trial.isRunning() && !trial.isExpired());
+  timers[0].fn();                                   // the minute runs out
+  assert.equal(expired, 1);
+  assert.ok(!trial.isRunning() && trial.isExpired());
+  trial.start();                                    // opened again: a new minute, no longer expired
+  assert.ok(trial.isRunning() && !trial.isExpired());
+  assert.equal(timers.length, 2);
+});
+
+test('closing the book stops the clock without a notice, and restarting never leaves two clocks', () => {
+  const timers = [];
+  let expired = 0;
+  const trial = createTrial({ onExpire: () => { expired++; },
+    setTimer: fn => { timers.push({ fn, live: true }); return timers.length - 1; },
+    clearTimer: id => { timers[id].live = false; } });
+  trial.start(); trial.start();
+  assert.deepEqual(timers.map(t => t.live), [false, true]);
+  trial.stop();
+  assert.ok(!timers[1].live && !trial.isRunning());
+  assert.equal(expired, 0);
+  trial.stop();                                     // stopping twice is harmless
+});
+
+test('the offer on the end screens no longer waits for a purchase', () => {
+  const src = read('wiring.js');
+  assert.doesNotMatch(src.slice(src.indexOf('async offer(')), /access\(\)/);
 });

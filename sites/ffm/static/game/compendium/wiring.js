@@ -76,15 +76,10 @@ export function createCompendiumWiring({ doc = document, t, getLocale, onLocaleC
     },
     resetMisses() { missed = new Map(); },
     /**
-     * Fills a card's offer with up to three entries, or hides it. Only players who own the compendium are
-     * offered it here (the book in the title bar stays visible to everyone and shows what is inside).
+     * Fills a card's offer with up to three entries, or hides it. Everyone is offered it: whoever has bought nothing
+     * gets a minute of preview when they open it (see trial.js).
      */
     async offer(id, { campaign, level, nextLevel = false }) {
-      const box = doc.getElementById(id);
-      if (box) box.hidden = true;
-      let granted = false;
-      try { granted = (await access()).granted; } catch { granted = false; }
-      if (!granted) return;
       const byMisses = [...missed.entries()].sort((a, b) => b[1] - a[1]).map(([k]) => k);
       renderOffer(id, suggestEntries(ENTRIES, { campaign, level, missed: byMisses, nextLevel }));
     },
