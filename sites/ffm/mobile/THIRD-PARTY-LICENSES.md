@@ -68,3 +68,12 @@ Two prompts were rejected by the generator's content checker and were reworded:
 the skeleton collapse became loose sticks tumbling, and a wet squish became a
 wet splat. Both replacements are listed above; the flag was on wording, not on
 gameplay content.
+
+## KaTeX 0.19.1 (`static/game/compendium/vendor/katex/`)
+
+- Purpose: sets the formulas of the compendium (fractions, powers, roots, logarithms). Loaded only when an entry with maths is opened.
+- Licence: MIT; the licence text is kept next to the files (`vendor/katex/LICENSE`).
+- Source: <https://github.com/KaTeX/KaTeX>, npm package `katex`.
+- Copyright: Khan Academy and other contributors.
+- Shipped files: `katex.esm.js` (the package's `dist/katex.mjs`, renamed so every web view serves it as JavaScript), `katex.min.css` (the package's stylesheet with the `.woff` and `.ttf` fallbacks removed; every supported web view reads `.woff2`) and the 20 `.woff2` fonts. No other KaTeX file is shipped.
+- Self-hosted on purpose: the site's CSP allows scripts and fonts from its own origin only, and the apps are offline-first.

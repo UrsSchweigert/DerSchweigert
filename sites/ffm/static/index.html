@@ -15,6 +15,7 @@
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="story/player/diorama-player.css">
   <link rel="stylesheet" href="boss.css">
+  <link rel="stylesheet" href="game/compendium/compendium.css">
   <!-- app-omit:start -->
   <!-- Web only: on a wide screen the game plays inside a portrait phone frame. The script
        must stay the last thing in <head> (it decides before the body is parsed). -->
@@ -70,6 +71,7 @@
   </div><!-- #game-wrap -->
 
   <div id="top-bar">
+    <button type="button" id="btn-compendium" class="intro-replay-btn" data-i18n-aria-label="compendium.open" aria-label="Open the compendium"><img class="intro-replay-icon" src="game/compendium/book.webp" alt="" width="176" height="176"></button>
     <button type="button" id="btn-replay-intro" class="intro-replay-btn" data-i18n-aria-label="splash.replayIntro" aria-label="Replay the intro"><img class="intro-replay-icon" src="game/intro-replay.webp" alt="" width="176" height="176"></button>
     <!-- app-omit:start -->
     <button id="login-btn" data-i18n="topbar.login">Login</button>
@@ -527,6 +529,7 @@
         <img id="level-clear-preview-image" alt="">
         <figcaption id="level-clear-preview-title"></figcaption>
       </figure>
+      <div id="level-clear-compendium" class="compendium-offer" hidden></div>
       <button class="diff-btn" id="btn-next-level" data-i18n="overlay.nextLevel">Next Level</button>
       <button class="diff-btn" id="btn-replay-level" data-i18n="overlay.replayLevel">Play Same Level Again</button>
       <button class="diff-btn" id="btn-save-score-return-title" style="display:none" data-i18n-html="overlay.saveScoreReturnTitleHtml">Save Score &amp; Return to Title</button>
@@ -539,6 +542,7 @@
       <p id="game-over-score"></p>
       <p id="game-over-record" hidden></p>
       <p id="defeat-attempt-summary"></p>
+      <div id="game-over-compendium" class="compendium-offer" hidden></div>
       <button class="diff-btn" id="btn-retry-level" data-i18n="overlay.retryLevel">Try This Level Again</button>
       <button class="diff-btn" id="btn-return-title" data-i18n="overlay.returnTitle">Return to Title</button>
     </div>
@@ -588,6 +592,20 @@
         <button type="button" class="diff-btn action-primary" id="btn-skill-intro-continue" data-i18n="practice.intro.continue">Continue</button>
         <button type="button" class="diff-btn" id="btn-skill-intro-skip" data-i18n="practice.intro.skip">Skip example</button>
       </div>
+    </div>
+  </div>
+
+  <div id="compendium" class="overlay compendium-overlay" style="display:none" role="dialog" aria-modal="true" aria-labelledby="compendium-title">
+    <div class="overlay-card compendium-card">
+      <header class="compendium-head">
+        <button type="button" id="compendium-back" class="compendium-nav" hidden data-i18n-aria-label="compendium.back" aria-label="Back">&larr;</button>
+        <h2 id="compendium-title" tabindex="-1">Compendium</h2>
+        <button type="button" id="compendium-close" class="compendium-nav" data-i18n-aria-label="compendium.close" aria-label="Close">&times;</button>
+      </header>
+      <div id="compendium-search-row" class="compendium-search-row">
+        <input id="compendium-search" type="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-i18n-placeholder="compendium.searchPlaceholder" data-i18n-aria-label="compendium.searchLabel" aria-label="Search the compendium" placeholder="Search...">
+      </div>
+      <div id="compendium-body" class="compendium-body"></div>
     </div>
   </div>
 

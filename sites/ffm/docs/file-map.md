@@ -56,6 +56,31 @@ pad. Act 6 (levels 26-30: `drawQuadrant`, `drawCircle`, `drawReference`, `drawLo
 the drawn ones are `reference` and `locate`. The pad's look and feel lives in `campaign3/pad-fx.js` (spiked outline, spark particles, buzz timing; pure and tested) and
 `angle-pad.js` (stone texture, gold corners, pulsing centre, `haptics.pulse`). Not built yet: the slash effect, the big-monster dial, skill intros.
 
+### Change or add a compendium entry
+
+The compendium (the book button left of the story-intro button, and the topic offer on the level-clear and
+game-over cards) lives in `static/game/compendium/`. Content is data: `entries.js` holds each entry as a list of
+blocks (`lead`, `h`, `p`, `math`, `list`, `steps`, `pitfalls`, `fig`, `try`, `note`); text may carry `$tex$`
+(KaTeX), `**bold**` and `*italic*`. German is the authoring language, `en` is optional (a reader on an English
+screen gets the German body with a notice). Every entry sets `grade` (the register it is written in), `campaign`,
+`levels`/`review` (what `suggest.js` offers on the end screens) and `kinds` (the question kinds or Campaign I
+operations that point at it), plus German and English `keywords` for `search.js`. `figures.js` draws the pictures
+as inline SVG from numbers only. `render.js` builds the DOM with `textContent`, never from entry text, so an entry
+cannot inject markup. `compendium.test.js` parses every formula with the real KaTeX and checks that figures,
+links and strings exist, so a new entry fails there before it fails in front of a child.
+
+- **Access**: any purchase (web subscription, the app's full unlock, or any campaign or bundle product) opens it;
+  `access.js` is the rule. The free levels alone do not: the book still opens and shows the titles.
+- **KaTeX** is self-hosted in `vendor/katex/` (the site's CSP allows scripts and fonts from its own origin only, and the
+  apps are offline-first) and imported on first use. The ESM build is named `katex.esm.js`, not `.mjs`, so every
+  web view serves it as JavaScript. To update it, replace `katex.esm.js` with the package's `dist/katex.mjs`,
+  re-trim the stylesheet to `.woff2` only, update the pinned counts in `offline-assets.test.js` and the version in
+  `mobile/THIRD-PARTY-LICENSES.md`.
+- **Modal trap**: the overlay is registered with `modal-focus.js`. Without that it sits under a level-clear
+  card's `inert` background rule and takes no clicks.
+- **Book icon**: `book.webp`, generated with `fal-ai/nano-banana-pro/edit` from `game/intro-replay.webp` as the style
+  reference, on magenta and keyed out; see `compendium/PROVENANCE.md`.
+
 ### Change a practice mode or add one
 
 `static/game/practice-session.js` holds the mode list (`PRACTICE_KINDS`) and the
