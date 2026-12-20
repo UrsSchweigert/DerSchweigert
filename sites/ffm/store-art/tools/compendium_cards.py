@@ -17,7 +17,7 @@ SHOTS = REPO / "sites/ffm/promo-shots"
 ART = REPO / "sites/ffm/static/game/title-art.webp"
 OUT = ROOT / "compendium-set"
 FONT = "/usr/share/fonts/opentype/inter/Inter-{}.otf"
-CREAM, BLUE, PANEL, EDGE = (255, 246, 222), (110, 190, 255), (10, 22, 28), (110, 190, 255)
+CREAM, BLUE, PANEL, EDGE = (255, 246, 222), (226, 184, 88), (10, 28, 18), (200, 160, 70)  # BLUE is the gold accent
 
 COPY = {
     "de": dict(kicker="ARITHMO SLAYER · KOMPENDIUM", title="Nachschlagen statt Raten", sub="Regeln, Tricks und Bilder zum Mitrechnen.",
@@ -44,14 +44,14 @@ def backdrop(size):
     art = art.resize((int(art.width * s), int(art.height * s)), Image.LANCZOS)
     art = art.crop(((art.width - w) // 2, 0, (art.width - w) // 2 + w, h))
     px = art.resize((w // 9, h // 9), Image.BILINEAR).resize((w, h), Image.NEAREST)  # pixel-art look
-    px = ImageEnhance.Color(px).enhance(0.55)
-    teal = Image.new("RGB", size, (14, 74, 86))
+    px = ImageEnhance.Color(px).enhance(0.35)
+    teal = Image.new("RGB", size, (16, 62, 38))
     px = Image.blend(px, teal, 0.55)
     return ImageEnhance.Brightness(px).enhance(0.8).filter(ImageFilter.GaussianBlur(1.5))
 
 
 def outlined(d, xy, text, f, fill, k):
-    d.text(xy, text, font=f, fill=fill, stroke_width=max(2, int(5 * k)), stroke_fill=(8, 14, 18))
+    d.text(xy, text, font=f, fill=fill, stroke_width=max(2, int(5 * k)), stroke_fill=(6, 16, 10))
 
 
 def wrap(d, text, f, width):
@@ -87,7 +87,7 @@ def render(variant, locale, size):
     img = backdrop(size).convert("RGBA")
     d = ImageDraw.Draw(img)
     m = int(72 * k)
-    d.text((m, int(70 * k)), c["kicker"], font=font("Bold", int(28 * k)), fill=BLUE, stroke_width=2, stroke_fill=(8, 14, 18))
+    d.text((m, int(70 * k)), c["kicker"], font=font("Bold", int(28 * k)), fill=BLUE, stroke_width=2, stroke_fill=(6, 16, 10))
     tf = font("ExtraBold", int(104 * k))
     y = int(140 * k)
     for line in wrap(d, c["title"], tf, int(w * 0.62)):
@@ -98,7 +98,7 @@ def render(variant, locale, size):
     pf = font("SemiBold", int(32 * k))
     pw = int(d.textlength(c["pill"], font=pf)) + int(60 * k)
     d.rounded_rectangle((w - m - pw, int(72 * k), w - m, int(72 * k) + int(74 * k)), int(37 * k), fill=BLUE)
-    d.text((w - m - pw + int(30 * k), int(72 * k) + int(37 * k)), c["pill"], font=pf, fill=(8, 22, 30), anchor="lm")
+    d.text((w - m - pw + int(30 * k), int(72 * k) + int(37 * k)), c["pill"], font=pf, fill=(14, 34, 20), anchor="lm")
     # cards at the bottom (2x2)
     cw, ch, gap = (w - 2 * m - int(20 * k)) // 2, int(205 * k), int(20 * k)
     top_cards = h - m - 2 * ch - gap
