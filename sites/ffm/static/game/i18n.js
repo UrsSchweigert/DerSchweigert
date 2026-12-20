@@ -56,6 +56,7 @@ const DICTIONARY = {
   },
   'compendium.gradeOne': { en: 'Grade {n}', de: 'Klasse {n}' },
   'compendium.gradeRange': { en: 'Grades {from}–{to}', de: 'Klasse {from}–{to}' },
+  'compendium.campaign.0': { en: 'Reference', de: 'Nachschlagen' },
   'compendium.campaign.1': { en: 'Arithmetic', de: 'Rechnen' },
   'compendium.campaign.2': { en: 'Genius', de: 'Genius' },
   'compendium.campaign.3': { en: 'Angles', de: 'Winkel' },

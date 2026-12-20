@@ -64,7 +64,11 @@ export function createCompendium({ doc = document, t, getLocale, getAccess, entr
     const box = make('span', 'c-flags');
     box.setAttribute('role', 'img');
     box.setAttribute('aria-label', campaignsOf(entry).map(n => t(`compendium.campaign.${n}`)).join(', '));
-    srcs.forEach(src => box.append(picture('c-flag', src)));
+    campaignsOf(entry).forEach((n, i) => {
+      const flag = make('span', 'c-flag');
+      flag.append(picture('', srcs[i]), make('span', 'c-flag-num', ['I', 'II', 'III'][n - 1]));
+      box.append(flag);
+    });
     return box;
   }
   // One row of the index: the entry's emblem, its title with grade and campaign, and the campaign's pennant.
