@@ -34,3 +34,9 @@ export const ENTRIES = Object.freeze(SPEC.filter(s => BY_CONTENT.has(s.id)).map(
 
 const BY_ID = new Map(ENTRIES.map(entry => [entry.id, entry]));
 export const entryById = id => BY_ID.get(id) ?? null;
+
+/**
+ * The index order: by the school year an entry first matters in. Array.sort is stable, so entries of the same year
+ * keep the spec's order; within a year the reference pages (campaign 0) come after the campaign entries.
+ */
+export const byFirstYear = entries => [...entries].sort((a, b) => a.grade[0] - b.grade[0] || (a.campaign === 0) - (b.campaign === 0));

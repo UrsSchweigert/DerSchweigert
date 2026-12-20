@@ -2,7 +2,7 @@
 // index.html (#compendium); this wires it. Entries and search are pure modules; KaTeX (self-hosted,
 // vendor/katex) is imported the first time an entry with maths is opened, so players who never open
 // the book never download it.
-import { ENTRIES, entryById } from './entries.js';
+import { ENTRIES, entryById, byFirstYear } from './entries.js';
 import { buildIndex, search } from './search.js';
 import { renderBlocks } from './render.js';
 import { createTrial } from './trial.js';
@@ -44,6 +44,7 @@ export function createCompendium({ doc = document, t, getLocale, getAccess, entr
   if (!root || !body || !input) return null;
 
   const index = buildIndex(entries);
+  const byYear = byFirstYear(entries);
   let opener = null;
   let view = { kind: 'list' };
   let token = 0;                     // a slow KaTeX load must not paint over a newer view
@@ -80,7 +81,7 @@ export function createCompendium({ doc = document, t, getLocale, getAccess, entr
     back.hidden = true;
     searchRow.hidden = false;
     body.replaceChildren();
-    const found = query.trim() ? search(index, query) : entries;
+    const found = query.trim() ? search(index, query) : byYear;
     if (!found.length) { body.append(make('p', 'c-empty', t('compendium.noResults'))); return; }
     const list = make('div', 'c-list');
     for (const entry of found) list.append(entryButton(entry));
@@ -105,7 +106,7 @@ export function createCompendium({ doc = document, t, getLocale, getAccess, entr
     done.addEventListener('click', closeIt);
     card.append(done);
     const list = make('div', 'c-list');
-    for (const entry of entries) {
+    for (const entry of byYear) {
       const row = make('div', 'c-item c-item-locked');
       fillItem(row, entry);
       list.append(row);
