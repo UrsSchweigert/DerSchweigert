@@ -21,13 +21,13 @@ CREAM, BLUE, PANEL, EDGE = (255, 246, 222), (110, 190, 255), (10, 22, 28), (110,
 
 COPY = {
     "de": dict(kicker="ARITHMO SLAYER · KOMPENDIUM", title="Nachschlagen statt Raten", sub="Regeln, Tricks und Bilder zum Mitrechnen.",
-               pill="Gratis mit jeder Kampagne",
-               cards=[("39 Einträge", "Regeln und Rechentricks"), ("Mit Bildern", "Formeln zum Anschauen"),
-                      ("Mit Suche", "Regel in Sekunden finden"), ("Nach dem Level", "Passende Tipps zum Lesen")]),
+               pill="Bei jedem Abenteuer dabei",
+               cards=[("Altersgerecht", "Erklärungen für alle Probleme und Fragen im Spiel"), ("Mit Bildern", "Formeln zum Anschauen"),
+                      ("Mit Suche", "Regel in Sekunden finden"), ("Gezielte Tipps", "Sie richten sich nach deinen Fehlern")]),
     "en": dict(kicker="ARITHMO SLAYER · COMPENDIUM", title="Look it up, don't guess", sub="Rules, tricks and pictures to work along.",
-               pill="Free with every campaign",
-               cards=[("39 entries", "Rules and tricks"), ("With pictures", "Formulas you can see"),
-                      ("With search", "The right rule in seconds"), ("After a level", "Tips that fit what you met")]),
+               pill="Included with every adventure",
+               cards=[("Age-appropriate", "Explanations for every problem and question in the game"), ("With pictures", "Formulas you can see"),
+                      ("With search", "The right rule in seconds"), ("Targeted tips", "They follow the mistakes you make")]),
 }
 VARIANTS = {"tricks": ["circle", "fractions", "division"], "graphics": ["division", "fractions", "pythagoras"]}
 SIZES = {"1206x2622": (1206, 2622), "ipad-2048x2732": (2048, 2732)}
@@ -120,7 +120,10 @@ def render(variant, locale, size):
         y0 = top_cards + (i // 2) * (ch + gap)
         d.rounded_rectangle((x0, y0, x0 + cw, y0 + ch), int(34 * k), fill=PANEL + (245,), outline=EDGE, width=max(2, int(4 * k)))
         d.text((x0 + int(34 * k), y0 + int(56 * k)), t, font=font("Bold", int(48 * k)), fill=BLUE, anchor="lm")
-        d.text((x0 + int(34 * k), y0 + int(128 * k)), s, font=font("Medium", int(32 * k)), fill=CREAM, anchor="lm")
+        sf2 = font("Medium", int(32 * k))
+        lines = wrap(d, s, sf2, cw - int(68 * k))
+        for j, line in enumerate(lines):
+            d.text((x0 + int(34 * k), y0 + int((112 + 40 * j) * k)), line, font=sf2, fill=CREAM, anchor="lm")
     return img.convert("RGB")
 
 
