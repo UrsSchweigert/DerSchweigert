@@ -100,7 +100,13 @@ landscape screenshot sizes the marketing pack (`../marketing/`) uploads:
 | File | Size | Upload to |
 | --- | --- | --- |
 | `explainers/<locale>/app-store-6.1-landscape/0N-*.png` | 2556×1179 | App Store Connect → iPhone 6.1"/6.3" screenshots, next to the gameplay captures |
+| `explainers/<locale>/app-store-ipad-13-landscape/0N-*.png` | 2732×2048 | App Store Connect → iPad 13" screenshots |
 | `explainers/<locale>/google-play-16x9/0N-*.png` | 1920×1080 | Play Console → Phone screenshots |
+
+Cards 04 and 05 are the compendium: two to three real captures of compendium entries, overlapping, with the
+numbered points on the right. `04-compendium` has the division tricks in front, `05-compendium-graphics` the
+Pythagoras squares (a picture-rich screen); upload whichever reads better. The captures
+(`promo-shots/compendium-*-<locale>.png`) come from `node sites/ffm/store-art/tools/capture-compendium.mjs`.
 
 `compose.py` renders them along with everything else; `tools/explainers.py` renders
 only these (`--locale`, `--preview`). The text lives in `copy/explainers.json`, and
@@ -151,3 +157,20 @@ prices. Recapture after any change to the Players page or the paywall with
 Every master must be traceable to an approved generator — see
 [PROVENANCE.md](./PROVENANCE.md) and `static/story/ART-BIBLE.md`, "Approved
 generators (licensing)". FLUX.1 [dev] is never allowed on this paid product.
+
+## Compendium images (portrait set, iPhone and iPad)
+
+Method: `tools/compendium_cards.py` draws the portrait store images in the style of the "final set"
+(Inter ExtraBold cream headline with a dark outline, small blue kicker, pill at top right, overlapping
+framed app screens, 2x2 dark cards with blue borders on a pixelated, teal-tinted crop of
+`static/game/title-art.webp`). The screens come from `tools/capture-compendium.mjs`
+(`NODE_PATH=$(npm root -g) node tools/capture-compendium.mjs` -> `promo-shots/compendium-*.png`, 1170x2532).
+Run `python3 tools/compendium_cards.py`; output goes to `compendium-set/`.
+
+| Size | Slot |
+| --- | --- |
+| 1206 x 2622 | iPhone 6.3" portrait |
+| 2048 x 2732 | iPad 13" portrait |
+
+Two variants per language (DE, EN): `tricks` (division tricks in front of the unit circle and fractions) and
+`graphics` (right triangle and Pythagoras in front). The wording is a draft for the teacher's review.

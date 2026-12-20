@@ -1,6 +1,6 @@
 """The explainer screenshots (store-art/tools/explainers.py) must say what the game does.
 
-Every number on the three cards is checked against the code that decides it, so a
+Every number on the cards is checked against the code that decides it, so a
 change to the combo bands, the curriculum or the boss levels fails here instead of
 shipping a store listing that describes a different game.
 """
@@ -44,6 +44,31 @@ def test_both_locales_carry_the_same_cards():
                 assert len(de[key]) == len(en[key]), f"{card}.{key}"
     assert len(COPY["combos"]["de"]["tiles"]) == len(COPY["combos"]["tiles"])
     assert len(COPY["levels"]["de"]["steps"]) == len(COPY["levels"]["steps"])
+
+
+def test_compendium_card_says_what_the_book_does():
+    spec = COPY["compendium"]
+    assert len(spec["de"]["rows"]) == len(spec["en"]["rows"]) == 4
+    # Row 1: the number of entries is the number of rows in the compendium's spec.
+    entries = len(re.findall(r"^\s*e\('", read("compendium/entries/spec.js"), re.M))
+    for locale in LOCALES:
+        assert f"{entries} " in spec[locale]["rows"][0], (locale, entries)
+    # Row 2: pictures, formulas (KaTeX) and a search index.
+    assert (GAME / "compendium" / "figures.js").exists() and (GAME / "compendium" / "search.js").exists()
+    assert (GAME / "compendium" / "vendor" / "katex" / "katex.esm.js").exists()
+    # Row 3: it is offered when a level is cleared and when it is lost.
+    index = (FFM / "static" / "index.html").read_text(encoding="utf-8")
+    assert 'id="level-clear-compendium"' in index and 'id="game-over-compendium"' in index
+    # Row 4: any campaign or bundle opens it (access.js), with no other condition on the store.
+    access = read("compendium/access.js")
+    assert "premiumAccess === true" in access and "ownedProductIds" in access
+    # Both stacks of captures exist at the size the compositor expects, the front screen last.
+    for key in ("shots", "shots_graphics"):
+        assert 2 <= len(spec[key]) <= 3
+        for name in spec[key]:
+            for locale in LOCALES:
+                assert (FFM / "promo-shots" / name.format(locale=locale)).exists(), name
+    assert spec["shots"][-1].startswith("compendium-division"), "the division tricks are in front"
 
 
 def test_combat_rows_match_the_answer_handlers():

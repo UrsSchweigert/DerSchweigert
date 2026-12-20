@@ -74,5 +74,11 @@
       "steps": ["Plus", "Minus, gaps", "Times", "Divide", "All mixed"],
       "footer": ["Numbers grow from 3 to 30", "Boss round at levels 20, 30, 40, 50, 60"]
     }
+  },
+  "compendium": {
+    "shots": ["compendium-circle-{locale}.png", "compendium-fractions-{locale}.png", "compendium-division-{locale}.png"],
+    "shots_graphics": ["compendium-division-{locale}.png", "compendium-fractions-{locale}.png", "compendium-pythagoras-{locale}.png"],
+    "de": {"title": "DAS KOMPENDIUM", "rows": ["39 Einträge: Regeln und Tricks", "Bilder, Formeln und Suche", "Nach dem Level: passende Tipps", "Gratis zu jeder Kampagne"]},
+    "en": {"title": "THE COMPENDIUM", "rows": ["39 entries: rules and tricks", "Pictures, formulas and search", "After a level: tips that fit", "Free with every campaign"]}
   }
 }

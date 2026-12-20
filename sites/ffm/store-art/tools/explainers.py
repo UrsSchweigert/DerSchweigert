@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Draw the three Arithmo Slayer explainer screenshots: combat, combos, levels.
+"""Draw the four Arithmo Slayer explainer screenshots: combat, combos, levels, compendium.
 
 Each card is a landscape store screenshot in the art's own language: the key-art
 backdrop and brass frame from compose.py, the app's green overlay-card panels
@@ -10,12 +10,15 @@ sites/ffm/tests/test_store_art_explainers.py.
 
 Outputs (gitignored, regenerate before uploading):
 
-  ../explainers/<locale>/app-store-6.1-landscape/0N-<card>.png  2556x1179
-  ../explainers/<locale>/google-play-16x9/0N-<card>.png         1920x1080
+  ../explainers/<locale>/app-store-6.1-landscape/0N-<card>.png      2556x1179
+  ../explainers/<locale>/app-store-ipad-13-landscape/0N-<card>.png  2732x2048
+  ../explainers/<locale>/google-play-16x9/0N-<card>.png             1920x1080
 
-The two sizes are the screenshot slots the marketing pack fills
+The 6.1" and 16:9 sizes are the screenshot slots the marketing pack fills
 (marketing/tools/build.py, SLOTS), so the explainers upload next to those
 captures: Apple's iPhone 6.1"/6.3" landscape size and Play's 16:9 phone size.
+The iPad slot is Apple's 13" iPad landscape size (4:3); the same cards are laid
+out for it, the layout code works from the canvas size.
 
 Usage:
   python3 sites/ffm/store-art/tools/explainers.py
@@ -51,6 +54,7 @@ OUT = ROOT / "explainers"
 # The same two slots the marketing pack's captures use.
 SLOTS = {
     "app-store-6.1-landscape": (2556, 1179),
+    "app-store-ipad-13-landscape": (2732, 2048),
     "google-play-16x9": (1920, 1080),
 }
 
@@ -87,6 +91,13 @@ def game_font(size: int) -> ImageFont.FreeTypeFont:
         if Path(path).exists():
             return ImageFont.truetype(path, size, index=index)
     raise SystemExit("No Courier-style bold monospace font found; see GAME_FONTS in explainers.py")
+
+
+def scale(size: tuple[int, int]) -> float:
+    """Layout scale: 1.0 at 1920x1080. It follows the narrower side, so a 4:3 iPad canvas is laid out like a
+    16:9 one of the same width instead of overflowing the width at the height's scale."""
+    width, height = size
+    return min(height / 1080, width / 1920)
 
 
 def load_copy() -> dict:
@@ -275,23 +286,37 @@ def heading(canvas: Image.Image, title: str, subtitle: str | None, s: float) -> 
 # --- the three cards ----------------------------------------------------------
 
 
-def combat_card(size: tuple[int, int], copy: dict, locale: str) -> Image.Image:
+def shot_rows_card(size: tuple[int, int], text: dict, srcs: list[Image.Image]) -> Image.Image:
+    """Framed screens on the left, numbered rows on an overlay card on the right. With several screens they
+    overlap like a hand of cards: the first is at the back, up and to the left, the last is in front."""
     width, height = size
-    s = height / 1080
-    text = copy["combat"][locale]
+    s = scale(size)
     canvas = backdrop(width, height)
     top = heading(canvas, text["title"], None, s)
     margin = round(width * 0.045)
     bottom = height - round(70 * s)
 
-    # The scene takes what the height allows at 16:9, capped at half the width.
-    src = scene(copy["combat"]["shot"])
-    scene_h = bottom - top
-    scene_w = round(scene_h * src.width / src.height)
-    scene_w = min(scene_w, round(width * 0.5))
-    scene_h = round(scene_w * src.height / src.width)
-    scene_y = top + (bottom - top - scene_h) // 2
-    framed_image(canvas, src, (margin, scene_y, margin + scene_w, scene_y + scene_h), s)
+    # The screens take what the height allows. Behind the front one, each earlier screen peeks out by a step to
+    # the left and a little higher; the whole stack is capped at half the width.
+    aspect = srcs[0].width / srcs[0].height
+    behind = len(srcs) - 1
+    step_x, step_y = 0.34, 0.035          # as fractions of one screen's width / height
+    scene_h = round((bottom - top) / (1 + behind * step_y))
+    scene_w = round(scene_h * aspect)
+    stack_w = round(scene_w * (1 + behind * step_x))
+    if stack_w > width * 0.5:
+        scene_w = round(scene_w * width * 0.5 / stack_w)
+        scene_h = round(scene_w / aspect)
+        stack_w = round(scene_w * (1 + behind * step_x))
+    stack_h = round(scene_h * (1 + behind * step_y))
+    stack_y = top + (bottom - top - stack_h) // 2
+    for i, src in enumerate(srcs):
+        x0 = margin + round(scene_w * step_x * i)
+        y0 = stack_y + round(scene_h * step_y * (behind - i))
+        framed_image(canvas, src, (x0, y0, x0 + scene_w, y0 + scene_h), s)
+    scene_y = stack_y
+    scene_w = stack_w
+    scene_h = stack_h
 
     px0 = margin + scene_w + round(width * 0.03)
     rect = (px0, scene_y, width - margin, scene_y + scene_h)
@@ -313,6 +338,22 @@ def combat_card(size: tuple[int, int], copy: dict, locale: str) -> Image.Image:
             draw_text(canvas, (text_x, y + line_h / 2), line, font, IVORY, anchor="lm")
             y += line_h
     return canvas
+
+
+def combat_card(size: tuple[int, int], copy: dict, locale: str) -> Image.Image:
+    return shot_rows_card(size, copy["combat"][locale], [scene(copy["combat"]["shot"])])
+
+
+def compendium_card(size: tuple[int, int], copy: dict, locale: str, shots: str = "shots") -> Image.Image:
+    """The compendium: real captures of three entries stacked, the division tricks in front, and what the book offers."""
+    spec = copy["compendium"]
+    srcs = []
+    for name in spec[shots]:                        # back to front
+        src = Image.open(SHOTS / name.format(locale=locale)).convert("RGB")
+        if src.size != SHOT_SIZE:
+            raise SystemExit(f"{name} is {src.size}, expected {SHOT_SIZE}")
+        srcs.append(src)
+    return shot_rows_card(size, spec[locale], srcs)
 
 
 def footer_height(lines: list[str], s: float, size: int) -> int:
@@ -341,7 +382,7 @@ def footer_panel(canvas: Image.Image, lines: list[str], top: int, s: float, size
 
 def combos_card(size: tuple[int, int], copy: dict, locale: str) -> Image.Image:
     width, height = size
-    s = height / 1080
+    s = scale(size)
     spec = copy["combos"]
     text = spec[locale]
     canvas = backdrop(width, height)
@@ -400,7 +441,7 @@ def combos_card(size: tuple[int, int], copy: dict, locale: str) -> Image.Image:
 
 def levels_card(size: tuple[int, int], copy: dict, locale: str) -> Image.Image:
     width, height = size
-    s = height / 1080
+    s = scale(size)
     spec = copy["levels"]
     text = spec[locale]
     steps = spec["steps"]
@@ -466,7 +507,14 @@ def levels_card(size: tuple[int, int], copy: dict, locale: str) -> Image.Image:
     return canvas
 
 
-CARDS = (("01-combat", combat_card), ("02-combos", combos_card), ("03-levels", levels_card))
+CARDS = (
+    ("01-combat", combat_card),
+    ("02-combos", combos_card),
+    ("03-levels", levels_card),
+    ("04-compendium", compendium_card),
+    # Same card, a picture-rich screen in front: the Pythagoras squares instead of the division tricks.
+    ("05-compendium-graphics", lambda size, copy, locale: compendium_card(size, copy, locale, "shots_graphics")),
+)
 
 
 def render_all(locales: list[str], preview: bool = False) -> list[Path]:
