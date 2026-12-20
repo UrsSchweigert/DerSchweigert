@@ -157,3 +157,20 @@ prices. Recapture after any change to the Players page or the paywall with
 Every master must be traceable to an approved generator — see
 [PROVENANCE.md](./PROVENANCE.md) and `static/story/ART-BIBLE.md`, "Approved
 generators (licensing)". FLUX.1 [dev] is never allowed on this paid product.
+
+## Compendium images (portrait set, iPhone and iPad)
+
+Method: `tools/compendium_cards.py` draws the portrait store images in the style of the "final set"
+(Inter ExtraBold cream headline with a dark outline, small blue kicker, pill at top right, overlapping
+framed app screens, 2x2 dark cards with blue borders on a pixelated, teal-tinted crop of
+`static/game/title-art.webp`). The screens come from `tools/capture-compendium.mjs`
+(`NODE_PATH=$(npm root -g) node tools/capture-compendium.mjs` -> `promo-shots/compendium-*.png`, 1170x2532).
+Run `python3 tools/compendium_cards.py`; output goes to `compendium-set/`.
+
+| Size | Slot |
+| --- | --- |
+| 1206 x 2622 | iPhone 6.3" portrait |
+| 2048 x 2732 | iPad 13" portrait |
+
+Two variants per language (DE, EN): `tricks` (division tricks in front of the unit circle and fractions) and
+`graphics` (right triangle and Pythagoras in front). The wording is a draft for the teacher's review.
