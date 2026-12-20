@@ -100,7 +100,13 @@ landscape screenshot sizes the marketing pack (`../marketing/`) uploads:
 | File | Size | Upload to |
 | --- | --- | --- |
 | `explainers/<locale>/app-store-6.1-landscape/0N-*.png` | 2556×1179 | App Store Connect → iPhone 6.1"/6.3" screenshots, next to the gameplay captures |
+| `explainers/<locale>/app-store-ipad-13-landscape/0N-*.png` | 2732×2048 | App Store Connect → iPad 13" screenshots |
 | `explainers/<locale>/google-play-16x9/0N-*.png` | 1920×1080 | Play Console → Phone screenshots |
+
+Cards 04 and 05 are the compendium: two to three real captures of compendium entries, overlapping, with the
+numbered points on the right. `04-compendium` has the division tricks in front, `05-compendium-graphics` the
+Pythagoras squares (a picture-rich screen); upload whichever reads better. The captures
+(`promo-shots/compendium-*-<locale>.png`) come from `node sites/ffm/store-art/tools/capture-compendium.mjs`.
 
 `compose.py` renders them along with everything else; `tools/explainers.py` renders
 only these (`--locale`, `--preview`). The text lives in `copy/explainers.json`, and
