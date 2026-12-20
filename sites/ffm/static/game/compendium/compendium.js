@@ -6,6 +6,7 @@ import { ENTRIES, entryById } from './entries.js';
 import { buildIndex, search } from './search.js';
 import { renderBlocks } from './render.js';
 import { createTrial } from './trial.js';
+import { emblemOf, flagOf } from './emblems.js';
 
 const KATEX_CSS = new URL('./vendor/katex/katex.min.css', import.meta.url).href;
 let katexPromise = null;
@@ -54,10 +55,20 @@ export function createCompendium({ doc = document, t, getLocale, getAccess, entr
     ? t('compendium.gradeOne', { n: e.grade[0] }) : t('compendium.gradeRange', { from: e.grade[0], to: e.grade[1] }));
   const make = (tag, cls, text) => { const n = doc.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; };
 
+  const picture = (cls, src) => { const i = make('img', cls); i.src = src; i.alt = ''; i.decoding = 'async'; i.loading = 'lazy'; return i; };
+  // One row of the index: the entry's emblem, its title with grade and campaign, and the campaign's pennant.
+  function fillItem(row, entry) {
+    const text = make('span', 'c-item-text');
+    text.append(make('span', 'c-item-title', titleOf(entry)), make('span', 'c-item-meta', `${gradeOf(entry)} · ${t(`compendium.campaign.${entry.campaign}`)}`));
+    row.append(picture('c-emblem', emblemOf(entry)), text);
+    const flag = flagOf(entry);
+    if (flag) row.append(picture('c-flag', flag));
+  }
+
   function entryButton(entry) {
     const b = make('button', 'c-item');
     b.type = 'button';
-    b.append(make('span', 'c-item-title', titleOf(entry)), make('span', 'c-item-meta', `${gradeOf(entry)} · ${t(`compendium.campaign.${entry.campaign}`)}`));
+    fillItem(b, entry);
     b.addEventListener('click', () => showEntry(entry.id));
     return b;
   }
@@ -96,7 +107,7 @@ export function createCompendium({ doc = document, t, getLocale, getAccess, entr
     const list = make('div', 'c-list');
     for (const entry of entries) {
       const row = make('div', 'c-item c-item-locked');
-      row.append(make('span', 'c-item-title', titleOf(entry)), make('span', 'c-item-meta', `${gradeOf(entry)} · ${t(`compendium.campaign.${entry.campaign}`)}`));
+      fillItem(row, entry);
       list.append(row);
     }
     body.append(card, list);
@@ -117,7 +128,9 @@ export function createCompendium({ doc = document, t, getLocale, getAccess, entr
     if (mine !== token) return;
     const blocks = entry.body[lang()] ?? entry.body.de;
     const page = make('article', 'c-page');
-    page.append(make('p', 'c-grade', gradeOf(entry)));
+    const head = make('div', 'c-page-head');
+    head.append(picture('c-emblem c-emblem-big', emblemOf(entry)), make('p', 'c-grade', gradeOf(entry)));
+    page.append(head);
     if (!entry.body[lang()]) page.append(make('p', 'c-note', t('compendium.germanOnly')));
     const content = make('div', 'c-content');
     renderBlocks(doc, content, blocks, { katex, labels: { tryIt: t('compendium.tryIt'), solution: t('compendium.showSolution') } });
