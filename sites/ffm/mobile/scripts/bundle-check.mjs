@@ -40,6 +40,7 @@ export const BUNDLE_FILES = Object.freeze([
   'game/compendium/book.webp',
   'game/compendium/compendium.js',
   'game/compendium/compendium.css',
+  'game/compendium/emblems.js',
   'game/compendium/entries.js',
   'game/compendium/vendor/katex/katex.esm.js',
   'game/compendium/vendor/katex/katex.min.css',

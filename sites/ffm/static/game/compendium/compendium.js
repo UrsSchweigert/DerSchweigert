@@ -2,10 +2,11 @@
 // index.html (#compendium); this wires it. Entries and search are pure modules; KaTeX (self-hosted,
 // vendor/katex) is imported the first time an entry with maths is opened, so players who never open
 // the book never download it.
-import { ENTRIES, entryById } from './entries.js';
+import { ENTRIES, entryById, byFirstYear } from './entries.js';
 import { buildIndex, search } from './search.js';
 import { renderBlocks } from './render.js';
 import { createTrial } from './trial.js';
+import { emblemOf, flagsOf, campaignsOf } from './emblems.js';
 
 const KATEX_CSS = new URL('./vendor/katex/katex.min.css', import.meta.url).href;
 let katexPromise = null;
@@ -43,6 +44,7 @@ export function createCompendium({ doc = document, t, getLocale, getAccess, entr
   if (!root || !body || !input) return null;
 
   const index = buildIndex(entries);
+  const byYear = byFirstYear(entries);
   let opener = null;
   let view = { kind: 'list' };
   let token = 0;                     // a slow KaTeX load must not paint over a newer view
@@ -54,10 +56,30 @@ export function createCompendium({ doc = document, t, getLocale, getAccess, entr
     ? t('compendium.gradeOne', { n: e.grade[0] }) : t('compendium.gradeRange', { from: e.grade[0], to: e.grade[1] }));
   const make = (tag, cls, text) => { const n = doc.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; };
 
+  const picture = (cls, src) => { const i = make('img', cls); i.src = src; i.alt = ''; i.decoding = 'async'; i.loading = 'lazy'; return i; };
+  // The campaigns an entry is relevant in, as small pennants (the label says which, for screen readers).
+  function pennants(entry) {
+    const srcs = flagsOf(entry);
+    if (!srcs.length) return null;
+    const box = make('span', 'c-flags');
+    box.setAttribute('role', 'img');
+    box.setAttribute('aria-label', campaignsOf(entry).map(n => t(`compendium.campaign.${n}`)).join(', '));
+    srcs.forEach(src => box.append(picture('c-flag', src)));
+    return box;
+  }
+  // One row of the index: the entry's emblem, its title with grade and campaign, and the campaign's pennant.
+  function fillItem(row, entry) {
+    const text = make('span', 'c-item-text');
+    text.append(make('span', 'c-item-title', titleOf(entry)), make('span', 'c-item-meta', `${gradeOf(entry)} · ${t(`compendium.campaign.${entry.campaign}`)}`));
+    row.append(picture('c-emblem', emblemOf(entry)), text);
+    const flags = pennants(entry);
+    if (flags) row.append(flags);
+  }
+
   function entryButton(entry) {
     const b = make('button', 'c-item');
     b.type = 'button';
-    b.append(make('span', 'c-item-title', titleOf(entry)), make('span', 'c-item-meta', `${gradeOf(entry)} · ${t(`compendium.campaign.${entry.campaign}`)}`));
+    fillItem(b, entry);
     b.addEventListener('click', () => showEntry(entry.id));
     return b;
   }
@@ -69,7 +91,7 @@ export function createCompendium({ doc = document, t, getLocale, getAccess, entr
     back.hidden = true;
     searchRow.hidden = false;
     body.replaceChildren();
-    const found = query.trim() ? search(index, query) : entries;
+    const found = query.trim() ? search(index, query) : byYear;
     if (!found.length) { body.append(make('p', 'c-empty', t('compendium.noResults'))); return; }
     const list = make('div', 'c-list');
     for (const entry of found) list.append(entryButton(entry));
@@ -94,9 +116,9 @@ export function createCompendium({ doc = document, t, getLocale, getAccess, entr
     done.addEventListener('click', closeIt);
     card.append(done);
     const list = make('div', 'c-list');
-    for (const entry of entries) {
+    for (const entry of byYear) {
       const row = make('div', 'c-item c-item-locked');
-      row.append(make('span', 'c-item-title', titleOf(entry)), make('span', 'c-item-meta', `${gradeOf(entry)} · ${t(`compendium.campaign.${entry.campaign}`)}`));
+      fillItem(row, entry);
       list.append(row);
     }
     body.append(card, list);
@@ -117,7 +139,11 @@ export function createCompendium({ doc = document, t, getLocale, getAccess, entr
     if (mine !== token) return;
     const blocks = entry.body[lang()] ?? entry.body.de;
     const page = make('article', 'c-page');
-    page.append(make('p', 'c-grade', gradeOf(entry)));
+    const head = make('div', 'c-page-head');
+    head.append(picture('c-emblem c-emblem-big', emblemOf(entry)), make('p', 'c-grade', gradeOf(entry)));
+    const flags = pennants(entry);
+    if (flags) head.append(flags);
+    page.append(head);
     if (!entry.body[lang()]) page.append(make('p', 'c-note', t('compendium.germanOnly')));
     const content = make('div', 'c-content');
     renderBlocks(doc, content, blocks, { katex, labels: { tryIt: t('compendium.tryIt'), solution: t('compendium.showSolution') } });

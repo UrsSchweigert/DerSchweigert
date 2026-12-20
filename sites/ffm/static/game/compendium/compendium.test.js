@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import katex from './vendor/katex/katex.esm.js';
-import { ENTRIES, entryById, CONTENT } from './entries.js';
+import { ENTRIES, entryById, CONTENT, byFirstYear } from './entries.js';
 import { SPEC, SPEC_IDS } from './entries/spec.js';
 import { FIGURES, figureSvg } from './figures.js';
 import { buildIndex, search, fold, blockText } from './search.js';
@@ -353,4 +353,14 @@ test('closing the book stops the clock without a notice, and restarting never le
 test('the offer on the end screens no longer waits for a purchase', () => {
   const src = read('wiring.js');
   assert.doesNotMatch(src.slice(src.indexOf('async offer(')), /access\(\)/);
+});
+
+test('the index lists entries by the school year they first matter in, the glossary and mistakes overview last', () => {
+  const order = byFirstYear(ENTRIES);
+  assert.equal(order.length, ENTRIES.length);
+  const ids = order.map(e => e.id);
+  assert.deepEqual(ids.slice(-2), ['c0-glossar', 'c0-fehlerindex']);
+  const body = order.slice(0, -2);
+  for (let i = 1; i < body.length; i++) assert.ok(body[i - 1].grade[0] <= body[i].grade[0], `${body[i - 1].id} before ${body[i].id}`);
+  assert.deepEqual(ids.slice(0, 3), ['c1-zahlen', 'c1-addition', 'c1-subtraktion']);
 });
