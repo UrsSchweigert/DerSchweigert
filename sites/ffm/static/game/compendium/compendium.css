@@ -30,7 +30,7 @@
 .compendium-search-row[hidden] { display: none; }
 #compendium-search {
   width: 100%; box-sizing: border-box; padding: 10px 12px; font-size: 1rem; /* 16px+ keeps iOS from zooming */
-  border: 2px solid #b59a4a; border-radius: 8px; background: #0f2419; color: #f0f0f0;
+  border: 2px solid #b59a4a; border-radius: 8px; background: #0f2419; color: #f3e3a8;
 }
 .compendium-body { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding-right: 4px; text-align: left; }
 
@@ -44,7 +44,7 @@
 .c-list { display: flex; flex-direction: column; gap: 8px; }
 .c-item {
   box-sizing: border-box; display: flex; flex-direction: column; gap: 2px; width: 100%; padding: 12px 14px; text-align: left;
-  border: 2px solid #b59a4a; border-radius: 10px; background: #1d3a2b; color: #f0f0f0; cursor: pointer; font: inherit;
+  border: 2px solid #b59a4a; border-radius: 10px; background: #1d3a2b; color: #f3e3a8; cursor: pointer; font: inherit;
 }
 .c-item:hover { background: #2a5240; }
 .c-item-locked { cursor: default; opacity: 0.8; }
@@ -74,7 +74,7 @@
 .c-solution summary { cursor: pointer; color: #f3e3a8; font: inherit; padding: 4px 0; }
 .c-related { margin-top: 24px; }
 .c-chips { display: flex; flex-wrap: wrap; gap: 8px; }
-.c-chip { padding: 6px 12px; border: 2px solid #b59a4a; border-radius: 999px; background: #1d3a2b; color: #f0f0f0; font: inherit; font-size: 0.9rem; cursor: pointer; }
+.c-chip { padding: 6px 12px; border: 2px solid #b59a4a; border-radius: 999px; background: #1d3a2b; color: #f3e3a8; font: inherit; font-size: 0.9rem; cursor: pointer; }
 .c-chip-soon { cursor: default; opacity: 0.65; border-style: dashed; }
 
 /* figures: the app's brass and forest palette on the dark card */
@@ -114,7 +114,7 @@
 .compendium-offer-row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
 .compendium-offer-btn {
   display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 12px;
-  border: 2px solid #b59a4a; border-radius: 999px; background: #1d3a2b; color: #f0f0f0; font: inherit; cursor: pointer; touch-action: manipulation;
+  border: 2px solid #b59a4a; border-radius: 999px; background: #1d3a2b; color: #f3e3a8; font: inherit; cursor: pointer; touch-action: manipulation;
 }
 .compendium-offer-btn img { width: 28px; height: 28px; }
 .compendium-offer-btn:hover { background: #2a5240; }
