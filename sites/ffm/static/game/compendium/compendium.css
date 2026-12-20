@@ -52,7 +52,8 @@
 .c-item-text { display: flex; flex: 1; min-width: 0; flex-direction: column; gap: 2px; }
 .c-item-title { font-weight: 700; font-size: 1.05rem; }
 .c-emblem { flex: none; width: 44px; height: 44px; object-fit: contain; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.55)); }
-.c-flag { flex: none; width: 22px; height: auto; image-rendering: pixelated; opacity: 0.95; }
+.c-flags { flex: none; display: flex; align-items: flex-start; gap: 3px; margin-left: auto; }
+.c-flag { width: 18px; height: auto; image-rendering: pixelated; }
 .c-page-head { display: flex; align-items: center; gap: 12px; margin: 0 0 8px; padding-bottom: 8px; border-bottom: 1px solid rgba(181, 154, 74, 0.5); }
 .c-page-head .c-grade { margin: 0; }
 .c-emblem-big { width: 56px; height: 56px; }

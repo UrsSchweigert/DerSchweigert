@@ -6,7 +6,7 @@ import { ENTRIES, entryById, byFirstYear } from './entries.js';
 import { buildIndex, search } from './search.js';
 import { renderBlocks } from './render.js';
 import { createTrial } from './trial.js';
-import { emblemOf, flagOf } from './emblems.js';
+import { emblemOf, flagsOf, campaignsOf } from './emblems.js';
 
 const KATEX_CSS = new URL('./vendor/katex/katex.min.css', import.meta.url).href;
 let katexPromise = null;
@@ -57,13 +57,23 @@ export function createCompendium({ doc = document, t, getLocale, getAccess, entr
   const make = (tag, cls, text) => { const n = doc.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; };
 
   const picture = (cls, src) => { const i = make('img', cls); i.src = src; i.alt = ''; i.decoding = 'async'; i.loading = 'lazy'; return i; };
+  // The campaigns an entry is relevant in, as small pennants (the label says which, for screen readers).
+  function pennants(entry) {
+    const srcs = flagsOf(entry);
+    if (!srcs.length) return null;
+    const box = make('span', 'c-flags');
+    box.setAttribute('role', 'img');
+    box.setAttribute('aria-label', campaignsOf(entry).map(n => t(`compendium.campaign.${n}`)).join(', '));
+    srcs.forEach(src => box.append(picture('c-flag', src)));
+    return box;
+  }
   // One row of the index: the entry's emblem, its title with grade and campaign, and the campaign's pennant.
   function fillItem(row, entry) {
     const text = make('span', 'c-item-text');
     text.append(make('span', 'c-item-title', titleOf(entry)), make('span', 'c-item-meta', `${gradeOf(entry)} · ${t(`compendium.campaign.${entry.campaign}`)}`));
     row.append(picture('c-emblem', emblemOf(entry)), text);
-    const flag = flagOf(entry);
-    if (flag) row.append(picture('c-flag', flag));
+    const flags = pennants(entry);
+    if (flags) row.append(flags);
   }
 
   function entryButton(entry) {
@@ -131,6 +141,8 @@ export function createCompendium({ doc = document, t, getLocale, getAccess, entr
     const page = make('article', 'c-page');
     const head = make('div', 'c-page-head');
     head.append(picture('c-emblem c-emblem-big', emblemOf(entry)), make('p', 'c-grade', gradeOf(entry)));
+    const flags = pennants(entry);
+    if (flags) head.append(flags);
     page.append(head);
     if (!entry.body[lang()]) page.append(make('p', 'c-note', t('compendium.germanOnly')));
     const content = make('div', 'c-content');

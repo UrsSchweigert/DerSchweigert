@@ -58,9 +58,21 @@ export function emblemOf(entry) {
   return href(BY_ID[entry.id] ?? BY_CAMPAIGN[entry.campaign] ?? BY_CAMPAIGN[0]);
 }
 
-/** The campaign pennant for an entry, or null for reference pages that belong to no campaign. */
-export function flagOf(entry) {
-  return FLAG[entry.campaign] ? href(FLAG[entry.campaign]) : null;
+// The campaigns a reference page is useful in (campaign entries belong to their own campaign).
+const REFERENCE_CAMPAIGNS = Object.freeze({
+  'c0-spickzettel-zahlen': [1, 2], 'c0-spickzettel-algebra': [2], 'c0-spickzettel-trigonometrie': [3],
+  'c0-glossar': [1, 2, 3], 'c0-fehlerindex': [1, 2, 3],
+});
+
+/** The campaigns an entry is relevant in: its own, or for a reference page the ones that table names. */
+export function campaignsOf(entry) {
+  if (entry.campaign > 0) return [entry.campaign];
+  return REFERENCE_CAMPAIGNS[entry.id] ?? [];
+}
+
+/** The pennant image paths (absolute URLs) for the campaigns an entry is relevant in, in campaign order. */
+export function flagsOf(entry) {
+  return campaignsOf(entry).map(n => href(FLAG[n]));
 }
 
 /** All image paths this table can return, relative to this folder (tests and the bundle check use it). */

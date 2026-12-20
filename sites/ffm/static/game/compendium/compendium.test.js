@@ -355,12 +355,12 @@ test('the offer on the end screens no longer waits for a purchase', () => {
   assert.doesNotMatch(src.slice(src.indexOf('async offer(')), /access\(\)/);
 });
 
-test('the index lists entries by the school year they first matter in', () => {
+test('the index lists entries by the school year they first matter in, the glossary and mistakes overview last', () => {
   const order = byFirstYear(ENTRIES);
   assert.equal(order.length, ENTRIES.length);
-  for (let i = 1; i < order.length; i++) assert.ok(order[i - 1].grade[0] <= order[i].grade[0], `${order[i - 1].id} before ${order[i].id}`);
-  // Same year: campaign entries keep the spec's order and the reference pages follow them.
-  const year1 = order.filter(e => e.grade[0] === 1).map(e => e.id);
-  assert.deepEqual(year1.slice(-2), ['c0-glossar', 'c0-fehlerindex']);
-  assert.deepEqual(year1.slice(0, 3), ['c1-zahlen', 'c1-addition', 'c1-subtraktion']);
+  const ids = order.map(e => e.id);
+  assert.deepEqual(ids.slice(-2), ['c0-glossar', 'c0-fehlerindex']);
+  const body = order.slice(0, -2);
+  for (let i = 1; i < body.length; i++) assert.ok(body[i - 1].grade[0] <= body[i].grade[0], `${body[i - 1].id} before ${body[i].id}`);
+  assert.deepEqual(ids.slice(0, 3), ['c1-zahlen', 'c1-addition', 'c1-subtraktion']);
 });
