@@ -277,3 +277,9 @@ test('the title emblem names the campaign being played, not always Genius', asyn
     assert.doesNotMatch(t('campaign.emblem3'), /Genius|Genie/);
   }
 });
+
+test('switching the language rebuilds the campaign list and the Genius note, which are written by code', () => {
+  const handler = main.slice(main.indexOf("onLocaleChange(() => {\n  // The campaign list"));
+  assert.ok(handler.length > 0, 'the locale handler starts by redrawing the campaign switch');
+  assert.match(handler.slice(0, 300), /renderCampaignSwitch\(\)/);
+});

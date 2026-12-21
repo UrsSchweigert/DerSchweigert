@@ -6783,6 +6783,8 @@ updateMuteButtonLabel();
 // visible UI immediately without a reload or re-fetch (gameplay state,
 // including an in-progress level, is untouched).
 onLocaleChange(() => {
+  // The campaign list and the Genius note are built in code, not by data-i18n: without this they stay in the old language.
+  renderCampaignSwitch();
   renderAttemptAccomplishment('level-attempt-summary');
   renderAttemptAccomplishment('defeat-attempt-summary', campaignWon ? completionFeedback : null);
   if (platform.isApp) btnSaveScoreReturnTitle.textContent = t('overlay.returnTitle');
