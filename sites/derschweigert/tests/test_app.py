@@ -183,6 +183,7 @@ def test_homepage_availability_lights_match_the_shipped_state():
         ("App Store", "Verfügbar", "st-live"),
         ("Apple Books", "Roman ab 1. Dezember 2026", "st-live"),
         ("Projektseite", "Live", "st-beta"),
+        ("English", "Live", "st-beta"),
         ("TestFlight", "Im geschlossenen Test", "st-beta"),
         ("Browser", "Im Aufbau", "st-beta"),
     ]
@@ -229,7 +230,8 @@ def test_homepage_projects_focus_and_structure():
     assert 'href="https://arithmoslayer.de"' in html
     assert 'href="/ovara"' in html
     # Cupmark is now Mokiva on the main page and links to its own domain (the /cupmark pages stay for the App Store).
-    assert 'href="https://mokiva.de"' in html and 'href="/cupmark"' not in html
+    assert 'href="https://mokiva.de/de/"' in html and 'href="https://mokiva.de"' in html  # German page, plus the English one (the domain root)
+    assert 'href="/cupmark"' not in html
     assert "Cupmark" not in html and "Mokiva" in html
     assert 'href="https://couchcrawl.derschweigert.de/"' in html and "/static/projects/couchcrawl.webp" in html
     assert "Sechs Produkte" in html
