@@ -228,8 +228,8 @@ def test_homepage_projects_focus_and_structure():
     assert "Arithmoslayer" not in html
     assert 'href="https://arithmoslayer.de"' in html
     assert 'href="/ovara"' in html
-    assert 'href="/cupmark"' in html
-    # Cupmark is now Mokiva on the main page (the /cupmark pages keep their address until they are renamed).
+    # Cupmark is now Mokiva on the main page and links to its own domain (the /cupmark pages stay for the App Store).
+    assert 'href="https://mokiva.de"' in html and 'href="/cupmark"' not in html
     assert "Cupmark" not in html and "Mokiva" in html
     assert 'href="https://couchcrawl.derschweigert.de/"' in html and "/static/projects/couchcrawl.webp" in html
     assert "Sechs Produkte" in html
