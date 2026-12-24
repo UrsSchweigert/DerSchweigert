@@ -221,10 +221,10 @@ def test_homepage_projects_focus_and_structure():
     assert "Geschlossener Test" not in html
     # The small hero tiles say where each product is available, not just a status.
     tags = re.findall(r'<span class="work-tile__tag">([^<]+)</span>', html)
-    assert tags == ["Web", "Web · iOS · Android", "Web · iOS · Android", "App Store · Apple Books", "iOS · Im Test", "Browser · Teambuilding"]
+    assert tags == ["Web", "Web · iOS · Android", "Web · iOS · Android", "App Store · Apple Books", "iOS · Im Test", "Browser · Teamevent"]
     # Every tile names its product, so the mosaic reads without decoding the artwork.
     names = re.findall(r'<span class="work-tile__name">([^<]+)</span>', html)
-    assert names == ["landhauscheck.com", "Buchstabenzeit", "Arithmo Slayer", "Ovara", "Mokiva", "Couch Crawl"]
+    assert names == ["landhauscheck.com", "Buchstabenzeit", "Arithmo Slayer", "Ovara", "Mokiva", "Wickwardens"]
     assert "Arithmo Slayer" in html
     assert "Arithmoslayer" not in html
     assert 'href="https://arithmoslayer.de"' in html
@@ -233,7 +233,8 @@ def test_homepage_projects_focus_and_structure():
     assert 'href="https://mokiva.de/de/"' in html and 'href="https://mokiva.de"' in html  # German page, plus the English one (the domain root)
     assert 'href="/cupmark"' not in html
     assert "Cupmark" not in html and "Mokiva" in html
-    assert 'href="https://couchcrawl.derschweigert.de/"' in html and "/static/projects/couchcrawl.webp" in html
+    assert 'href="https://wickwardens.com/"' in html and "/static/projects/wickwardens.webp" in html
+    assert "Couch Crawl" not in html and "couchcrawl" not in html
     assert "Sechs Produkte" in html
     assert 'href="https://apps.apple.com/de/app/the-man-the-tide-brought-in/id6838054226"' in html
     assert 'href="https://books.apple.com/de/book/the-man-the-tide-brought-in/id6838287964"' in html
